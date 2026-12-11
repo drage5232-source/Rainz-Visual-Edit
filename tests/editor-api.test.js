@@ -1,0 +1,320 @@
+// The editor backend (api/) end to end against a fake GitHub: log in, save drafts, upload
+// photos, publish, discard, history and restore.
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { beforeEach, describe, test } from "node:test";
+import { FakeGitHub } from "./fake-github.js";
+import { createSession, hashPassword, readSession } from "../api/_lib/auth.js";
+import { applyPatch, serialize } from "../api/_lib/content.js";
+import { imageType, slug } from "../api/_lib/upload.js";
+import contentApi from "../api/content.js";
+import draftApi from "../api/draft.js";
+import historyApi from "../api/history.js";
+import imageApi from "../api/image.js";
+import sessionApi from "../api/session.js";
+import uploadApi from "../api/upload.js";
+
+const PAGES_DIR = new URL("../src/content/pages/", import.meta.url);
+const pageFiles = Object.fromEntries(
+  readdirSync(PAGES_DIR).map((f) => [`src/content/pages/${f}`, readFileSync(new URL(f, PAGES_DIR), "utf8").replace(/\r\n/g, "\n")]),
+);
+
+const ERIKA = { name: "Erika", email: "erika@example.com", password: "correct horse battery" };
+const AGENCY = { name: "Agency", email: "web@example.com", password: "another long password" };
+
+process.env.GITHUB_TOKEN = "test-token";
+process.env.GITHUB_REPO = "owner/site";
+process.env.SESSION_SECRET = "x".repeat(40);
+process.env.EDITORS = JSON.stringify([
+  { name: ERIKA.name, email: ERIKA.email, hash: await hashPassword(ERIKA.password) },
+  { name: AGENCY.name, email: AGENCY.email, hash: await hashPassword(AGENCY.password) },
+]);
+
+let gh;
+beforeEach(() => {
+  gh = new FakeGitHub("owner/site", pageFiles);
+  globalThis.fetch = gh.fetch;
+});
+
+const SITE = "https://site.test";
+function call(api, method, path, { body, user, headers = {}, origin = SITE, ip = "1.1.1.1" } = {}) {
+  const h = { host: "site.test", "x-forwarded-for": ip, ...headers };
+  if (origin) h.origin = origin;
+  if (user) h.cookie = `rr_session=${createSession(user)}`;
+  let payload = body;
+  if (body && !(body instanceof Uint8Array)) {
+    payload = JSON.stringify(body);
+    h["content-type"] = "application/json";
+  }
+  return api.fetch(new Request(SITE + path, { method, headers: h, body: payload }));
+}
+const read = async (res) => ({ status: res.status, body: await res.json() });
+const home = (ref = "main") => JSON.parse(gh.file(ref, "src/content/pages/home.json"));
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1, 2, 3]);
+
+describe("content files", () => {
+  test("saving rewrites them byte for byte (no reformatting noise in history)", () => {
+    for (const [path, text] of Object.entries(pageFiles)) {
+      const { content, changed } = applyPatch(JSON.parse(text), {});
+      assert.equal(changed, false, path);
+      assert.equal(serialize(content), text, path);
+    }
+  });
+});
+
+describe("log in", () => {
+  test("right password: session cookie (HttpOnly, 30 days) and editor flag", async () => {
+    const res = await call(sessionApi, "POST", "/api/session", { body: { email: " Erika@Example.com ", password: ERIKA.password } });
+    assert.equal(res.status, 200);
+    assert.deepEqual((await res.json()).user, { name: "Erika", email: "erika@example.com" });
+    const cookies = res.headers.getSetCookie();
+    assert.match(cookies[0], /^rr_session=[^;]+; Path=\/api; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000$/);
+    assert.match(cookies[1], /^rr_editor=1; Path=\/; Secure; SameSite=Strict; Max-Age=2592000$/);
+    const token = cookies[0].split(";")[0].split("=")[1];
+    const me = await read(await sessionApi.fetch(new Request(SITE + "/api/session", { headers: { cookie: `rr_session=${token}` } })));
+    assert.equal(me.body.user.email, "erika@example.com");
+  });
+
+  test("wrong password or unknown email: 401, then blocked after 5 tries", async () => {
+    const ip = "9.9.9.9";
+    const bad = { email: ERIKA.email, password: "nope" };
+    assert.equal((await call(sessionApi, "POST", "/api/session", { body: { email: "who@x.com", password: "x" }, ip })).status, 401);
+    for (let i = 0; i < 5; i++) assert.equal((await call(sessionApi, "POST", "/api/session", { body: bad, ip })).status, 401);
+    const blocked = await call(sessionApi, "POST", "/api/session", { body: { ...bad, password: ERIKA.password }, ip });
+    assert.equal(blocked.status, 429);
+    // Another address isn't affected.
+    assert.equal((await call(sessionApi, "POST", "/api/session", { body: { email: ERIKA.email, password: ERIKA.password }, ip: "8.8.8.8" })).status, 200);
+  });
+
+  test("log in from another site is refused", async () => {
+    const res = await call(sessionApi, "POST", "/api/session", { body: { email: ERIKA.email, password: ERIKA.password }, origin: "https://evil.test" });
+    assert.equal(res.status, 403);
+    assert.equal((await call(sessionApi, "POST", "/api/session", { body: {}, origin: null })).status, 403);
+    assert.equal((await call(sessionApi, "POST", "/api/session", { body: {}, origin: "null" })).status, 403);
+  });
+
+  test("log out clears both cookies", async () => {
+    const res = await call(sessionApi, "DELETE", "/api/session", { user: ERIKA });
+    assert.deepEqual(res.headers.getSetCookie().map((c) => c.split(";")[0]), ["rr_session=", "rr_editor="]);
+  });
+
+  test("tampered, expired or removed sessions don't count", () => {
+    const token = createSession(ERIKA);
+    assert.equal(readSession(token).email, ERIKA.email);
+    const [payload, mac] = token.split(".");
+    const forged = Buffer.from(JSON.stringify({ name: "X", email: ERIKA.email, exp: Date.now() + 1e10 })).toString("base64url");
+    assert.equal(readSession(`${forged}.${mac}`), null);
+    assert.equal(readSession(`${payload}.${mac}x`), null);
+    assert.equal(readSession(createSession(ERIKA, Date.now() - 31 * 86_400_000)), null);
+    assert.equal(readSession(createSession({ name: "Gone", email: "gone@example.com" })), null);
+  });
+
+  test("every editor route needs a session", async () => {
+    for (const [api, method, path] of [
+      [contentApi, "GET", "/api/content?page=home"], [contentApi, "PUT", "/api/content"], [draftApi, "GET", "/api/draft"],
+      [draftApi, "POST", "/api/draft"], [draftApi, "DELETE", "/api/draft"], [historyApi, "GET", "/api/history?page=home"],
+      [historyApi, "POST", "/api/history"], [uploadApi, "POST", "/api/upload"], [imageApi, "GET", "/api/image?src=x"],
+    ]) {
+      const res = await call(api, method, path, { body: method === "GET" ? undefined : { page: "home" } });
+      assert.equal(res.status, 401, `${method} ${path}`);
+    }
+    assert.equal(gh.calls.length, 0);
+  });
+});
+
+describe("drafts", () => {
+  test("first save starts the draft; the live site is untouched until publish", async () => {
+    const before = await read(await call(contentApi, "GET", "/api/content?page=home", { user: ERIKA }));
+    assert.equal(before.body.source, "live");
+
+    const save = await read(await call(contentApi, "PUT", "/api/content", {
+      user: ERIKA,
+      body: { page: "home", text: { "hero.title": { en: "  Big brands.\nLocal heart. " } }, seo: { title: { es: "Nuevo título" } } },
+    }));
+    assert.equal(save.status, 200);
+    assert.equal(save.body.saved, true);
+    assert.equal(home("content-draft").text["hero.title"].en, "Big brands. Local heart.");
+    assert.equal(home("content-draft").text["hero.title"].es, home().text["hero.title"].es);
+    assert.equal(home("content-draft").seo.title.es, "Nuevo título");
+    assert.equal(home().text["hero.title"].en, "Fortune 500 Marketing.");
+
+    const after = await read(await call(contentApi, "GET", "/api/content?page=home", { user: ERIKA }));
+    assert.equal(after.body.source, "draft");
+    assert.equal(after.body.content.text["hero.title"].en, "Big brands. Local heart.");
+
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.deepEqual(status.body.pages, ["home"]);
+    assert.equal(status.body.saves[0].author, "Erika");
+    assert.equal(status.body.saves[0].message, "Edit Home page: 1 text, SEO");
+  });
+
+  test("text is kept as plain text (markup is stored as typed, the site escapes it)", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "faqs", text: { "faq1.question": { en: "<b>Hi</b> & bye" } } } });
+    assert.equal(JSON.parse(gh.file("content-draft", "src/content/pages/faqs.json")).text["faq1.question"].en, "<b>Hi</b> & bye");
+  });
+
+  test("two editors changing different texts both keep their change", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "One" } } } });
+    await call(contentApi, "PUT", "/api/content", { user: AGENCY, body: { page: "home", text: { "consult.kicker": { en: "Two" } } } });
+    assert.equal(home("content-draft").text["hero.eyebrow"].en, "One");
+    assert.equal(home("content-draft").text["consult.kicker"].en, "Two");
+  });
+
+  test("bad changes are refused and nothing is written", async () => {
+    const cases = [
+      [{ page: "nope", text: {} }, /Unknown page/],
+      [{ page: "home", text: { "made.up": { en: "x" } } }, /Unknown text/],
+      [{ page: "home", text: { "hero.title": { fr: "x" } } }, /unknown language/],
+      [{ page: "home", text: { "hero.title": { en: "   " } } }, /can't be empty/],
+      [{ page: "home", text: { "hero.title": { en: 5 } } }, /must be text/],
+      [{ page: "home", text: { "hero.title": { en: "x".repeat(5001) } } }, /too long/],
+      [{ page: "home", seo: { keywords: { en: "x" } } }, /Unknown SEO field/],
+      [{ page: "home", images: { "hero.photo_1": { src: "https://evil.test/x.jpg", width: 1, height: 1 } } }, /invalid file/],
+      [{ page: "home", images: { "hero.photo_1": { src: "/assets/img/../../x.jpg", width: 1, height: 1 } } }, /invalid file/],
+      [{ page: "home", images: { "hero.photo_1": { src: "/assets/img/uploads/a.jpg" } } }, /missing width/],
+      [{ page: "home", images: { "hero.photo_1": { position: "url(x)" } } }, /invalid position/],
+    ];
+    for (const [body, message] of cases) {
+      const res = await read(await call(contentApi, "PUT", "/api/content", { user: ERIKA, body }));
+      assert.equal(res.status, 400, JSON.stringify(body));
+      assert.match(res.body.error, message);
+    }
+    assert.equal(gh.calls.filter((c) => c.startsWith("PUT")).length, 0);
+  });
+
+  test("saving the same text again makes no commit", async () => {
+    const res = await read(await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.title": { en: "Fortune 500 Marketing." } } } }));
+    assert.equal(res.body.saved, false);
+    assert.equal(gh.calls.filter((c) => c.startsWith("PUT")).length, 0);
+  });
+
+  test("publish merges into main, credits the editors, and ends the draft", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Hello" } } } });
+    await call(contentApi, "PUT", "/api/content", { user: AGENCY, body: { page: "about", seo: { description: { en: "New about" } } } });
+    const res = await read(await call(draftApi, "POST", "/api/draft", { user: ERIKA }));
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.published.pages.sort(), ["about", "home"]);
+    assert.equal(home().text["hero.eyebrow"].en, "Hello");
+    assert.equal(JSON.parse(gh.file("main", "src/content/pages/about.json")).seo.description.en, "New about");
+    assert.equal(gh.branches.has("content-draft"), false);
+    const merge = gh.commits.get(gh.branches.get("main"));
+    assert.match(merge.message, /Published by Erika\. Edits by (Erika, Agency|Agency, Erika)\./);
+    const again = await read(await call(draftApi, "POST", "/api/draft", { user: ERIKA }));
+    assert.equal(again.status, 400);
+  });
+
+  test("publish still works when the developer changed other files meanwhile", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Hello" } } } });
+    gh.push("main", { "src/styles/styles.css": "body{}" });
+    assert.equal((await call(draftApi, "POST", "/api/draft", { user: ERIKA })).status, 200);
+    assert.equal(home().text["hero.eyebrow"].en, "Hello");
+    assert.equal(gh.file("main", "src/styles/styles.css"), "body{}");
+  });
+
+  test("publish reports a clash with a developer change to the same page", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Hello" } } } });
+    gh.push("main", { "src/content/pages/home.json": "{}" });
+    const res = await read(await call(draftApi, "POST", "/api/draft", { user: ERIKA }));
+    assert.equal(res.status, 409);
+    assert.match(res.body.error, /web developer/);
+    assert.equal(gh.branches.has("content-draft"), true);
+  });
+
+  test("discard throws the draft away", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Oops" } } } });
+    assert.equal((await call(draftApi, "DELETE", "/api/draft", { user: ERIKA })).status, 200);
+    assert.equal(gh.branches.has("content-draft"), false);
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.equal(status.body.hasDraft, false);
+    assert.equal(home().text["hero.eyebrow"].en, "Social Media Marketing");
+  });
+});
+
+describe("photos", () => {
+  test("upload, use it on the page, preview it, publish it", async () => {
+    const up = await read(await call(uploadApi, "POST", "/api/upload", { user: ERIKA, body: JPEG, headers: { "x-file-name": encodeURIComponent("Café Photo (1).JPG") } }));
+    assert.equal(up.status, 201);
+    assert.match(up.body.src, /^\/assets\/img\/uploads\/\d{4}-\d{2}\/cafe-photo-1-[0-9a-f]{6}\.jpg$/);
+    assert.ok(gh.file("content-draft", `public${up.body.src}`));
+
+    const before = home().images["hero.photo_2"];
+    assert.equal(before.position, "center 35%");
+    await call(contentApi, "PUT", "/api/content", {
+      user: ERIKA,
+      body: { page: "home", images: { "hero.photo_2": { src: up.body.src, width: 800, height: 1000, alt: { en: "New photo" } } } },
+    });
+    const img = home("content-draft").images["hero.photo_2"];
+    assert.deepEqual(img, { src: up.body.src, width: 800, height: 1000, alt: { en: "New photo", es: before.alt.es } });
+
+    const preview = await call(imageApi, "GET", `/api/image?src=${encodeURIComponent(up.body.src)}`, { user: ERIKA });
+    assert.equal(preview.status, 200);
+    assert.equal(preview.headers.get("content-type"), "image/jpeg");
+    assert.deepEqual(new Uint8Array(await preview.arrayBuffer()), JPEG);
+    assert.equal((await call(imageApi, "GET", "/api/image?src=/etc/passwd", { user: ERIKA })).status, 400);
+
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.equal(status.body.photos, 1);
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
+    assert.ok(gh.file("main", `public${up.body.src}`));
+  });
+
+  test("non-images and oversized files are refused", async () => {
+    const text = new TextEncoder().encode("<svg onload=alert(1)>");
+    assert.equal((await call(uploadApi, "POST", "/api/upload", { user: ERIKA, body: text })).status, 415);
+    const big = new Uint8Array(4_000_001);
+    big.set(JPEG);
+    assert.equal((await call(uploadApi, "POST", "/api/upload", { user: ERIKA, body: big })).status, 413);
+    assert.equal(gh.branches.has("content-draft"), false);
+  });
+
+  test("file type and name helpers", () => {
+    assert.equal(imageType(JPEG), "jpg");
+    assert.equal(imageType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d])), "png");
+    assert.equal(imageType(new TextEncoder().encode("RIFF1234WEBPVP8 ")), "webp");
+    assert.equal(imageType(new TextEncoder().encode("GIF89a")), "gif");
+    assert.equal(imageType(new TextEncoder().encode("\0\0\0\x1cftypavif")), "avif");
+    assert.equal(slug("../../Señora López.png"), "senora-lopez");
+    assert.equal(slug(""), "photo");
+  });
+});
+
+describe("history and restore", () => {
+  test("lists a page's published versions and restores one as a draft of that page only", async () => {
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Version A" } } } });
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Version B" }, "hero.title": { en: "Title B" } } } });
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "about", text: { "hero.eyebrow": { en: "About B" } } } });
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
+
+    const history = await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }));
+    assert.deepEqual(history.body.versions.map((v) => v.message), ["Edit Home page: 2 texts", "Edit Home page: 1 text", "Initial"]);
+
+    const versionA = history.body.versions[1];
+    const res = await read(await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: versionA.sha } }));
+    assert.equal(res.status, 200);
+    assert.equal(home("content-draft").text["hero.eyebrow"].en, "Version A");
+    assert.equal(home("content-draft").text["hero.title"].en, "Fortune 500 Marketing.");
+    assert.equal(home().text["hero.eyebrow"].en, "Version B"); // live until published
+    assert.equal(JSON.parse(gh.file("content-draft", "src/content/pages/about.json")).text["hero.eyebrow"].en, "About B");
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.deepEqual(status.body.pages, ["home"]);
+    assert.match(status.body.saves[0].message, /^Restore Home page to the version of \d{4}-\d{2}-\d{2}$/);
+  });
+
+  test("restoring an old version keeps texts added since then", async () => {
+    const initial = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions[0];
+    const withNewKey = home();
+    withNewKey.text["new.key"] = { en: "Added later", es: "Añadido" };
+    withNewKey.text["hero.eyebrow"].en = "Changed";
+    gh.push("main", { "src/content/pages/home.json": serialize(withNewKey) });
+    await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: initial.sha } });
+    assert.equal(home("content-draft").text["new.key"].en, "Added later");
+    assert.equal(home("content-draft").text["hero.eyebrow"].en, "Social Media Marketing");
+  });
+
+  test("versions from other files or made-up ids are refused", async () => {
+    const res = await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: "abcdef1" } });
+    assert.equal(res.status, 404);
+    assert.equal((await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: "main" } })).status, 400);
+  });
+});

@@ -5,6 +5,9 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": { "content-draft": false }
+  },
   "redirects": [
     { "source": "/home", "destination": "/", "permanent": true },
     { "source": "/es/home", "destination": "/es", "permanent": true },

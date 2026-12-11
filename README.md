@@ -40,3 +40,46 @@ When adding a page, add its template in `src/views/`, its content file in `src/c
 ## Settings
 
 `SITE_URL` (optional, in Vercel) sets the domain used for canonical and hreflang links. Default: `https://raizandreachmarketing.com`.
+
+## Site editor
+
+Editors log in, change text, photos and SEO fields, and publish. The backend is in `api/` (Vercel Functions, no extra packages); it stores everything in this GitHub repository:
+
+- **Save draft** commits to the `content-draft` branch (Vercel doesn't build it, see `vercel.json`). Each save is a commit by the editor who made it.
+- **Publish** merges `content-draft` into `main` and deletes it; Vercel deploys `main` as usual (about 1-2 minutes).
+- **Discard** deletes `content-draft`.
+- **History / Restore** lists past versions of one page on `main` and brings one back as a draft of that page only.
+- **Photos** are uploaded into `public/assets/img/uploads/` on the draft branch.
+
+Editors can only change values that already exist in `src/content/pages/*.json` (no new or removed keys), so a saved page always builds.
+
+| Route | Methods |
+|---|---|
+| `/api/session` | `GET` who is logged in, `POST` log in, `DELETE` log out |
+| `/api/content?page=` | `GET` page content (draft if any), `PUT` save changes to the draft |
+| `/api/draft` | `GET` unpublished changes, `POST` publish, `DELETE` discard |
+| `/api/history?page=` | `GET` past versions, `POST` restore one as a draft |
+| `/api/upload` | `POST` a photo |
+| `/api/image?src=` | `GET` an uploaded photo that isn't live yet |
+
+### Setup (once)
+
+1. **GitHub token.** GitHub, Settings, Developer settings, Fine-grained tokens, Generate new token. Repository access: only this repository. Permissions: Contents, Read and write. Copy the token.
+2. **Accounts.** For each editor, run `node scripts/add-editor.mjs`. It prints a password (give it to that person privately) and one account entry.
+3. **Session secret.** Run `node scripts/add-editor.mjs --secret`.
+4. **Vercel**, Project, Settings, Environment Variables, for Production (and Preview, to try it on a preview link):
+
+| Name | Value |
+|---|---|
+| `GITHUB_TOKEN` | the token from step 1 |
+| `GITHUB_REPO` | `owner/repository`, e.g. `drage5232-source/Rainz-Visual-Edit` |
+| `EDITORS` | the entries from step 2 in a list: `[{...}, {...}]` |
+| `SESSION_SECRET` | the value from step 3 |
+| `GITHUB_BRANCH` | optional, default `main` |
+| `DRAFT_BRANCH` | optional, default `content-draft` (also change it in `vercel.json`) |
+
+To change a password or remove someone, edit `EDITORS` and redeploy. Removing an account logs that person out. Changing `SESSION_SECRET` logs everyone out.
+
+### Tests
+
+`npm test` runs the backend against a fake GitHub (`tests/`).

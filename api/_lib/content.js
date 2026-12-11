@@ -1,0 +1,132 @@
+// Page content files (src/content/pages/*.json) and the rules for changing them.
+// Editors can only change values that already exist: no new or removed keys, so a saved file
+// always matches what the page templates expect and the site keeps building.
+import { HttpError } from "./http.js";
+
+export const PAGES = {
+  home: "Home",
+  about: "About",
+  services: "Services",
+  pricing: "Pricing",
+  faqs: "FAQs",
+  contact: "Contact",
+};
+const LANGS = ["en", "es"];
+
+export const contentPath = (page) => `src/content/pages/${page}.json`;
+
+/** Page key for a repository path, or null. */
+export function pageOfPath(path) {
+  const m = /^src\/content\/pages\/(\w+)\.json$/.exec(path);
+  return m && m[1] in PAGES ? m[1] : null;
+}
+
+export function checkPage(page) {
+  if (typeof page !== "string" || !(page in PAGES)) throw new HttpError(400, "Unknown page.");
+  return page;
+}
+
+/** Same layout as the generated files: two-space indent and a final newline. */
+export const serialize = (content) => JSON.stringify(content, null, 2) + "\n";
+
+// Limits are generous; the editor shows the SEO guidance (about 60 / 155 characters).
+const LIMITS = { text: 5000, title: 200, description: 500, alt: 300 };
+
+/** Plain text: one paragraph, no control characters, no surrounding spaces. */
+function cleanText(value, max, label) {
+  if (typeof value !== "string") throw new HttpError(400, `${label} must be text.`);
+  const s = value.replace(/[\r\n\t]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").replace(/ {2,}/g, " ").trim();
+  if (s.length > max) throw new HttpError(400, `${label} is too long (${s.length} characters, limit ${max}).`);
+  return s;
+}
+
+function applyLocalized(target, change, max, label) {
+  if (!change || typeof change !== "object") throw new HttpError(400, `${label}: expected English and/or Spanish text.`);
+  for (const [lang, value] of Object.entries(change)) {
+    if (!LANGS.includes(lang)) throw new HttpError(400, `${label}: unknown language "${lang}".`);
+    const s = cleanText(value, max, `${label} (${lang.toUpperCase()})`);
+    if (!s && max !== LIMITS.alt) throw new HttpError(400, `${label} (${lang.toUpperCase()}) can't be empty.`);
+    target[lang] = s;
+  }
+}
+
+const IMAGE_SRC = /^\/assets\/img\/[\w\-./]+\.(jpe?g|png|webp|gif|avif)$/i;
+const POSITION = /^[a-z0-9 .%-]{1,40}$/i;
+
+function applyImage(img, change, key) {
+  const label = `Photo "${key}"`;
+  if (!change || typeof change !== "object") throw new HttpError(400, `${label}: invalid change.`);
+  if (change.src !== undefined && change.src !== img.src) {
+    if (typeof change.src !== "string" || !IMAGE_SRC.test(change.src) || change.src.includes(".."))
+      throw new HttpError(400, `${label}: invalid file.`);
+    for (const dim of ["width", "height"]) {
+      const v = change[dim];
+      if (!Number.isInteger(v) || v < 1 || v > 20000) throw new HttpError(400, `${label}: missing ${dim}.`);
+      img[dim] = v;
+    }
+    img.src = change.src;
+    // The old crop position was chosen for the old photo.
+    if (change.position === undefined) delete img.position;
+  }
+  if (change.position !== undefined) {
+    if (change.position === null || change.position === "") delete img.position;
+    else if (typeof change.position === "string" && POSITION.test(change.position)) img.position = change.position;
+    else throw new HttpError(400, `${label}: invalid position.`);
+  }
+  if (change.alt !== undefined) applyLocalized(img.alt, change.alt, LIMITS.alt, `${label} description`);
+}
+
+/**
+ * Apply an editor's changes to a page's content and describe them.
+ * patch: { seo?: { title?, description? }, text?: { key: { en?, es? } }, images?: { key: {...} } }
+ * @returns {{ content: object, summary: string, changed: boolean }}
+ */
+export function applyPatch(current, patch) {
+  const content = structuredClone(current);
+  const counts = { text: 0, images: 0, seo: 0 };
+  if (!patch || typeof patch !== "object") throw new HttpError(400, "Nothing to save.");
+
+  for (const [field, change] of Object.entries(patch.seo ?? {})) {
+    if (!(field in content.seo)) throw new HttpError(400, `Unknown SEO field "${field}".`);
+    applyLocalized(content.seo[field], change, LIMITS[field], field === "title" ? "SEO title" : "Meta description");
+    counts.seo++;
+  }
+  for (const [key, change] of Object.entries(patch.text ?? {})) {
+    if (!(key in content.text)) throw new HttpError(400, `Unknown text "${key}".`);
+    applyLocalized(content.text[key], change, LIMITS.text, `Text "${key}"`);
+    counts.text++;
+  }
+  for (const [key, change] of Object.entries(patch.images ?? {})) {
+    if (!(key in content.images)) throw new HttpError(400, `Unknown photo "${key}".`);
+    applyImage(content.images[key], change, key);
+    counts.images++;
+  }
+
+  const parts = [];
+  if (counts.text) parts.push(`${counts.text} text${counts.text > 1 ? "s" : ""}`);
+  if (counts.images) parts.push(`${counts.images} photo${counts.images > 1 ? "s" : ""}`);
+  if (counts.seo) parts.push("SEO");
+  return { content, summary: parts.join(", "), changed: serialize(content) !== serialize(current) };
+}
+
+/**
+ * Bring back an older version's values, keeping today's structure: keys the old version
+ * doesn't have keep their current value, keys it has that no longer exist are ignored.
+ */
+export function restoreValues(current, old) {
+  const content = structuredClone(current);
+  for (const field of Object.keys(content.seo)) if (old.seo?.[field]) content.seo[field] = structuredClone(old.seo[field]);
+  for (const key of Object.keys(content.text)) if (old.text?.[key]) content.text[key] = structuredClone(old.text[key]);
+  for (const key of Object.keys(content.images)) if (old.images?.[key]) content.images[key] = structuredClone(old.images[key]);
+  return content;
+}
+
+export function parseContent(text, where) {
+  try {
+    const c = JSON.parse(text);
+    if (!c.seo || !c.text || !c.images) throw new Error("missing seo, text or images");
+    return c;
+  } catch (err) {
+    throw new Error(`Bad content file ${where}: ${err.message}`);
+  }
+}

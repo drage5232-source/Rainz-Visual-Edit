@@ -1,0 +1,19 @@
+---
+// Contact form fields. Not connected to a form service yet (action="#").
+import { STRINGS, type Lang } from "../lib/site";
+import Icon from "./Icon.astro";
+
+interface Props {
+  lang: Lang;
+  prefix?: string;
+}
+const { lang, prefix = "cf" } = Astro.props;
+const f = STRINGS[lang].form;
+---
+<form class="form-grid" action="#" method="post">
+  <div class="field"><label for={`${prefix}-name`}>{f.name}</label><input id={`${prefix}-name`} name="name" type="text" autocomplete="name" required /></div>
+  <div class="field"><label for={`${prefix}-email`}>{f.email}</label><input id={`${prefix}-email`} name="email" type="email" autocomplete="email" required /></div>
+  <div class="field field--full"><label for={`${prefix}-phone`}>{f.phone}</label><input id={`${prefix}-phone`} name="phone" type="tel" autocomplete="tel" /></div>
+  <div class="field field--full"><label for={`${prefix}-message`}>{f.message}</label><textarea id={`${prefix}-message`} name="message"></textarea></div>
+  <div class="form-actions field--full"><button class="btn btn--gold" type="submit">{f.send} <Icon name="arrow" /></button></div>
+</form>

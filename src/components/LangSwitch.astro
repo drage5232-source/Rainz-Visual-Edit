@@ -1,0 +1,34 @@
+---
+// Flag dropdown: the button shows the current language, the menu lists both.
+// Each option links to the same page in that language. Open/close is handled in src/scripts/main.js.
+import { FLAGS } from "../lib/icons";
+import { STRINGS, url, type Lang, type PageKey } from "../lib/site";
+import Icon from "./Icon.astro";
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  up?: boolean;
+}
+const { lang, page, up = false } = Astro.props;
+
+const OPTIONS: { lang: Lang; code: string; name: string }[] = [
+  { lang: "en", code: "EN", name: "English" },
+  { lang: "es", code: "ES", name: "Español" },
+];
+const current = OPTIONS.find((o) => o.lang === lang)!;
+---
+<div class:list={["lang", { "lang--up": up }]}>
+  <button class="lang__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label={`${STRINGS[lang].language}: ${current.name}`}>
+    <Fragment set:html={FLAGS[lang]} /><span>{current.code}</span><Icon name="chevron" />
+  </button>
+  <ul class="lang__menu">
+    {OPTIONS.map((o) => (
+      <li>
+        <a href={url(o.lang, page)} lang={o.lang} hreflang={o.lang} aria-current={o.lang === lang ? "true" : undefined}>
+          <Fragment set:html={FLAGS[o.lang]} /><span>{o.name}</span>{o.lang === lang && <Icon name="check" />}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

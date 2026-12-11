@@ -1,0 +1,27 @@
+---
+// Decorative arc with floating icon chips (hero sections and the footer call-to-action).
+import { ARC, ORBITS } from "../lib/site";
+import Icon from "./Icon.astro";
+
+interface Props {
+  name: "home" | "wide" | "footer";
+}
+const { name } = Astro.props;
+
+const chips = ORBITS[name].map((c) => {
+  const cls = ["chip"];
+  if (c.variant) cls.push(`chip--${c.variant}`);
+  if (c.size) cls.push(`chip--${c.size}`);
+  // Edge chips are hidden on mid-size screens, where the stage is wider than the viewport.
+  if (name !== "footer" && (c.x < 200 || c.x > 1000)) cls.push("chip--edge");
+  return { ...c, cls: cls.join(" ") };
+});
+---
+<div class="orbit" aria-hidden="true">
+  <div class={`orbit__stage orbit__stage--${name}`}>
+    <Fragment set:html={ARC} />
+    {chips.map((c) => (
+      <span class={c.cls} style={`left:${c.x}px;top:${c.y}px`}><Icon name={c.icon} /></span>
+    ))}
+  </div>
+</div>

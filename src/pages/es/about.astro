@@ -1,0 +1,165 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { IMG } from "../../lib/site";
+---
+<BaseLayout
+  lang="es"
+  page="about"
+  title="Sobre mí | Raíz & Reach Marketing"
+  description="Erika Brown es la fundadora de Raíz & Reach Marketing, una agencia de marketing bilingüe que ayuda a los negocios a conectar con sus comunidades."
+  contact
+  cta="about"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero__grid">
+        <div class="page-hero__copy">
+          <span class="eyebrow" data-reveal>Mis Raíces/My Roots</span>
+          <h1 class="display" data-reveal style="--d:.08s">Sobre <span class="serif">mí</span></h1>
+          <p data-reveal style="--d:.16s">Erika Brown es la fundadora de Raíz &amp; Reach Marketing, una agencia de marketing bilingüe dedicada a ayudar a los negocios a conectar con sus comunidades a través de historias auténticas y marketing digital estratégico. Con más de 12 años de experiencia en interacción con comunidades y clientes, gestión de redes sociales, estrategia de contenido, optimización de canales, SEO social y descubrimiento de video, Erika ha trabajado tanto con negocios locales como con marcas globales Fortune 500 para hacer crecer audiencias y aumentar la visibilidad de marca. Su enfoque combina creatividad, análisis y comprensión cultural para crear marketing que conecta por igual con audiencias de habla inglesa y española.</p>
+        </div>
+        <div class="portrait" data-reveal style="--d:.2s">
+          <span class="portrait__ring" aria-hidden="true"></span>
+          <div class="portrait__frame"><img src={IMG.erikaPortrait} alt="Erika Brown, fundadora de Raíz &amp; Reach Marketing" width="1066" height="1600"></div>
+          <span class="chip" style="left:-26px;top:18%" aria-hidden="true"><Icon name="instagram" /></span>
+          <span class="chip" style="right:-22px;top:46%" aria-hidden="true"><Icon name="tiktok" /></span>
+          <span class="chip" style="left:12%;bottom:-24px" aria-hidden="true"><Icon name="youtube" /></span>
+        </div>
+      </div>
+
+      <div class="values">
+        <article class="card" data-reveal>
+          <span class="card__num">01.</span>
+          <h3 class="h3">Estratégica</h3>
+          <p>No solo “publico contenido”: construyo marcos escalables. Traigo la metodología de alto nivel y basada en datos que usan las grandes marcas globales y la convierto en planes de crecimiento accionables y sostenibles para negocios en crecimiento.</p>
+        </article>
+        <article class="card" data-reveal style="--d:.1s">
+          <span class="card__num">02.</span>
+          <h3 class="h3">Bilingüe</h3>
+          <p>Tengo la capacidad de planear y ejecutar estrategias de marketing con fluidez para públicos de habla inglesa y española. Mi experiencia corporativa me enseñó a comunicarme eficazmente con audiencias diversas, lo que permite a Raíz &amp; Reach Marketing abrir nuevos mercados con historias auténticas.</p>
+        </article>
+        <article class="card" data-reveal style="--d:.2s">
+          <span class="card__num">03.</span>
+          <h3 class="h3">Empática</h3>
+          <p>Las empresas Fortune 500 me enseñaron sistemas y escala, pero también me recordaron lo que tantas veces falta en las grandes empresas: la verdadera conexión humana. Dirijo mi agencia con un compromiso con las relaciones auténticas, para que cada publicación se sienta menos como un discurso de ventas corporativo y más como una conversación genuina con la comunidad.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight roots" aria-labelledby="roots-title">
+    <div class="container">
+      <div class="roots__head" data-reveal>
+        <span class="eyebrow">Mis Raíces</span>
+        <h2 class="h2" id="roots-title">Con raíces en la <span class="serif">familia y la comunidad</span></h2>
+        <p>Raíz &amp; Reach nació de mis raíces: la familia, la cultura y la comunidad. Esos mismos valores guían el trabajo que hago con cada cliente.</p>
+      </div>
+      <div class="roots-gallery">
+        <figure class="roots-gallery__a" data-reveal><img src={IMG.familyGathering} alt="Erika con su abuela y su familia en casa" width="1600" height="1200" loading="lazy"></figure>
+        <figure class="roots-gallery__b" data-reveal style="--d:.1s"><img src={IMG.familyGrandmother} alt="Erika y su abuela en una celebración familiar" width="1200" height="1600" loading="lazy"></figure>
+        <figure class="roots-gallery__c" data-reveal style="--d:.15s"><img src={IMG.bizHour2} alt="Erika dirigiendo una conversación en Women of the Biz Hour" width="1600" height="1200" loading="lazy"></figure>
+        <figure class="roots-gallery__d" data-reveal style="--d:.2s"><img src={IMG.familyWedding} alt="Erika con su esposo y sus hijos el día de su boda en la playa" width="1066" height="1600" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight logos" aria-label="Marcas">
+    <div class="container">
+      <p class="logos__label" data-reveal>Impulsando marcas locales de Wisconsin con estrategias probadas en empresas Fortune 500</p>
+      <div class="marquee" data-reveal>
+        <div class="marquee__track">
+          <img src={IMG.jnj} alt="Johnson &amp; Johnson" width="300" height="54">
+          <img src={IMG.kc} alt="Kimberly-Clark" width="300" height="39">
+          <img class="is-tall" src={IMG.cisco} alt="Cisco" width="480" height="254">
+          <img src={IMG.jnj} alt="" width="300" height="54">
+          <img src={IMG.kc} alt="" width="300" height="39">
+          <img class="is-tall" src={IMG.cisco} alt="" width="480" height="254">
+          <img src={IMG.jnj} alt="" width="300" height="54" aria-hidden="true">
+          <img src={IMG.kc} alt="" width="300" height="39" aria-hidden="true">
+          <img class="is-tall" src={IMG.cisco} alt="" width="480" height="254" aria-hidden="true">
+          <img src={IMG.jnj} alt="" width="300" height="54" aria-hidden="true">
+          <img src={IMG.kc} alt="" width="300" height="39" aria-hidden="true">
+          <img class="is-tall" src={IMG.cisco} alt="" width="480" height="254" aria-hidden="true">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div data-reveal>
+          <span class="eyebrow">Éxito comprobado</span>
+          <h2 class="h2" style="margin-top:20px">Resultados a escala corporativa, <span class="serif">estrategia centrada en las personas</span></h2>
+          <p>El verdadero crecimiento digital no consiste en perseguir algoritmos ni en agotarse en una rueda interminable de contenido. Con años de experiencia a nivel empresarial, construyo marcos sostenibles y basados en datos que maximizan la visibilidad de tu marca, elevan la interacción y fomentan comunidades auténticas, demostrando que puedes ampliar tu impacto sin aumentar tu carga de trabajo.</p>
+        </div>
+        <div class="stats stats--four">
+          <div class="card stat" data-reveal data-stat data-value="139">
+            <div class="stat__ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="track" cx="74" cy="74" r="64"/><circle class="bar" cx="74" cy="74" r="64"/></svg><span class="stat__value">139%</span></div>
+            <div class="stat__label">Crecimiento</div>
+            <p class="stat__desc">Alcance de canales escalado mediante una reestructuración estratégica de SEO</p>
+          </div>
+          <div class="card stat" data-reveal data-stat data-value="100" data-static style="--d:.1s">
+            <div class="stat__ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="track" cx="74" cy="74" r="64"/><circle class="bar" cx="74" cy="74" r="64"/></svg><span class="stat__value">IA</span></div>
+            <div class="stat__label">Listo para IA</div>
+            <p class="stat__desc">Contenido optimizado para la búsqueda generativa y para ser citado por modelos de IA (LLM)</p>
+          </div>
+          <div class="card stat" data-reveal data-stat data-value="900" style="--d:.2s">
+            <div class="stat__ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="track" cx="74" cy="74" r="64"/><circle class="bar" cx="74" cy="74" r="64"/></svg><span class="stat__value">900%</span></div>
+            <div class="stat__label">Aumento</div>
+            <p class="stat__desc">Tasas de conversión de audiencia a suscriptores mejoradas de forma notable</p>
+          </div>
+          <div class="card stat" data-reveal data-stat data-value="50" style="--d:.3s">
+            <div class="stat__ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="track" cx="74" cy="74" r="64"/><circle class="bar" cx="74" cy="74" r="64"/></svg><span class="stat__value">50%</span></div>
+            <div class="stat__label">Mejor ROI</div>
+            <p class="stat__desc">Logramos un 50% más de crecimiento con un 13% menos de esfuerzo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <div class="section-head__title">
+          <span class="eyebrow">Especialidades</span>
+          <h2 class="h2">Lo que mejor <span class="serif">hago</span></h2>
+        </div>
+      </div>
+      <div class="features">
+        <article class="card" data-reveal>
+          <span class="icon-tile"><Icon name="search" /></span>
+          <h3 class="h3">SEO social y descubrimiento</h3>
+          <p>Deja de publicar y cruzar los dedos. Optimizo tus perfiles de TikTok, Instagram y Facebook como si fueran motores de búsqueda, para que tu marca aparezca automáticamente justo cuando y donde tu audiencia ideal te está buscando.</p>
+        </article>
+        <article class="card" data-reveal style="--d:.1s">
+          <span class="icon-tile icon-tile--gold"><Icon name="sprout" /></span>
+          <h3 class="h3">Marcos de crecimiento orgánico</h3>
+          <p>Haz crecer tu presencia sin agotarte en una rueda interminable de contenido. Creo estrategias orgánicas y sostenibles que generan visibilidad de alto impacto y un alcance que se multiplica, sin obligarte a producir publicaciones interminables de poco valor.</p>
+        </article>
+        <article class="card" data-reveal style="--d:.2s">
+          <span class="icon-tile"><Icon name="audit" /></span>
+          <h3 class="h3">Auditorías estratégicas de canales</h3>
+          <p>Convierte datos en bruto en una hoja de ruta clara. Analizo a fondo tus métricas de contenido, la configuración de tus plataformas y las brechas frente a la competencia para identificar exactamente por qué tu tráfico está estancado y mostrarte el camino más rápido hacia la conversión.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="icon-tile icon-tile--gold"><Icon name="heart" /></span>
+          <h3 class="h3">Narrativa centrada en las personas</h3>
+          <p>Deja atrás las tácticas de venta agresivas y de alta presión. Me especializo en diseñar estrategias narrativas auténticas, pensadas primero en la comunidad, que generan una confianza emocional profunda, fomentan la lealtad a la marca y convierten a seguidores casuales en defensores de por vida.</p>
+        </article>
+        <article class="card" data-reveal style="--d:.1s">
+          <span class="icon-tile"><Icon name="video" /></span>
+          <h3 class="h3">Planes de video multiplataforma</h3>
+          <p>Desde estrategias de alto rendimiento para videos largos en YouTube hasta formatos muy atractivos para TikTok y Reels, diseño planes de video completos para maximizar la retención de los espectadores y convertir las vistas en acciones medibles.</p>
+        </article>
+        <article class="card" data-reveal style="--d:.2s">
+          <span class="icon-tile icon-tile--gold"><Icon name="globe" /></span>
+          <h3 class="h3">Marketing bilingüe sin barreras</h3>
+          <p>Amplía tu participación de mercado con precisión cultural. Creo estrategias de marketing totalmente integradas que fluyen con naturalidad entre el inglés y el español, para que tu negocio conecte de verdad con públicos diversos.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

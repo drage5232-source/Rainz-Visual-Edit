@@ -1,0 +1,69 @@
+---
+// Page shell shared by every route: <head>, navbar, optional contact section, footer.
+import "../styles/styles.css";
+import ContactSection from "../components/ContactSection.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { IMG, STRINGS, url, type Lang, type PageKey } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  title: string;
+  description: string;
+  /** Navbar item to highlight (defaults to the page itself). */
+  active?: PageKey | null;
+  /** Show the "Get in touch" section before the footer. */
+  contact?: boolean;
+  /** Footer call-to-action variant, or null for none. */
+  cta?: "soon" | "about" | null;
+}
+const { lang, page, title, description, active = page, contact = false, cta = null } = Astro.props;
+const t = STRINGS[lang];
+const site = Astro.site;
+const abs = (path: string) => (site ? new URL(path, site).href : path);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#54744B" />
+    <link rel="canonical" href={abs(url(lang, page))} />
+    <link rel="alternate" hreflang="en" href={abs(url("en", page))} />
+    <link rel="alternate" hreflang="es" href={abs(url("es", page))} />
+    <link rel="alternate" hreflang="x-default" href={abs(url("en", page))} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(url(lang, page))} />
+    <meta property="og:locale" content={lang === "es" ? "es_MX" : "en_US"} />
+    <meta property="og:site_name" content="Raíz & Reach Marketing" />
+    <meta property="og:image" content={abs(IMG.ogCard)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={IMG.tree} />
+    <link rel="apple-touch-icon" href={IMG.touchIcon} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    {/* Inter Tight draws the accent on "í" like a dot at text sizes, so "Raíz" read as "Raiz". This loads only the í glyph from Public Sans. */}
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&text=%C3%AD&display=swap" rel="stylesheet" />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <Header lang={lang} page={page} active={active} />
+    <main id="main">
+      <slot />
+      {contact && <ContactSection lang={lang} />}
+    </main>
+    <Footer lang={lang} page={page} cta={cta} />
+    <script>
+      import "../scripts/main.js";
+    </script>
+  </body>
+</html>

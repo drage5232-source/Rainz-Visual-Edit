@@ -1,0 +1,38 @@
+---
+// "Get in touch" form card + dark contact details card, shown near the bottom of most pages.
+import { EMAIL, IMG, PHONE, PHONE_HREF, STRINGS, type Lang } from "../lib/site";
+import ContactForm from "./ContactForm.astro";
+import Icon from "./Icon.astro";
+import Socials from "./Socials.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = STRINGS[lang];
+---
+<section class="section section--tight" id="get-in-touch">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="card form-card" data-reveal>
+        <h2 class="h2" set:html={t.get_in_touch} />
+        <ContactForm lang={lang} />
+      </div>
+      <aside class="info-card" data-reveal style="--d:.1s">
+        <span class="info-card__glow" aria-hidden="true"></span>
+        <div class="info-card__head">
+          <img class="info-card__logo" src={IMG.badgeCream} alt="Raíz & Reach Marketing" width="781" height="1218" loading="lazy" />
+          <div class="info-card__label">{t.online_service}</div>
+        </div>
+        <div class="info-lines">
+          <a class="info-line" href={PHONE_HREF}><Icon name="phone" /><span>{PHONE}</span></a>
+          <a class="info-line" href={`mailto:${EMAIL}`}><Icon name="mail" /><span>{EMAIL}</span></a>
+        </div>
+        <div class="info-card__foot">
+          <div class="info-card__label">{t.follow_us}</div>
+          <Socials />
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

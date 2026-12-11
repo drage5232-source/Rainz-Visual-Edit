@@ -1,0 +1,120 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import Orbit from "../../components/Orbit.astro";
+import { IMG } from "../../lib/site";
+---
+<BaseLayout
+  lang="es"
+  page="services"
+  title="Servicios | Raíz & Reach Marketing"
+  description="Consultoría, auditorías de canales, estrategia de redes sociales, optimización de canales, gestión continua y desarrollo web para negocios locales, independientes y en crecimiento."
+  contact
+  cta="soon"
+>
+  <section class="hero">
+    <Orbit name="wide" />
+    <div class="container hero__inner">
+      <span class="eyebrow" data-reveal>Nuestros servicios</span>
+      <h1 class="display" data-reveal style="--d:.08s">Lo que mejor <span class="serif">hacemos</span></h1>
+      <p class="hero__lead" data-reveal style="--d:.16s">En Raíz &amp; Reach Marketing tomamos estrategias digitales de élite, de nivel empresarial, y las adaptamos para generar un crecimiento orgánico de raíces profundas en negocios locales, independientes y en crecimiento. No creemos en “publicar y cruzar los dedos”. Cada servicio que ofrecemos está diseñado para maximizar el descubrimiento en búsquedas (SEO social), fortalecer la confianza en tu marca y agilizar tu camino hacia los ingresos.</p>
+      <div class="banner" data-reveal style="--d:.24s"><img src={IMG.towers} alt="Torres de oficinas en el centro de la ciudad" width="2560" height="1370"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="specialties">
+        <div class="specialties__intro" data-reveal>
+          <h2 class="h2"><span class="serif">Especialidades</span></h2>
+          <p>Ya sea que necesites una consulta estratégica rápida, un reinicio profesional de tus canales, una gestión mensual completa o un sitio web que convierta visitas en clientes, tenemos una solución pensada para el tamaño de tu operación. Combinamos optimización para búsquedas, diseño de conversión y construcción de comunidad para convertir a quienes solo navegan en redes en tus clientes locales más leales.</p>
+          <a class="btn btn--dark" href="/es/contact">Comenzar <Icon name="arrow" /></a>
+        </div>
+
+        <div class="service-list">
+          <article class="card service-item" id="consultations" data-reveal>
+            <span class="icon-tile"><Icon name="chat" /></span>
+            <div>
+              <h3 class="h3">Consultoría y asesoría estratégica</h3>
+              <p>A veces no necesitas que alguien publique por ti: solo necesitas la hoja de ruta, el consejo experto y el acompañamiento para que tu negocio siga avanzando. Nuestros servicios de consultoría están diseñados para ayudarte a “destrabarte” sin que tengas que preparar nada.</p>
+              <div class="service-item__who"><strong>Para quién es:</strong> personas que trabajan por su cuenta, fundadores que se involucran en todo o equipos internos de marketing que quieren gestionar sus propias redes sociales, pero necesitan dirección profesional.</div>
+            </div>
+          </article>
+          <article class="card service-item" id="audits" data-reveal>
+            <span class="icon-tile icon-tile--gold"><Icon name="audit" /></span>
+            <div>
+              <h3 class="h3">Auditorías estratégicas de canales</h3>
+              <p>Antes de gastar un dólar más en diseño o publicidad, necesitas saber exactamente cómo están funcionando tus plataformas actuales. Analizamos a fondo la configuración de tus plataformas, tus métricas de contenido y las brechas frente a la competencia.</p>
+              <div class="service-item__who"><strong>Para quién es:</strong> negocios con canales activos en redes sociales que no están obteniendo resultados en prospectos, interacción o ventas.</div>
+            </div>
+          </article>
+          <article class="card service-item" id="strategy" data-reveal>
+            <span class="icon-tile"><Icon name="map" /></span>
+            <div>
+              <h3 class="h3">Estrategia de canales en redes sociales</h3>
+              <p>No solo publicamos contenido: construimos hojas de ruta de crecimiento a la medida, basadas en datos reales de tu audiencia y en patrones de búsqueda. Es un proyecto único que te entrega un plan completo para construir autoridad y generar retorno de inversión.</p>
+              <div class="service-item__who"><strong>Para quién es:</strong> marcas que buscan lanzar un nuevo producto, entrar a un nuevo mercado o establecer un marco de redes sociales profesional y bien estructurado.</div>
+            </div>
+          </article>
+          <article class="card service-item" id="optimization" data-reveal>
+            <span class="icon-tile icon-tile--gold"><Icon name="sliders" /></span>
+            <div>
+              <h3 class="h3">Optimización de canales</h3>
+              <p>Trata tus perfiles sociales como el vestíbulo digital de tu negocio. Si un cliente llega a tu página, ¿puede saber en tres segundos quién eres, qué haces y cómo comprarte? Si no, estás dejando dinero sobre la mesa.</p>
+              <div class="service-item__who"><strong>Para quién es:</strong> proveedores de servicios locales, boutiques y emprendedores independientes cuyas biografías en redes se ven desactualizadas, desorganizadas o sin llamados a la acción claros.</div>
+            </div>
+          </article>
+          <article class="card service-item" id="management" data-reveal>
+            <span class="icon-tile"><Icon name="layers" /></span>
+            <div>
+              <h3 class="h3">Gestión continua de canales</h3>
+              <p>Nuestros servicios de gestión por niveles te quitan de encima la creación de contenido, la edición de video, la redacción de textos y la interacción con tu audiencia. Mantenemos las luces encendidas y el crecimiento en aumento.</p>
+              <div class="service-item__who"><strong>Para quién es:</strong> fundadores ocupados y dueños de negocios locales que quieren una presencia digital profesional sin pasar horas grabando, editando y respondiendo mensajes directos.</div>
+            </div>
+          </article>
+          <article class="card service-item" id="website" data-reveal>
+            <span class="icon-tile icon-tile--gold"><Icon name="website" /></span>
+            <div>
+              <h3 class="h3">Desarrollo y optimización de sitios web</h3>
+              <p>Tu sitio web es la base a la que apunta cada publicación en redes sociales. Diseñamos, construimos y mantenemos sitios web rápidos y adaptados a dispositivos móviles que se ven profesionales, aparecen en las búsquedas y convierten a los visitantes en consultas. ¿Ya tienes un sitio? Auditamos y optimizamos lo que ya tienes —velocidad de carga, SEO en la página, llamados a la acción claros y una estructura de contenido lista para la IA— para que los buscadores y los asistentes de IA entiendan y recomienden tu negocio.</p>
+              <div class="service-item__who"><strong>Para quién es:</strong> negocios que todavía no tienen sitio web, dueños cuyo sitio actual se ve desactualizado o es difícil de actualizar, y cualquiera cuyo sitio recibe visitas pero no consultas.</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="panel-dark on-dark">
+        <div class="section-head section-head--center" data-reveal>
+          <div class="section-head__title">
+            <span class="eyebrow">Proceso</span>
+            <h2 class="h2">¿Cómo <span class="serif">empezamos?</span></h2>
+          </div>
+        </div>
+        <div class="steps">
+          <article class="step" data-reveal>
+            <div class="step__icon"><Icon name="form" /></div>
+            <div class="step__num">PASO 01</div>
+            <h3 class="h3">Formulario de contacto</h3>
+            <p>Llena el formulario de contacto para compartirnos los detalles de lo que necesita tu negocio.</p>
+          </article>
+          <article class="step" data-reveal style="--d:.1s">
+            <div class="step__icon"><Icon name="phone" /></div>
+            <div class="step__num">PASO 02</div>
+            <h3 class="h3">Llamada de consulta</h3>
+            <p>Nos comunicaremos contigo para agendar una sesión de 30 minutos para conocernos, hablar de tus necesidades, presentarte los servicios y determinar si soy la persona indicada para tu negocio.</p>
+          </article>
+          <article class="step" data-reveal style="--d:.2s">
+            <div class="step__icon"><Icon name="steps" /></div>
+            <div class="step__num">PASO 03</div>
+            <h3 class="h3">Próximos pasos</h3>
+            <p>Te compartiremos los detalles del servicio y los precios según el perfil de cada cliente.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

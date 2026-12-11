@@ -1,0 +1,9 @@
+---
+import { FACEBOOK, LINKEDIN, TIKTOK } from "../lib/site";
+import Icon from "./Icon.astro";
+---
+<div class="socials">
+  <a class="social--facebook" href={FACEBOOK} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+  <a class="social--linkedin" href={LINKEDIN} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+  <a class="social--tiktok" href={TIKTOK} target="_blank" rel="noopener" aria-label="TikTok"><Icon name="tiktok-glyph" /></a>
+</div>

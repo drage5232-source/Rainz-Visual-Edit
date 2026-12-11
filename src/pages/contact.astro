@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import HoneyBookForm from "../components/HoneyBookForm.astro";
+import { IMG } from "../lib/site";
+---
+<BaseLayout
+  lang="en"
+  page="contact"
+  title="Contact | Raíz & Reach Marketing"
+  description="Get in touch with Raíz & Reach Marketing. Online service, 920-784-5709, raizandreach@gmail.com."
+  cta="soon"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero__grid" style="align-items:start">
+        <div class="page-hero__copy">
+          <h1 class="display" data-reveal>Get In <span class="serif">Touch</span></h1>
+          <div class="detail-cards">
+            <div class="card detail" data-reveal style="--d:.08s">
+              <span class="icon-tile icon-tile--gold"><Icon name="pin" /></span>
+              <div><div class="detail__label">Address</div><div class="detail__value">Online Service</div></div>
+            </div>
+            <div class="card detail" data-reveal style="--d:.16s">
+              <span class="icon-tile"><Icon name="phone" /></span>
+              <div><div class="detail__label">Contact Us</div><div class="detail__value"><a href="tel:9207845709">920-784-5709</a><br><a href="mailto:raizandreach@gmail.com">raizandreach@gmail.com</a></div></div>
+            </div>
+            <div class="card detail" data-reveal style="--d:.24s">
+              <span class="icon-tile icon-tile--gold"><Icon name="clock" /></span>
+              <div><div class="detail__label">Open Hours</div><div class="detail__value hours"><span>M-F: 5pm – 10pm</span><span>Sat 10am – 2pm</span><span>Sun: Closed</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card form-card" id="contact-form" data-reveal style="--d:.12s">
+          <HoneyBookForm lang="en" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="consult">
+    <div class="container">
+      <div class="consult-feature">
+        <div class="consult-feature__media" data-reveal><img src={IMG.erikaStudioBw} alt="Erika Brown in a sunlit studio, holding her phone" width="1066" height="1600" style="object-position:center 30%"></div>
+        <div class="card consult-feature__body" data-reveal style="--d:.1s">
+          <span class="eyebrow" style="align-self:flex-start">Free Consult</span>
+          <h2 class="h2">Set Up a Free Consultation <span class="serif">Today!</span></h2>
+          <p>Not sure where to start? Book a free 30-minute discovery call. We’ll talk about your business, your goals, and where your online presence stands today, and you’ll leave with clear next steps—no pressure and no prep work needed.</p>
+          <a class="btn btn--dark" href="#contact-form">Book Your Call <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

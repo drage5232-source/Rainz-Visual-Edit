@@ -1,0 +1,49 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import Orbit from "../components/Orbit.astro";
+---
+<BaseLayout
+  lang="en"
+  page="pricing"
+  title="Pricing | Raíz & Reach Marketing"
+  description="Enterprise-level strategy, local scale pricing. Plans for nano, micro and small businesses starting at $125."
+  contact
+  cta="soon"
+>
+  <section class="hero">
+    <Orbit name="wide" />
+    <div class="container hero__inner">
+      <span class="eyebrow" data-reveal>Pricing</span>
+      <h1 class="display display--sm" data-reveal style="--d:.08s">Enterprise-Level Strategy. <span class="serif">Local Scale Pricing.</span></h1>
+      <p class="hero__lead" data-reveal style="--d:.16s">Taking the elite marketing frameworks mastered at global tech giants and putting them to work for hardworking Wisconsin businesses. No algorithm chasing, no fluff—just proven, search-optimized growth.</p>
+
+      <div class="pricing">
+        <article class="card price-card" id="nano" data-reveal>
+          <h2 class="price-card__name">Nano Businesses</h2>
+          <div class="price-card__from">Starting at</div>
+          <div class="price-card__price"><sup>$</sup><span>125</span></div>
+          <p class="price-card__desc"><strong>Nano-business (Solopreneur):</strong> Often a solo operator, freelancer, or gig worker.</p>
+          <div class="price-card__incl"><div class="price-card__incl-title">Services offered</div><ul><li><Icon name="check" />Consultations</li><li><Icon name="check" />Audits &amp; Strategies</li><li><Icon name="check" />Channel Optimization &amp; Management</li><li><Icon name="check" />Website Development &amp; Optimization</li></ul></div>
+          <a class="btn btn--light btn--block" href="/contact">Get Started <Icon name="arrow" /></a>
+        </article>
+        <article class="card price-card price-card--featured" id="micro" data-reveal style="--d:.1s">
+          <h2 class="price-card__name">Micro Businesses</h2>
+          <div class="price-card__from">Starting at</div>
+          <div class="price-card__price"><sup>$</sup><span>250</span></div>
+          <p class="price-card__desc"><strong>Micro-business:</strong> Typically 1–10 employees, offering specialized services or niche products.</p>
+          <div class="price-card__incl"><div class="price-card__incl-title">Services offered</div><ul><li><Icon name="check" />Consultations</li><li><Icon name="check" />Audits &amp; Strategies</li><li><Icon name="check" />Channel Optimization &amp; Management</li><li><Icon name="check" />Website Development &amp; Optimization</li></ul></div>
+          <a class="btn btn--gold btn--block" href="/contact">Get Started <Icon name="arrow" /></a>
+        </article>
+        <article class="card price-card" id="small" data-reveal style="--d:.2s">
+          <h2 class="price-card__name">Small Businesses</h2>
+          <div class="price-card__from">Starting at</div>
+          <div class="price-card__price"><sup>$</sup><span>450</span></div>
+          <p class="price-card__desc"><strong>Small Business:</strong> Generally 10–50 employees, having formalized roles but still close to the founder.</p>
+          <div class="price-card__incl"><div class="price-card__incl-title">Services offered</div><ul><li><Icon name="check" />Consultations</li><li><Icon name="check" />Audits &amp; Strategies</li><li><Icon name="check" />Channel Optimization &amp; Management</li><li><Icon name="check" />Website Development &amp; Optimization</li></ul></div>
+          <a class="btn btn--light btn--block" href="/contact">Get Started <Icon name="arrow" /></a>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

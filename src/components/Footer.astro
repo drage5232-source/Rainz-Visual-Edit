@@ -1,0 +1,72 @@
+---
+// Dark band with the optional HoneyBook call-to-action, then the white footer card.
+import { EMAIL, HONEYBOOK_URL, IMG, PHONE, PHONE_HREF, STRINGS, url, type Lang, type PageKey } from "../lib/site";
+import Icon from "./Icon.astro";
+import LangSwitch from "./LangSwitch.astro";
+import Orbit from "./Orbit.astro";
+import Socials from "./Socials.astro";
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  cta: "soon" | "about" | null;
+}
+const { lang, page, cta } = Astro.props;
+const t = STRINGS[lang];
+const n = t.nav;
+---
+<section class:list={["footer-band", { "footer-band--plain": !cta }, "on-dark"]}>
+  {cta && <Orbit name="footer" />}
+  <div class="container">
+    {cta && (
+      <div class="cta" data-reveal>
+        <p class="cta__kicker">{t.cta_kicker[cta]}</p>
+        <h2 class="h2" set:html={t.cta_title} />
+        <p>{t.cta_text}</p>
+        <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Fragment set:html={t.cta_button[cta]} /> <Icon name="arrow" /></a>
+      </div>
+    )}
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="footer-badge" href={url(lang, "home")} aria-label={t.home_aria}>
+            <img src={IMG.badgeGreen} alt="Raíz & Reach Marketing" width="781" height="1218" loading="lazy" />
+          </a>
+          <p>{t.tagline}</p>
+        </div>
+        <div class="footer-col">
+          <h4>{t.company}</h4>
+          <ul>
+            <li><a href={url(lang, "home")}>{n.home}</a></li>
+            <li><a href={url(lang, "about")}>{n.about}</a></li>
+            <li><a href={url(lang, "services")}>{n.services}</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>{t.links}</h4>
+          <ul>
+            <li><a href={url(lang, "pricing")}>{n.pricing}</a></li>
+            <li><a href={url(lang, "faqs")}>{n.faqs}</a></li>
+            <li><a href={url(lang, "contact")}>{n.contact}</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>{t.online_service}</h4>
+          <ul>
+            <li><a href={PHONE_HREF}>{PHONE}</a></li>
+            <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>{t.follow_us}</h4>
+          <Socials />
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>{t.built_by} <a href="https://novachkidev.com" target="_blank" rel="noopener"><strong>novachkidev.com</strong></a></span>
+        <LangSwitch lang={lang} page={page} up />
+      </div>
+    </footer>
+  </div>
+</section>
+<button class="to-top" type="button" aria-label={t.to_top}><Icon name="arrow-up" /></button>

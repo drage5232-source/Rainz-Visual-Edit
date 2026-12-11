@@ -1,12 +1,13 @@
 ---
 // Services page, both languages. Text, photos and SEO fields: src/content/pages/services.json.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
 import Img from "../components/Img.astro";
 import Orbit from "../components/Orbit.astro";
 import Text from "../components/Text.astro";
 import { pageContent } from "../lib/content";
-import { SERVICE_MENU, url, type Lang } from "../lib/site";
+import { SERVICE_MENU, type Lang } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -38,7 +39,7 @@ const steps = [
         <div class="specialties__intro" data-reveal>
           <h2 class="h2"><Text c={c} k="specialties.title" class="serif" /></h2>
           <Text c={c} k="specialties.text" as="p" />
-          <a class="btn btn--dark" href={url(lang, "contact")}>{c.text("button.get_started")} <Icon name="arrow" /></a>
+          <Button c={c} k="specialties.button" class="btn btn--dark" />
         </div>
 
         <div class="service-list">

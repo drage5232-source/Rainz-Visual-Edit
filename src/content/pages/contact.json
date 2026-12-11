@@ -61,10 +61,6 @@
     "consult.text": {
       "en": "Not sure where to start? Book a free 30-minute discovery call. We’ll talk about your business, your goals, and where your online presence stands today, and you’ll leave with clear next steps—no pressure and no prep work needed.",
       "es": "¿No sabes por dónde empezar? Agenda una llamada de descubrimiento gratuita de 30 minutos. Hablaremos de tu negocio, tus metas y la situación actual de tu presencia en línea, y terminarás con próximos pasos claros, sin presión y sin necesidad de preparar nada."
-    },
-    "button.book_call": {
-      "en": "Book Your Call",
-      "es": "Agenda tu llamada"
     }
   },
   "images": {
@@ -77,6 +73,15 @@
         "en": "Erika Brown in a sunlit studio, holding her phone",
         "es": "Erika Brown en un estudio iluminado, con su teléfono en la mano"
       }
+    }
+  },
+  "buttons": {
+    "consult.button": {
+      "text": {
+        "en": "Book Your Call",
+        "es": "Agenda tu llamada"
+      },
+      "link": "contact#contact-form"
     }
   }
 }

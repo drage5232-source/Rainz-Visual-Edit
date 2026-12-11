@@ -2,6 +2,7 @@
 // Contact page, both languages. Text, photo and SEO fields: src/content/pages/contact.json.
 // Phone and email come from src/lib/site.ts.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
 import HoneyBookForm from "../components/HoneyBookForm.astro";
 import Icon from "../components/Icon.astro";
 import Img from "../components/Img.astro";
@@ -51,7 +52,7 @@ const c = pageContent("contact", lang);
           <Text c={c} k="consult.eyebrow" class="eyebrow" style="align-self:flex-start" />
           <h2 class="h2"><Text c={c} k="consult.title" /> <Text c={c} k="consult.title_accent" class="serif" /></h2>
           <Text c={c} k="consult.text" as="p" />
-          <a class="btn btn--dark" href="#contact-form">{c.text("button.book_call")} <Icon name="arrow" /></a>
+          <Button c={c} k="consult.button" class="btn btn--dark" />
         </div>
       </div>
     </div>

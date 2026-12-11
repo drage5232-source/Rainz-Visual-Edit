@@ -1,4 +1,4 @@
-// Page content: text, images and SEO fields in English and Spanish, one JSON file per page in
+// Page content: text, images, buttons and SEO fields in English and Spanish, one JSON file per page in
 // src/content/pages/. The site editor changes those files; pages read them through pageContent().
 import about from "../content/pages/about.json";
 import contact from "../content/pages/contact.json";
@@ -7,6 +7,7 @@ import home from "../content/pages/home.json";
 import pricing from "../content/pages/pricing.json";
 import services from "../content/pages/services.json";
 import type { Lang, PageKey } from "./site";
+import { opensNewTab, resolveLink } from "./links";
 import { textToHtml } from "./text";
 
 export { textToHtml };
@@ -22,10 +23,17 @@ export interface ContentImage {
   alt: Localized;
 }
 
+/** A button: its text, and where it goes (see src/lib/links.ts). */
+export interface ContentButton {
+  text: Localized;
+  link: string;
+}
+
 export interface PageContentFile {
   seo: { title: Localized; description: Localized };
   text: Record<string, Localized>;
   images: Record<string, ContentImage>;
+  buttons: Record<string, ContentButton>;
 }
 
 const CONTENT: Record<PageKey, PageContentFile> = { home, about, services, pricing, faqs, contact };
@@ -50,6 +58,11 @@ export function pageContent(page: PageKey, lang: Lang) {
       const img = data.images[key];
       if (!img) throw new Error(`Missing image for ${page}: "${key}"`);
       return { ...img, alt: pick(img.alt, `image "${key}" alt`) };
+    },
+    button(key: string) {
+      const b = data.buttons[key];
+      if (!b) throw new Error(`Missing button for ${page}: "${key}"`);
+      return { text: pick(b.text, `button "${key}"`), href: resolveLink(b.link, lang, page), newTab: opensNewTab(b.link) };
     },
   };
 }

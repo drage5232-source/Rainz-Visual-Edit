@@ -1,12 +1,13 @@
 ---
 // Home page, both languages. Text, photos and SEO fields: src/content/pages/home.json.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
 import Img from "../components/Img.astro";
 import Orbit from "../components/Orbit.astro";
 import Text from "../components/Text.astro";
 import { pageContent } from "../lib/content";
-import { IMG, url, type Lang } from "../lib/site";
+import { IMG, type Lang } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -27,8 +28,8 @@ const cards = [
       <Text c={c} k="hero.eyebrow" class="eyebrow" data-reveal />
       <h1 class="display" data-reveal style="--d:.08s"><Text c={c} k="hero.title" /> <Text c={c} k="hero.title_accent" class="serif" /></h1>
       <div class="hero__actions" data-reveal style="--d:.16s">
-        <a class="btn btn--green" href={url(lang, "contact")}>{c.text("button.get_started")} <Icon name="arrow" /></a>
-        <a class="btn btn--light" href={url(lang, "about")}>{c.text("button.learn_more")}</a>
+        <Button c={c} k="hero.button_1" class="btn btn--green" />
+        <Button c={c} k="hero.button_2" class="btn btn--light" arrow={false} />
       </div>
       <div class="hero-logos" data-reveal style="--d:.22s">
         <img src={IMG.jnj} alt="Johnson &amp; Johnson" width="300" height="54">
@@ -50,7 +51,7 @@ const cards = [
             <div class="consult-strip__title"><Text c={c} k="consult.title" /> <Text c={c} k="consult.title_accent" class="serif" /></div>
           </div>
         </div>
-        <a class="btn btn--green" href={url(lang, "contact")}>{c.text("button.get_started")} <Icon name="arrow" /></a>
+        <Button c={c} k="consult.button" class="btn btn--green" />
       </div>
     </div>
   </section>
@@ -74,7 +75,7 @@ const cards = [
             <div class="card__top"><span class="icon-tile"><Icon name={card.icon} /></span><span class="card__num">0{card.n}</span></div>
             <Text c={c} k={`card${card.n}.title`} as="h3" class="h3" />
             <Text c={c} k={`card${card.n}.text`} as="p" />
-            <a class="link-arrow" href={url(lang, "services")}>{c.text("button.learn_more")} <Icon name="arrow" /></a>
+            <Button c={c} k={`card${card.n}.button`} class="link-arrow" />
           </article>
         ))}
         <article class="card bento--wide" data-reveal>
@@ -84,7 +85,7 @@ const cards = [
           </div>
           <div>
             <Text c={c} k="card5.text" as="p" />
-            <a class="link-arrow" href={url(lang, "services")}>{c.text("button.learn_more")} <Icon name="arrow" /></a>
+            <Button c={c} k="card5.button" class="link-arrow" />
           </div>
         </article>
         <article class="card card--dark bento--wide" data-reveal>
@@ -94,7 +95,7 @@ const cards = [
           </div>
           <div>
             <Text c={c} k="card6.text" as="p" />
-            <a class="link-arrow" href={url(lang, "services", "website")}>{c.text("button.learn_more")} <Icon name="arrow" /></a>
+            <Button c={c} k="card6.button" class="link-arrow" />
           </div>
         </article>
       </div>

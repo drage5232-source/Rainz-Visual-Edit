@@ -25,9 +25,9 @@ Old addresses like `/about.html` and `/index.html` redirect to the clean ones (V
 
 ## Where things live
 
-- `src/content/pages/*.json` all page text, page photos (file, size, alt text) and SEO title and description, English and Spanish side by side, one file per page. Text is plain; `**bold**` is the only markup. Change wording here, not in the templates.
+- `src/content/pages/*.json` all page text, page photos (file, size, alt text), page buttons (text and link) and SEO title and description, English and Spanish side by side, one file per page. Text is plain; `**bold**` is the only markup. Change wording here, not in the templates.
 - `src/views/*.astro` one template per page, shared by both languages. `src/pages/*.astro` and `src/pages/es/*.astro` only pick the template and the language.
-- `src/components/Text.astro` and `Img.astro` render one text or photo from the content file and mark it (`data-edit`, `data-edit-image`) for the site editor.
+- `src/components/Text.astro`, `Img.astro` and `Button.astro` render one text, photo or button from the content file and mark it (`data-edit`, `data-edit-image`, `data-edit-button`) for the site editor. A button's `link` is a page key (`"contact"`), a page and section (`"services#website"`), or a full `https://` address; `src/lib/links.ts` turns it into the address for each language.
 - `src/layouts/BaseLayout.astro` page shell: `<head>`, navbar, contact section, footer.
 - `src/components/` navbar, language dropdown, contact form and section, footer, icon, decorative arc.
 - `src/lib/site.ts` phone, email, social links, shared images (logos, icons, share image), page URLs, and the shared English/Spanish interface text (`STRINGS`). `src/lib/content.ts` reads the page content files.
@@ -53,7 +53,7 @@ Editors log in, change text, photos and SEO fields, and publish. The backend is 
 
 Editors can only change values that already exist in `src/content/pages/*.json` (no new or removed keys), so a saved page always builds.
 
-The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `src/pages/editor-login.astro`); logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). While editing, addresses start with `/admin` (`/admin` is the home page, then `/admin/about`, `/admin/es/faqs`...), so the browser shows you're in edit mode: rewrites in `vercel.json` serve them when the cookie is there, and without it `/admin/...` redirects to the normal page. On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, and use **SEO** and **History** for the rest.
+The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `src/pages/editor-login.astro`); logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). While editing, addresses start with `/admin` (`/admin` is the home page, then `/admin/about`, `/admin/es/faqs`...), so the browser shows you're in edit mode: rewrites in `vercel.json` serve them when the cookie is there, and without it `/admin/...` redirects to the normal page. On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, click a button on a page to change its text and where it goes, and use **SEO** and **History** for the rest. The header, footer and contact form buttons are in the code, not the editor.
 
 | Route | Methods |
 |---|---|

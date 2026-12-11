@@ -1,9 +1,9 @@
 // Page content as the editor holds it, and the difference between two versions (what to save).
 import { textToHtml } from "../lib/text";
-import type { ContentImage, Localized, PageContentFile } from "../lib/content";
+import type { ContentButton, ContentImage, Localized, PageContentFile } from "../lib/content";
 import type { Lang } from "../lib/site";
 
-export type { ContentImage, Localized, Lang };
+export type { ContentButton, ContentImage, Localized, Lang };
 export type PageContent = PageContentFile;
 
 export const LANG_NAMES: Record<Lang, string> = { en: "English", es: "Español" };
@@ -27,6 +27,7 @@ export interface Patch {
   seo?: Partial<Record<"title" | "description", Partial<Localized>>>;
   text?: Record<string, Partial<Localized>>;
   images?: Record<string, ImageChange>;
+  buttons?: Record<string, { text?: Partial<Localized>; link?: string }>;
 }
 
 const LANGS: Lang[] = ["en", "es"];
@@ -72,6 +73,22 @@ export function diff(saved: PageContent, current: PageContent): { patch: Patch; 
       count += Object.keys(alt).length;
     }
     if (Object.keys(change).length) (patch.images ??= {})[key] = change;
+  }
+  for (const key of Object.keys(current.buttons ?? {})) {
+    const a = saved.buttons?.[key];
+    const b = current.buttons[key];
+    if (!a) continue;
+    const change: { text?: Partial<Localized>; link?: string } = {};
+    const text = localizedDiff(a.text, b.text);
+    if (text) {
+      change.text = text;
+      count += Object.keys(text).length;
+    }
+    if (a.link !== b.link) {
+      change.link = b.link;
+      count++;
+    }
+    if (Object.keys(change).length) (patch.buttons ??= {})[key] = change;
   }
   return { patch, count };
 }

@@ -173,6 +173,15 @@ describe("drafts", () => {
       [{ page: "home", images: { "hero.photo_1": { src: "/assets/img/../../x.jpg", width: 1, height: 1 } } }, /invalid file/],
       [{ page: "home", images: { "hero.photo_1": { src: "/assets/img/uploads/a.jpg" } } }, /missing width/],
       [{ page: "home", images: { "hero.photo_1": { position: "url(x)" } } }, /invalid position/],
+      [{ page: "home", buttons: { "made.up": { link: "about" } } }, /Unknown button/],
+      [{ page: "home", buttons: { "hero.button_1": { text: { en: " " } } } }, /can't be empty/],
+      [{ page: "home", buttons: { "hero.button_1": { text: { en: "x".repeat(101) } } } }, /too long/],
+      [{ page: "home", buttons: { "hero.button_1": { link: "" } } }, /choose where/],
+      [{ page: "home", buttons: { "hero.button_1": { link: "blog" } } }, /unknown page/],
+      [{ page: "home", buttons: { "hero.button_1": { link: "javascript:alert(1)" } } }, /valid web address/],
+      [{ page: "home", buttons: { "hero.button_1": { link: "www.example.com" } } }, /valid web address/],
+      [{ page: "home", buttons: { "hero.button_1": { link: "https://localhost" } } }, /valid web address/],
+      [{ page: "home", buttons: { "hero.button_1": { link: 'https://x.com/"><script>' } } }, /valid web address/],
     ];
     for (const [body, message] of cases) {
       const res = await read(await call(contentApi, "PUT", "/api/content", { user: ERIKA, body }));
@@ -180,6 +189,32 @@ describe("drafts", () => {
       assert.match(res.body.error, message);
     }
     assert.equal(gh.calls.filter((c) => c.startsWith("PUT")).length, 0);
+  });
+
+  test("buttons: text in both languages and where they go", async () => {
+    const save = await read(await call(contentApi, "PUT", "/api/content", {
+      user: ERIKA,
+      body: {
+        page: "home",
+        buttons: {
+          "hero.button_1": { text: { en: " Book a call ", es: "Reserva" }, link: "pricing" },
+          "hero.button_2": { link: "services#website" },
+          "card1.button": { link: " https://www.honeybook.com/x?y=1 " },
+          "card2.button": { link: "mailto:hello@example.com" },
+          "card3.button": { link: "tel:+1 920-784-5709" },
+        },
+      },
+    }));
+    assert.equal(save.status, 200);
+    const b = home("content-draft").buttons;
+    assert.deepEqual(b["hero.button_1"], { text: { en: "Book a call", es: "Reserva" }, link: "pricing" });
+    assert.equal(b["hero.button_2"].link, "services#website");
+    assert.equal(b["hero.button_2"].text.en, "Learn More");
+    assert.equal(b["card1.button"].link, "https://www.honeybook.com/x?y=1");
+    assert.equal(b["card2.button"].link, "mailto:hello@example.com");
+    assert.equal(b["card3.button"].link, "tel:+1 920-784-5709");
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.equal(status.body.saves[0].message, "Edit Home page: 5 buttons");
   });
 
   test("saving the same text again makes no commit", async () => {
@@ -310,6 +345,21 @@ describe("history and restore", () => {
     await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: initial.sha } });
     assert.equal(home("content-draft").text["new.key"].en, "Added later");
     assert.equal(home("content-draft").text["hero.eyebrow"].en, "Social Media Marketing");
+  });
+
+  test("restoring a version from before buttons were editable keeps today's buttons", async () => {
+    const initial = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions[0];
+    const old = home();
+    delete old.buttons;
+    old.text["hero.eyebrow"].en = "Old eyebrow";
+    gh.push("main", { "src/content/pages/home.json": serialize(old) });
+    const versions = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions;
+    const withoutButtons = versions.find((v) => v.sha !== initial.sha);
+    gh.push("main", { "src/content/pages/home.json": pageFiles["src/content/pages/home.json"] });
+    const res = await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: withoutButtons.sha } });
+    assert.equal(res.status, 200);
+    assert.equal(home("content-draft").text["hero.eyebrow"].en, "Old eyebrow");
+    assert.equal(home("content-draft").buttons["hero.button_1"].link, "contact");
   });
 
   test("versions from other files or made-up ids are refused", async () => {

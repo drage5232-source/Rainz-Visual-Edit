@@ -22,14 +22,6 @@
       "en": "Local Impact.",
       "es": "Impacto local."
     },
-    "button.get_started": {
-      "en": "Get Started",
-      "es": "Comenzar"
-    },
-    "button.learn_more": {
-      "en": "Learn More",
-      "es": "Más información"
-    },
     "consult.kicker": {
       "en": "Optimize Your Business Today!",
       "es": "¡Optimiza tu negocio hoy!"
@@ -147,6 +139,71 @@
         "en": "Erika speaking to local business owners at Women of the Biz Hour",
         "es": "Erika hablando con dueñas de negocios locales en Women of the Biz Hour"
       }
+    }
+  },
+  "buttons": {
+    "hero.button_1": {
+      "text": {
+        "en": "Get Started",
+        "es": "Comenzar"
+      },
+      "link": "contact"
+    },
+    "hero.button_2": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "about"
+    },
+    "consult.button": {
+      "text": {
+        "en": "Get Started",
+        "es": "Comenzar"
+      },
+      "link": "contact"
+    },
+    "card1.button": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "services"
+    },
+    "card2.button": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "services"
+    },
+    "card3.button": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "services"
+    },
+    "card4.button": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "services"
+    },
+    "card5.button": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "services"
+    },
+    "card6.button": {
+      "text": {
+        "en": "Learn More",
+        "es": "Más información"
+      },
+      "link": "services#website"
     }
   }
 }

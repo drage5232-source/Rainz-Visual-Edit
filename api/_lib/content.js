@@ -30,7 +30,7 @@ export function checkPage(page) {
 export const serialize = (content) => JSON.stringify(content, null, 2) + "\n";
 
 // Limits are generous; the editor shows the SEO guidance (about 60 / 155 characters).
-const LIMITS = { text: 5000, title: 200, description: 500, alt: 300 };
+const LIMITS = { text: 5000, title: 200, description: 500, alt: 300, button: 100, link: 500 };
 
 /** Plain text: one paragraph, no control characters, no surrounding spaces. */
 function cleanText(value, max, label) {
@@ -76,14 +76,48 @@ function applyImage(img, change, key) {
   if (change.alt !== undefined) applyLocalized(img.alt, change.alt, LIMITS.alt, `${label} description`);
 }
 
+// Button links: a page of this site, optionally with a section ("services#website"), or a
+// web address / email / phone link. Same rules as src/lib/links.ts, which turns them into hrefs.
+const SITE_LINK = /^([a-z]+)(?:#([a-z0-9-]{1,60}))?$/;
+
+function cleanLink(value, label) {
+  if (typeof value !== "string") throw new HttpError(400, `${label}: the link must be text.`);
+  const link = value.trim();
+  if (!link) throw new HttpError(400, `${label}: choose where the button goes.`);
+  if (link.length > LIMITS.link) throw new HttpError(400, `${label}: the link is too long.`);
+  const site = SITE_LINK.exec(link);
+  if (site) {
+    if (site[1] in PAGES) return link;
+    throw new HttpError(400, `${label}: unknown page "${site[1]}".`);
+  }
+  if (/^mailto:[^\s@<>"]+@[^\s@<>"]+$/i.test(link) || /^tel:\+?[0-9 ().-]{3,30}$/i.test(link)) return link;
+  let url;
+  try {
+    url = new URL(link);
+  } catch {
+    throw new HttpError(400, `${label}: "${link}" isn't a valid web address (it should start with https://).`);
+  }
+  if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".") || /[\s<>"]/.test(link))
+    throw new HttpError(400, `${label}: "${link}" isn't a valid web address (it should start with https://).`);
+  return link;
+}
+
+function applyButton(button, change, key) {
+  const label = `Button "${key}"`;
+  if (!change || typeof change !== "object") throw new HttpError(400, `${label}: invalid change.`);
+  if (change.text !== undefined) applyLocalized(button.text, change.text, LIMITS.button, `${label} text`);
+  if (change.link !== undefined) button.link = cleanLink(change.link, label);
+}
+
 /**
  * Apply an editor's changes to a page's content and describe them.
- * patch: { seo?: { title?, description? }, text?: { key: { en?, es? } }, images?: { key: {...} } }
+ * patch: { seo?: { title?, description? }, text?: { key: { en?, es? } }, images?: { key: {...} },
+ *          buttons?: { key: { text?: { en?, es? }, link? } } }
  * @returns {{ content: object, summary: string, changed: boolean }}
  */
 export function applyPatch(current, patch) {
   const content = structuredClone(current);
-  const counts = { text: 0, images: 0, seo: 0 };
+  const counts = { text: 0, images: 0, buttons: 0, seo: 0 };
   if (!patch || typeof patch !== "object") throw new HttpError(400, "Nothing to save.");
 
   for (const [field, change] of Object.entries(patch.seo ?? {})) {
@@ -101,10 +135,16 @@ export function applyPatch(current, patch) {
     applyImage(content.images[key], change, key);
     counts.images++;
   }
+  for (const [key, change] of Object.entries(patch.buttons ?? {})) {
+    if (!(key in (content.buttons ?? {}))) throw new HttpError(400, `Unknown button "${key}".`);
+    applyButton(content.buttons[key], change, key);
+    counts.buttons++;
+  }
 
   const parts = [];
   if (counts.text) parts.push(`${counts.text} text${counts.text > 1 ? "s" : ""}`);
   if (counts.images) parts.push(`${counts.images} photo${counts.images > 1 ? "s" : ""}`);
+  if (counts.buttons) parts.push(`${counts.buttons} button${counts.buttons > 1 ? "s" : ""}`);
   if (counts.seo) parts.push("SEO");
   return { content, summary: parts.join(", "), changed: serialize(content) !== serialize(current) };
 }
@@ -118,6 +158,7 @@ export function restoreValues(current, old) {
   for (const field of Object.keys(content.seo)) if (old.seo?.[field]) content.seo[field] = structuredClone(old.seo[field]);
   for (const key of Object.keys(content.text)) if (old.text?.[key]) content.text[key] = structuredClone(old.text[key]);
   for (const key of Object.keys(content.images)) if (old.images?.[key]) content.images[key] = structuredClone(old.images[key]);
+  for (const key of Object.keys(content.buttons ?? {})) if (old.buttons?.[key]) content.buttons[key] = structuredClone(old.buttons[key]);
   return content;
 }
 
@@ -125,6 +166,8 @@ export function parseContent(text, where) {
   try {
     const c = JSON.parse(text);
     if (!c.seo || !c.text || !c.images) throw new Error("missing seo, text or images");
+    // Versions from before buttons were editable have none.
+    c.buttons ??= {};
     return c;
   } catch (err) {
     throw new Error(`Bad content file ${where}: ${err.message}`);

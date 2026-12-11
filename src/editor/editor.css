@@ -25,6 +25,9 @@ html.rr-editor-on [data-edit] { cursor: text; border-radius: 4px; transition: ou
 html.rr-editor-on [data-edit]:hover { outline-color: rgba(217, 164, 67, 0.9); background-color: rgba(237, 187, 95, 0.12); }
 html.rr-editor-on button [data-edit] { cursor: pointer; }
 html.rr-editor-on [data-edit].rr-is-editing { outline: 2px solid var(--rr-focus, #2f6fdf); outline-color: #2f6fdf; background-color: rgba(47, 111, 223, 0.06); }
+html.rr-editor-on [data-edit-button] { cursor: pointer; outline: 2px dashed transparent; outline-offset: 4px; transition: outline-color .15s; }
+html.rr-editor-on [data-edit-button]:hover { outline-color: rgba(217, 164, 67, 0.95); }
+html.rr-editor-on [data-edit-button].rr-is-editing { outline: 2px solid #2f6fdf; }
 html.rr-editor-on img[data-edit-image] { cursor: pointer; transition: outline-color .15s, filter .15s; outline: 3px dashed transparent; outline-offset: -3px; }
 html.rr-editor-on img[data-edit-image]:hover { outline-color: rgba(217, 164, 67, 0.95); filter: brightness(0.92); }
 
@@ -77,6 +80,9 @@ html.rr-editor-on img[data-edit-image]:hover { outline-color: rgba(217, 164, 67,
 .rr-field { display: grid; gap: 5px; }
 .rr-field__label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 13px; }
 .rr-field__hint { margin: 0; color: var(--rr-muted); font-size: 12.5px; }
+.rr-field__error { color: #b3402a; font-size: 12.5px; font-weight: 600; }
+.rr-field__error:empty, .rr-field[hidden] { display: none; }
+select.rr-input { cursor: pointer; }
 .rr-input {
   font: inherit; font-size: 14px; color: var(--rr-ink); width: 100%; padding: 9px 11px; border-radius: 9px;
   border: 1px solid rgba(51, 51, 51, 0.24); background: #fff; resize: vertical;

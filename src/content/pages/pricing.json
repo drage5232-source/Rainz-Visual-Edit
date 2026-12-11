@@ -62,10 +62,6 @@
       "en": "Website Development & Optimization",
       "es": "Desarrollo y optimización de sitios web"
     },
-    "button.get_started": {
-      "en": "Get Started",
-      "es": "Comenzar"
-    },
     "plan2.name": {
       "en": "Micro Businesses",
       "es": "Micronegocios"
@@ -139,5 +135,28 @@
       "es": "Desarrollo y optimización de sitios web"
     }
   },
-  "images": {}
+  "images": {},
+  "buttons": {
+    "plan1.button": {
+      "text": {
+        "en": "Get Started",
+        "es": "Comenzar"
+      },
+      "link": "contact"
+    },
+    "plan2.button": {
+      "text": {
+        "en": "Get Started",
+        "es": "Comenzar"
+      },
+      "link": "contact"
+    },
+    "plan3.button": {
+      "text": {
+        "en": "Get Started",
+        "es": "Comenzar"
+      },
+      "link": "contact"
+    }
+  }
 }

@@ -1,11 +1,14 @@
 // The site editor: loaded by BaseLayout only for logged-in editors (log in at /admin).
-// Click text to type, click a photo to replace it, SEO and History panels, Save draft, Publish.
+// Click text to type, click a photo to replace it, click a button to change its text or link,
+// SEO and History panels, Save draft, Publish.
 // Inlined, not linked: a linked stylesheet would be added to every page for every visitor.
 import css from "./editor.css?inline";
-import { publicAddress, useAdminAddress } from "./address";
+import { publicAddress, toAdmin, useAdminAddress } from "./address";
 import { api, ApiError, type DraftStatus, type User } from "./api";
 import { clone, diff, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang, type PageContent } from "./model";
+import { startButtons, finishButtonEditing } from "./buttons";
 import { startImages } from "./images";
+import { opensNewTab, resolveLink } from "../lib/links";
 import { openHistory } from "./history";
 import { openSeo } from "./seo";
 import { startText, finishTextEditing } from "./text";
@@ -61,6 +64,8 @@ async function main() {
     toast(err instanceof Error ? err.message : String(err), "error");
     return;
   }
+  // A draft saved before buttons were editable has none.
+  data.content.buttons ??= {};
   start(user, page, lang, data.content);
 }
 
@@ -96,6 +101,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
       return src.startsWith("/assets/img/uploads/") ? `/api/image?src=${encodeURIComponent(src)}` : src;
     },
     replaceContent(c) {
+      c.buttons ??= {};
       ed.saved = clone(c);
       ed.current = clone(c);
       undoStack.length = 0;
@@ -171,6 +177,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
   // --- Actions -----------------------------------------------------------------------------
   function undo() {
     finishTextEditing();
+    finishButtonEditing(true);
     // Skip steps that changed nothing (e.g. a text opened and cancelled).
     const now = JSON.stringify(ed.current);
     while (undoStack.length && JSON.stringify(undoStack[undoStack.length - 1].snapshot) === now) undoStack.pop();
@@ -183,6 +190,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
 
   async function save(): Promise<boolean> {
     finishTextEditing();
+    finishButtonEditing(true);
     const { patch, count } = diff(ed.saved, ed.current);
     if (!count) return true;
     for (const [field, values] of Object.entries(patch.seo ?? {}))
@@ -241,6 +249,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
 
   async function discard() {
     finishTextEditing();
+    finishButtonEditing(true);
     const ok = await confirmDialog({
       title: "Discard all unpublished changes?",
       body: [
@@ -307,6 +316,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
 
   startText(ed);
   startImages(ed);
+  startButtons(ed);
   ed.render();
   ed.refreshStatus();
 }
@@ -333,6 +343,26 @@ function render(ed: Editor, skip?: Element) {
     img.width = data.width;
     img.height = data.height;
     img.style.objectPosition = data.position ?? "";
+  });
+  document.querySelectorAll<HTMLAnchorElement>("a[data-edit-button]").forEach((a) => {
+    const button = current.buttons[a.dataset.editButton!];
+    if (!button) return;
+    const label = a.querySelector<HTMLElement>("[data-button-text]");
+    if (label && label.textContent !== button.text[lang]) label.textContent = button.text[lang];
+    let href: string;
+    try {
+      href = toAdmin(resolveLink(button.link, lang, ed.page));
+    } catch {
+      return;
+    }
+    if (a.getAttribute("href") !== href) a.setAttribute("href", href);
+    if (opensNewTab(button.link)) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    } else {
+      a.removeAttribute("target");
+      a.removeAttribute("rel");
+    }
   });
   document.title = current.seo.title[lang];
 }

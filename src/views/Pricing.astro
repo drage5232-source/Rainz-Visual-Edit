@@ -1,11 +1,12 @@
 ---
 // Pricing page, both languages. Text and SEO fields: src/content/pages/pricing.json.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
 import Orbit from "../components/Orbit.astro";
 import Text from "../components/Text.astro";
 import { pageContent } from "../lib/content";
-import { url, type Lang } from "../lib/site";
+import { type Lang } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -37,7 +38,7 @@ const plans = [
               <Text c={c} k={`plan${p.n}.includes_title`} as="div" class="price-card__incl-title" />
               <ul>{[1, 2, 3, 4].map((i) => <li><Icon name="check" /><Text c={c} k={`plan${p.n}.item_${i}`} /></li>)}</ul>
             </div>
-            <a class={`btn ${p.button} btn--block`} href={url(lang, "contact")}>{c.text("button.get_started")} <Icon name="arrow" /></a>
+            <Button c={c} k={`plan${p.n}.button`} class={`btn ${p.button} btn--block`} />
           </article>
         ))}
       </div>

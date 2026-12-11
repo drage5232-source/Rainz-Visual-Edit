@@ -34,10 +34,6 @@
       "en": "Whether you need a quick strategy consultation, a professional channel reset, full-service monthly management, or a website that turns visitors into customers, we have a solution built for your operational scale. We combine search optimization, conversion design, and community building to turn passive online scrollers into your most loyal local customers.",
       "es": "Ya sea que necesites una consulta estratégica rápida, un reinicio profesional de tus canales, una gestión mensual completa o un sitio web que convierta visitas en clientes, tenemos una solución pensada para el tamaño de tu operación. Combinamos optimización para búsquedas, diseño de conversión y construcción de comunidad para convertir a quienes solo navegan en redes en tus clientes locales más leales."
     },
-    "button.get_started": {
-      "en": "Get Started",
-      "es": "Comenzar"
-    },
     "service1.title": {
       "en": "Consultations & Strategic Advisory",
       "es": "Consultoría y asesoría estratégica"
@@ -168,6 +164,15 @@
         "en": "Downtown office towers",
         "es": "Torres de oficinas en el centro de la ciudad"
       }
+    }
+  },
+  "buttons": {
+    "specialties.button": {
+      "text": {
+        "en": "Get Started",
+        "es": "Comenzar"
+      },
+      "link": "contact"
     }
   }
 }

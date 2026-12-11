@@ -1,0 +1,18 @@
+---
+// A button (or "Learn more" link) from the page's content file: its text and where it goes.
+// data-edit-button marks it for the site editor.
+import Icon from "./Icon.astro";
+import type { Content } from "../lib/content";
+
+interface Props {
+  c: Content;
+  /** Key in the content file's "buttons", e.g. "hero.button_1". */
+  k: string;
+  class: string;
+  /** Arrow after the text (default true). */
+  arrow?: boolean;
+}
+const { c, k, class: cls, arrow = true } = Astro.props;
+const b = c.button(k);
+---
+<a class={cls} href={b.href} target={b.newTab ? "_blank" : undefined} rel={b.newTab ? "noopener" : undefined} data-edit-button={k}><span data-button-text>{b.text}</span>{arrow && " "}{arrow && <Icon name="arrow" />}</a>

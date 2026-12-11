@@ -125,6 +125,19 @@ export function field(opts: {
   };
 }
 
+/** Put a card under `target` (or above it when there's no room below), within the window. */
+export function placeNear(card: HTMLElement, target: Element) {
+  const r = target.getBoundingClientRect();
+  const width = Math.min(420, window.innerWidth - 32);
+  card.style.width = `${width}px`;
+  card.style.left = `${Math.max(16, Math.min(r.left, window.innerWidth - width - 16)) + window.scrollX}px`;
+  const below = r.bottom + 12;
+  const cardHeight = card.offsetHeight;
+  // The toolbar takes the bottom of the screen.
+  const top = below + cardHeight > window.innerHeight - 80 && r.top - cardHeight - 12 > 80 ? r.top - cardHeight - 12 : below;
+  card.style.top = `${top + window.scrollY}px`;
+}
+
 export function formatDate(iso: string) {
   return new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }

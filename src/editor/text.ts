@@ -2,7 +2,7 @@
 // other language, so both stay in step. Plain text only: pasting drops formatting, Enter finishes.
 import type { Editor } from "./editor";
 import { domToText, LANG_NAMES, tidy } from "./model";
-import { field, h, isEditorUi, root, toast } from "./ui";
+import { field, h, isEditorUi, placeNear, root, toast } from "./ui";
 
 interface Session {
   el: HTMLElement;
@@ -158,17 +158,7 @@ function placeCaret(e: MouseEvent) {
   }
 }
 
-function place(s: Session) {
-  const r = s.el.getBoundingClientRect();
-  const width = Math.min(420, window.innerWidth - 32);
-  s.card.style.width = `${width}px`;
-  s.card.style.left = `${Math.max(16, Math.min(r.left, window.innerWidth - width - 16)) + window.scrollX}px`;
-  const below = r.bottom + 12;
-  const cardHeight = s.card.offsetHeight;
-  // Above the text if there's no room below it (the toolbar takes the bottom of the screen).
-  const top = below + cardHeight > window.innerHeight - 80 && r.top - cardHeight - 12 > 80 ? r.top - cardHeight - 12 : below;
-  s.card.style.top = `${top + window.scrollY}px`;
-}
+const place = (s: Session) => placeNear(s.card, s.el);
 
 /** Close the text being edited, keeping the changes. Empty text goes back to what it was. */
 export function finishTextEditing() {

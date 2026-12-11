@@ -53,7 +53,7 @@ Editors log in, change text, photos and SEO fields, and publish. The backend is 
 
 Editors can only change values that already exist in `src/content/pages/*.json` (no new or removed keys), so a saved page always builds.
 
-The editor itself is in `src/editor/`. `/admin` is the login page; logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, and use **SEO** and **History** for the rest.
+The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `src/pages/editor-login.astro`); logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). While editing, addresses start with `/admin` (`/admin` is the home page, then `/admin/about`, `/admin/es/faqs`...), so the browser shows you're in edit mode: rewrites in `vercel.json` serve them when the cookie is there, and without it `/admin/...` redirects to the normal page. On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, and use **SEO** and **History** for the rest.
 
 | Route | Methods |
 |---|---|
@@ -91,5 +91,7 @@ To change a password or remove someone, edit `EDITORS` and redeploy. Removing an
 `docs/editor-guide/Editing-your-website.pdf` is the 3-page guide for editors. Its source is `guide.html` in the same folder, with screenshots in `img/` taken from the local editor below. To update it, edit `guide.html`, open it in Chrome and print to PDF (Letter, "Background graphics" on).
 
 ### Try it locally
+
+To make all the Vercel settings at once, run `node scripts/make-env.mjs`: it asks for each editor's name and email and writes `rainz-vercel.env` on your Desktop, with the GitHub token left for you to paste in. Delete the file once the values are in Vercel.
 
 To try the editor locally without GitHub or Vercel: `npm run build`, then `npm run editor:dev`, open http://localhost:4400/admin and log in as `dev@example.com` / `dev-password`. Changes live in memory until you stop it, and Publish doesn't rebuild the pages.

@@ -1,7 +1,8 @@
-// The site editor: loaded by BaseLayout only for logged-in editors (see /admin).
+// The site editor: loaded by BaseLayout only for logged-in editors (log in at /admin).
 // Click text to type, click a photo to replace it, SEO and History panels, Save draft, Publish.
 // Inlined, not linked: a linked stylesheet would be added to every page for every visitor.
 import css from "./editor.css?inline";
+import { publicAddress, useAdminAddress } from "./address";
 import { api, ApiError, type DraftStatus, type User } from "./api";
 import { clone, diff, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang, type PageContent } from "./model";
 import { startImages } from "./images";
@@ -65,6 +66,7 @@ async function main() {
 
 function start(user: User, page: string, lang: Lang, content: PageContent) {
   document.documentElement.classList.add("rr-editor-on");
+  useAdminAddress(root);
   const undoStack: { snapshot: PageContent; group?: string }[] = [];
   let status: DraftStatus | null = null;
 
@@ -274,7 +276,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
     leaving = true;
     await api.logout().catch(() => {});
     clearFlag();
-    location.reload();
+    location.href = publicAddress();
   }
 
   function sessionEnded() {
@@ -353,7 +355,7 @@ function showSmallScreen(user: User) {
       "div",
       { class: "rr-bar rr-bar--notice" },
       h("span", {}, `Hi ${user.name}! Editing works on a laptop or desktop computer.`),
-      h("button", { class: "rr-btn", type: "button", onclick: async () => { await api.logout().catch(() => {}); clearFlag(); location.reload(); } }, "Log out"),
+      h("button", { class: "rr-btn", type: "button", onclick: async () => { await api.logout().catch(() => {}); clearFlag(); location.href = publicAddress(); } }, "Log out"),
     ),
   );
 }

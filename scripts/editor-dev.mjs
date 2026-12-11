@@ -67,7 +67,18 @@ createServer(async (req, res) => {
       res.writeHead(response.status, headers);
       return res.end(Buffer.from(await response.arrayBuffer()));
     }
-    const file = staticFile(url.pathname);
+    // Edit-mode addresses, as in vercel.json: /admin is the home page for editors and the login
+    // page for everyone else; /admin/about is /about for editors and redirects for everyone else.
+    let path = url.pathname;
+    const editor = /(?:^|;\s*)rr_editor=1(?:;|$)/.test(req.headers.cookie ?? "");
+    const redirect = (to) => res.writeHead(307, { location: to + url.search }).end();
+    if (path === "/editor-login") return redirect("/admin");
+    if (path === "/admin") path = editor ? "/" : "/editor-login";
+    else if (path.startsWith("/admin/")) {
+      if (!editor) return redirect(path.slice("/admin".length));
+      path = path.slice("/admin".length);
+    }
+    const file = staticFile(path);
     if (!file) return res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
     res.end(readFileSync(file));

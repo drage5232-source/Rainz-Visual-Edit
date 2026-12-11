@@ -11,6 +11,18 @@
   "redirects": [
     { "source": "/home", "destination": "/", "permanent": true },
     { "source": "/es/home", "destination": "/es", "permanent": true },
-    { "source": "/es/index", "destination": "/es", "permanent": true }
+    { "source": "/es/index", "destination": "/es", "permanent": true },
+    { "source": "/editor-login", "destination": "/admin", "permanent": false },
+    {
+      "source": "/admin/:path+",
+      "missing": [{ "type": "cookie", "key": "rr_editor", "value": "1" }],
+      "destination": "/:path+",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    { "source": "/admin", "has": [{ "type": "cookie", "key": "rr_editor", "value": "1" }], "destination": "/" },
+    { "source": "/admin", "destination": "/editor-login" },
+    { "source": "/admin/:path+", "has": [{ "type": "cookie", "key": "rr_editor", "value": "1" }], "destination": "/:path+" }
   ]
 }

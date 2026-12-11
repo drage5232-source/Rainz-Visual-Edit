@@ -1,5 +1,6 @@
 ---
-// Site editor login. Not linked from the site; editors bookmark /admin.
+// Site editor login, shown at /admin to anyone not logged in (see vercel.json). Not linked from
+// the site; editors bookmark /admin. Once logged in, /admin is the home page in edit mode.
 import { IMG } from "../lib/site";
 ---
 <!doctype html>
@@ -26,31 +27,25 @@ import { IMG } from "../lib/site";
         <button type="submit">Log in</button>
       </form>
 
-      <div id="signed-in" hidden>
-        <p>You're logged in as <strong id="who"></strong>.</p>
-        <a class="button" href="/">Go to the website and edit</a>
-        <button type="button" id="logout" class="link">Log out</button>
-      </div>
-
       <p class="note">Editing works on a laptop or desktop computer.</p>
     </main>
 
     <script>
       const form = document.getElementById("login") as HTMLFormElement;
       const error = form.querySelector(".error") as HTMLElement;
-      const signedIn = document.getElementById("signed-in") as HTMLElement;
+      // Into edit mode: /admin shows the home page for editors (it checks the rr_editor cookie).
+      const startEditing = () => location.replace("/admin");
 
-      function showUser(user: { name: string; email: string } | null) {
-        form.hidden = Boolean(user);
-        signedIn.hidden = !user;
-        if (user) (document.getElementById("who") as HTMLElement).textContent = `${user.name} (${user.email})`;
-        else (form.elements.namedItem("email") as HTMLInputElement).focus();
-      }
-
+      // Still logged in (e.g. arrived from a link in an email, which doesn't send the editor
+      // cookie): mark this browser as an editor's again and go straight in.
       fetch("/api/session")
         .then((r) => r.json())
-        .then((d) => showUser(d.user))
-        .catch(() => showUser(null));
+        .then((d) => {
+          if (!d.user) return (form.elements.namedItem("email") as HTMLInputElement).focus();
+          document.cookie = `rr_editor=1; Path=/; Max-Age=${30 * 86400}; Secure; SameSite=Strict`;
+          startEditing();
+        })
+        .catch(() => {});
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -72,18 +67,13 @@ import { IMG } from "../lib/site";
           });
           const body = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(body.error || "Couldn't log in. Please try again.");
-          location.href = "/";
+          startEditing();
         } catch (err) {
           error.textContent = err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Couldn't reach the server. Check your internet connection.";
           error.hidden = false;
           button.disabled = false;
           button.textContent = "Log in";
         }
-      });
-
-      document.getElementById("logout")?.addEventListener("click", async () => {
-        await fetch("/api/session", { method: "DELETE" });
-        showUser(null);
       });
     </script>
 
@@ -107,17 +97,14 @@ import { IMG } from "../lib/site";
         font: inherit; padding: 12px 14px; border: 1px solid rgba(51,51,51,.22); border-radius: 10px; background: #fff;
       }
       input:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
-      button, .button {
+      button {
         font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 13px 20px; cursor: pointer;
         background: var(--green); color: #fff; text-decoration: none; display: inline-block;
       }
-      button:hover, .button:hover { background: var(--green-700); }
+      button:hover { background: var(--green-700); }
       button:disabled { opacity: .6; cursor: wait; }
-      .link { background: none; color: var(--green); padding: 8px; font-weight: 500; display: block; margin: 8px auto 0; }
-      .link:hover { background: none; text-decoration: underline; }
       .error { margin: 0; color: #a3341f; background: #fbeae6; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
       .note { margin: 24px 0 0; font-size: 13px; color: #66645e; }
-      #signed-in p { margin: 0 0 16px; }
     </style>
   </body>
 </html>

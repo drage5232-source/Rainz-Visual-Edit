@@ -9,34 +9,18 @@ export const EMAIL = "raizandreach@gmail.com";
 export const FACEBOOK = "https://www.facebook.com/profile.php?id=61587029071328";
 export const LINKEDIN = "https://www.linkedin.com/company/ra%C3%ADz-reach-marketing-llc/";
 
-// Local images live in public/assets/img; the older stock photos and brand logos still load from the WordPress site.
+// Shared images (logos, icons, share image). Page photos and their alt text live in src/content/pages/*.json.
 export const IMG = {
-  "logo": "https://raizandreachmarketing.com/wp-content/uploads/2026/05/Raiz-Reach-Marketing-LLC-01-e1779455865233.png",
   "tree": "/assets/img/logo-tree.png",
-  "park": "https://raizandreachmarketing.com/wp-content/uploads/2026/05/consultant-09.jpg",
-  "street": "https://raizandreachmarketing.com/wp-content/uploads/2026/05/consultant-11.jpg",
-  "towers": "https://raizandreachmarketing.com/wp-content/uploads/2026/05/consultant-04.jpg",
-  "tower": "https://raizandreachmarketing.com/wp-content/uploads/2026/05/consultant-05.jpg",
-  "desk": "https://raizandreachmarketing.com/wp-content/uploads/2026/05/consultant-10.jpg",
-  "erika": "https://raizandreachmarketing.com/wp-content/uploads/2026/06/image0-scaled.jpeg",
-  "jnj": "https://raizandreachmarketing.com/wp-content/uploads/2026/06/image_20260624_202005_0000-300x54.png",
-  "kc": "https://raizandreachmarketing.com/wp-content/uploads/2026/06/image_20260624_202002_0000-300x39.png",
+  // Client logos (homepage strip and About page marquee)
+  "jnj": "/assets/img/logo/client-jnj.png",
+  "kc": "/assets/img/logo/client-kimberly-clark.png",
   "cisco": "/assets/img/logo-cisco.png",
   // Brand badge logos and social-share images (from the client, 2026-12)
   "badgeGreen": "/assets/img/logo/badge-green.png",
   "badgeCream": "/assets/img/logo/badge-cream.png",
   "ogCard": "/assets/img/logo/og-card.jpg",
   "touchIcon": "/assets/img/logo/apple-touch-icon.png",
-  // Client photos (2026-12)
-  "erikaPortrait": "/assets/img/photos/erika-portrait.jpg",
-  "erikaStudio": "/assets/img/photos/erika-studio-full.jpg",
-  "erikaStudioBw": "/assets/img/photos/erika-studio-bw.jpg",
-  "familyGathering": "/assets/img/photos/family-gathering.jpg",
-  "familyGrandmother": "/assets/img/photos/erika-grandmother.jpg",
-  "familyWedding": "/assets/img/photos/family-wedding.jpg",
-  "bizHour1": "/assets/img/photos/women-of-the-biz-hour-1.jpg",
-  "bizHour2": "/assets/img/photos/women-of-the-biz-hour-2.jpg",
-  "ciscoInterview": "/assets/img/photos/cisco-interview.jpg",
 } as const;
 
 // Social links shown in the footer and contact card, in order.

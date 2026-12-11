@@ -1,0 +1,91 @@
+{
+  "seo": {
+    "title": {
+      "en": "FAQs | Raíz & Reach Marketing",
+      "es": "Preguntas frecuentes | Raíz & Reach Marketing"
+    },
+    "description": {
+      "en": "Answers about service tiers, Social SEO, bilingual marketing, contracts and who Raíz & Reach Marketing works with.",
+      "es": "Respuestas sobre los niveles de servicio, el SEO social, el marketing bilingüe, los contratos y con quién trabaja Raíz & Reach Marketing."
+    }
+  },
+  "text": {
+    "hero.eyebrow": {
+      "en": "FAQ",
+      "es": "FAQ"
+    },
+    "hero.title": {
+      "en": "Frequently Asked",
+      "es": "Preguntas"
+    },
+    "hero.title_accent": {
+      "en": "Questions",
+      "es": "frecuentes"
+    },
+    "faq1.question": {
+      "en": "I’m a solopreneur. Are my budget and business scale too small for your services?",
+      "es": "Trabajo por mi cuenta. ¿Mi presupuesto y el tamaño de mi negocio son demasiado pequeños para sus servicios?"
+    },
+    "faq1.answer": {
+      "en": "Not at all! We specifically built our service tiers around **Nano-businesses (solopreneurs)** and **Micro-businesses (1–10 employees)** because we believe high-end marketing strategy shouldn’t only be accessible to global corporations. Whether you just need a 60-minute brain-picking session to get unstuck, a one-time profile optimization, or a low-friction monthly “Presence” retainer, we have an entry point designed to fit your budget and help you grow.",
+      "es": "¡Para nada! Diseñamos nuestros niveles de servicio pensando específicamente en los **nanonegocios (emprendedores independientes)** y los **micronegocios (de 1 a 10 empleados)**, porque creemos que la estrategia de marketing de alto nivel no debería estar al alcance solo de las grandes corporaciones. Ya sea que solo necesites una sesión de 60 minutos para resolver tus dudas y destrabarte, una optimización única de tu perfil o un plan mensual “Presence” sencillo y accesible, tenemos un punto de partida pensado para tu presupuesto y para ayudarte a crecer."
+    },
+    "faq2.question": {
+      "en": "How much of my time will this require? I’m already wearing too many hats.",
+      "es": "¿Cuánto de mi tiempo va a requerir esto? Ya tengo demasiadas responsabilidades."
+    },
+    "faq2.answer": {
+      "en": "We designed our workflow to eliminate founder fatigue. Depending on the management tier you choose, your involvement can be as simple as sending us raw photos or videos from your phone. If you choose our **Partner Tier**, we even come directly to your location once a month for a 1-to-2-hour content shoot, handling the editing, scheduling, copywriting, and community engagement entirely so you can focus on running your business.",
+      "es": "Diseñamos nuestro flujo de trabajo para eliminar el agotamiento de los fundadores. Según el nivel de gestión que elijas, tu participación puede ser tan sencilla como enviarnos fotos o videos sin editar desde tu teléfono. Si eliges nuestro **nivel Partner**, incluso vamos directamente a tu negocio una vez al mes para una sesión de contenido de 1 a 2 horas, y nos encargamos por completo de la edición, la programación, la redacción y la interacción con la comunidad para que tú te enfoques en dirigir tu negocio."
+    },
+    "faq3.question": {
+      "en": "What is the difference between the ‘Presence’, ‘Growth’, and ‘Partner’ tiers?",
+      "es": "¿Cuál es la diferencia entre los niveles ‘Presence’, ‘Growth’ y ‘Partner’?"
+    },
+    "faq3.answer_1": {
+      "en": "**The Presence Tier** is designed to keep the digital lights on. You supply the raw media, and we ensure you have a consistent, SEO-optimized footprint.",
+      "es": "**El nivel Presence** está diseñado para mantener encendidas las luces digitales. Tú nos envías el material sin editar y nosotros nos aseguramos de que tengas una presencia constante y optimizada para SEO."
+    },
+    "faq3.answer_2": {
+      "en": "**The Growth Tier** introduces professional video editing (adding hooks and trending audio), deeper caption writing, and basic community engagement to actively build your audience.",
+      "es": "**El nivel Growth** incorpora edición profesional de video (con ganchos y audio en tendencia), redacción más completa de las descripciones e interacción básica con la comunidad para hacer crecer activamente tu audiencia."
+    },
+    "faq3.answer_3": {
+      "en": "**The Partner Tier** is our fully collaborative, hands-off option where we handle everything—including an on-site monthly content shoot, complete DM and comment management, and deep-dive analytics reports",
+      "es": "**El nivel Partner** es nuestra opción totalmente colaborativa y sin preocupaciones, en la que nos encargamos de todo, incluida una sesión mensual de contenido en tu negocio, la gestión completa de mensajes directos y comentarios, y reportes de análisis a fondo."
+    },
+    "faq4.question": {
+      "en": "Do you offer bilingual marketing services?",
+      "es": "¿Ofrecen servicios de marketing bilingüe?"
+    },
+    "faq4.answer": {
+      "en": "Yes! We proudly service both English- and Spanish-speaking businesses. Whether you need a bilingual keyword map for local search optimization or want to build a strategy that authentically connects with a multicultural audience, we have the global experience to help you bridge that gap seamlessly.",
+      "es": "¡Sí! Con orgullo atendemos a negocios de habla inglesa y española. Ya sea que necesites un mapa de palabras clave bilingüe para optimizar tus búsquedas locales o quieras crear una estrategia que conecte de forma auténtica con una audiencia multicultural, tenemos la experiencia global para ayudarte a cerrar esa brecha sin complicaciones."
+    },
+    "faq5.question": {
+      "en": "What is ‘Social SEO’ and why does my business need it?",
+      "es": "¿Qué es el ‘SEO social’ y por qué lo necesita mi negocio?"
+    },
+    "faq5.answer": {
+      "en": "Think about how you find a local service or boutique—you probably search on Instagram, Facebook, or TikTok just as much as Google. Social SEO is the process of optimizing your social profiles, captions, and video transcripts with high-intent keywords so your business organically pops up when local customers search for what you offer. We turn your social media channels into searchable storefronts that capture active buyers.",
+      "es": "Piensa en cómo encuentras un servicio local o una boutique: probablemente buscas en Instagram, Facebook o TikTok tanto como en Google. El SEO social es el proceso de optimizar tus perfiles, descripciones y transcripciones de video con palabras clave de alta intención para que tu negocio aparezca de forma orgánica cuando los clientes locales buscan lo que ofreces. Convertimos tus redes sociales en escaparates fáciles de encontrar que atraen a compradores activos."
+    },
+    "faq6.question": {
+      "en": "Do I have to sign a long-term contract?",
+      "es": "¿Tengo que firmar un contrato a largo plazo?"
+    },
+    "faq6.answer": {
+      "en": "We believe in building partnerships based on value, not lock-in contracts. Our consultation, audit, and channel optimization services are **one-time project fees**. For our ongoing monthly Channel Management tiers, we operate on a flexible, month-to-month basis so you can adjust your level of support as your business scales seasonally.",
+      "es": "Creemos en construir relaciones basadas en el valor, no en contratos que te amarren. Nuestros servicios de consultoría, auditoría y optimización de canales son **tarifas únicas por proyecto**. Para nuestros niveles mensuales de gestión de canales, trabajamos mes a mes con total flexibilidad, para que puedas ajustar el nivel de apoyo a medida que tu negocio cambia según la temporada."
+    },
+    "faq7.question": {
+      "en": "Do you only work with businesses in Wisconsin?",
+      "es": "¿Solo trabajan con negocios en Wisconsin?"
+    },
+    "faq7.answer": {
+      "en": "While we love supporting hardworking business owners right here in the Fox Valley and broader Wisconsin market, we work with clients virtually across the country. The only service restricted by location is our **Partner Tier**, which requires us to be on-site for monthly content shoots.",
+      "es": "Aunque nos encanta apoyar a los dueños de negocios trabajadores aquí en el Fox Valley y en todo Wisconsin, trabajamos con clientes de forma virtual en todo el país. El único servicio limitado por ubicación es nuestro **nivel Partner**, que requiere que estemos presentes en persona para las sesiones mensuales de contenido."
+    }
+  },
+  "images": {}
+}

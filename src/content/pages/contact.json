@@ -1,0 +1,82 @@
+{
+  "seo": {
+    "title": {
+      "en": "Contact | Raíz & Reach Marketing",
+      "es": "Contacto | Raíz & Reach Marketing"
+    },
+    "description": {
+      "en": "Get in touch with Raíz & Reach Marketing. Online service, 920-784-5709, raizandreach@gmail.com.",
+      "es": "Ponte en contacto con Raíz & Reach Marketing. Servicio en línea, 920-784-5709, raizandreach@gmail.com."
+    }
+  },
+  "text": {
+    "hero.title": {
+      "en": "Get In",
+      "es": "Ponte en"
+    },
+    "hero.title_accent": {
+      "en": "Touch",
+      "es": "contacto"
+    },
+    "address.label": {
+      "en": "Address",
+      "es": "Dirección"
+    },
+    "address.value": {
+      "en": "Online Service",
+      "es": "Servicio en línea"
+    },
+    "phone.label": {
+      "en": "Contact Us",
+      "es": "Contáctanos"
+    },
+    "hours.label": {
+      "en": "Open Hours",
+      "es": "Horario"
+    },
+    "hours.line_1": {
+      "en": "M-F: 5pm – 10pm",
+      "es": "L-V: 5 pm – 10 pm"
+    },
+    "hours.line_2": {
+      "en": "Sat 10am – 2pm",
+      "es": "Sáb: 10 am – 2 pm"
+    },
+    "hours.line_3": {
+      "en": "Sun: Closed",
+      "es": "Dom: Cerrado"
+    },
+    "consult.eyebrow": {
+      "en": "Free Consult",
+      "es": "Consulta gratis"
+    },
+    "consult.title": {
+      "en": "Set Up a Free Consultation",
+      "es": "¡Agenda una consulta gratis"
+    },
+    "consult.title_accent": {
+      "en": "Today!",
+      "es": "hoy!"
+    },
+    "consult.text": {
+      "en": "Not sure where to start? Book a free 30-minute discovery call. We’ll talk about your business, your goals, and where your online presence stands today, and you’ll leave with clear next steps—no pressure and no prep work needed.",
+      "es": "¿No sabes por dónde empezar? Agenda una llamada de descubrimiento gratuita de 30 minutos. Hablaremos de tu negocio, tus metas y la situación actual de tu presencia en línea, y terminarás con próximos pasos claros, sin presión y sin necesidad de preparar nada."
+    },
+    "button.book_call": {
+      "en": "Book Your Call",
+      "es": "Agenda tu llamada"
+    }
+  },
+  "images": {
+    "consult.photo": {
+      "src": "/assets/img/photos/erika-studio-bw.jpg",
+      "width": 1066,
+      "height": 1600,
+      "position": "center 30%",
+      "alt": {
+        "en": "Erika Brown in a sunlit studio, holding her phone",
+        "es": "Erika Brown en un estudio iluminado, con su teléfono en la mano"
+      }
+    }
+  }
+}

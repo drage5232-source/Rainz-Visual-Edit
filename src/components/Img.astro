@@ -1,0 +1,24 @@
+---
+// A page photo from the page's content file (file, size, crop position, alt text).
+// data-edit-image marks it for the site editor.
+import type { Content } from "../lib/content";
+
+interface Props {
+  c: Content;
+  /** Key in the content file's "images", e.g. "hero.photo_1". */
+  k: string;
+  [attr: string]: unknown;
+}
+const { c, k, ...rest } = Astro.props;
+const attrs = Object.fromEntries(Object.entries(rest).map(([name, value]) => [name, value === true ? "" : value]));
+const img = c.image(k);
+---
+<img
+  src={img.src}
+  alt={img.alt}
+  width={img.width}
+  height={img.height}
+  style={img.position ? `object-position:${img.position}` : undefined}
+  data-edit-image={k}
+  {...attrs}
+/>

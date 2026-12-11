@@ -1,0 +1,59 @@
+---
+// Contact page, both languages. Text, photo and SEO fields: src/content/pages/contact.json.
+// Phone and email come from src/lib/site.ts.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HoneyBookForm from "../components/HoneyBookForm.astro";
+import Icon from "../components/Icon.astro";
+import Img from "../components/Img.astro";
+import Text from "../components/Text.astro";
+import { pageContent } from "../lib/content";
+import { EMAIL, PHONE, PHONE_HREF, type Lang } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = pageContent("contact", lang);
+---
+<BaseLayout lang={lang} page="contact" title={c.title} description={c.description} cta="soon">
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero__grid" style="align-items:start">
+        <div class="page-hero__copy">
+          <h1 class="display" data-reveal><Text c={c} k="hero.title" /> <Text c={c} k="hero.title_accent" class="serif" /></h1>
+          <div class="detail-cards">
+            <div class="card detail" data-reveal style="--d:.08s">
+              <span class="icon-tile icon-tile--gold"><Icon name="pin" /></span>
+              <div><Text c={c} k="address.label" as="div" class="detail__label" /><Text c={c} k="address.value" as="div" class="detail__value" /></div>
+            </div>
+            <div class="card detail" data-reveal style="--d:.16s">
+              <span class="icon-tile"><Icon name="phone" /></span>
+              <div><Text c={c} k="phone.label" as="div" class="detail__label" /><div class="detail__value"><a href={PHONE_HREF}>{PHONE}</a><br><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div>
+            </div>
+            <div class="card detail" data-reveal style="--d:.24s">
+              <span class="icon-tile icon-tile--gold"><Icon name="clock" /></span>
+              <div><Text c={c} k="hours.label" as="div" class="detail__label" /><div class="detail__value hours"><Text c={c} k="hours.line_1" /><Text c={c} k="hours.line_2" /><Text c={c} k="hours.line_3" /></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card form-card" id="contact-form" data-reveal style="--d:.12s">
+          <HoneyBookForm lang={lang} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="consult">
+    <div class="container">
+      <div class="consult-feature">
+        <div class="consult-feature__media" data-reveal><Img c={c} k="consult.photo" /></div>
+        <div class="card consult-feature__body" data-reveal style="--d:.1s">
+          <Text c={c} k="consult.eyebrow" class="eyebrow" style="align-self:flex-start" />
+          <h2 class="h2"><Text c={c} k="consult.title" /> <Text c={c} k="consult.title_accent" class="serif" /></h2>
+          <Text c={c} k="consult.text" as="p" />
+          <a class="btn btn--dark" href="#contact-form">{c.text("button.book_call")} <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

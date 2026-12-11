@@ -1,0 +1,143 @@
+{
+  "seo": {
+    "title": {
+      "en": "Pricing | Raíz & Reach Marketing",
+      "es": "Precios | Raíz & Reach Marketing"
+    },
+    "description": {
+      "en": "Enterprise-level strategy, local scale pricing. Plans for nano, micro and small businesses starting at $125.",
+      "es": "Estrategia de nivel empresarial, precios a escala local. Planes para nanonegocios, micronegocios y pequeñas empresas desde $125."
+    }
+  },
+  "text": {
+    "hero.eyebrow": {
+      "en": "Pricing",
+      "es": "Precios"
+    },
+    "hero.title": {
+      "en": "Enterprise-Level Strategy.",
+      "es": "Estrategia de nivel empresarial."
+    },
+    "hero.title_accent": {
+      "en": "Local Scale Pricing.",
+      "es": "Precios a escala local."
+    },
+    "hero.text": {
+      "en": "Taking the elite marketing frameworks mastered at global tech giants and putting them to work for hardworking Wisconsin businesses. No algorithm chasing, no fluff—just proven, search-optimized growth.",
+      "es": "Llevamos los marcos de marketing de élite perfeccionados en gigantes tecnológicos globales y los ponemos a trabajar para los negocios trabajadores de Wisconsin. Sin perseguir algoritmos, sin relleno: solo crecimiento comprobado y optimizado para búsquedas."
+    },
+    "plan1.name": {
+      "en": "Nano Businesses",
+      "es": "Nanonegocios"
+    },
+    "plan1.from": {
+      "en": "Starting at",
+      "es": "Desde"
+    },
+    "plan1.price": {
+      "en": "125",
+      "es": "125"
+    },
+    "plan1.text": {
+      "en": "**Nano-business (Solopreneur):** Often a solo operator, freelancer, or gig worker.",
+      "es": "**Nanonegocio (emprendedor independiente):** por lo general, una persona que trabaja por su cuenta, freelancer o trabajador independiente."
+    },
+    "plan1.includes_title": {
+      "en": "Services offered",
+      "es": "Servicios ofrecidos"
+    },
+    "plan1.item_1": {
+      "en": "Consultations",
+      "es": "Consultorías"
+    },
+    "plan1.item_2": {
+      "en": "Audits & Strategies",
+      "es": "Auditorías y estrategias"
+    },
+    "plan1.item_3": {
+      "en": "Channel Optimization & Management",
+      "es": "Optimización y gestión de canales"
+    },
+    "plan1.item_4": {
+      "en": "Website Development & Optimization",
+      "es": "Desarrollo y optimización de sitios web"
+    },
+    "button.get_started": {
+      "en": "Get Started",
+      "es": "Comenzar"
+    },
+    "plan2.name": {
+      "en": "Micro Businesses",
+      "es": "Micronegocios"
+    },
+    "plan2.from": {
+      "en": "Starting at",
+      "es": "Desde"
+    },
+    "plan2.price": {
+      "en": "250",
+      "es": "250"
+    },
+    "plan2.text": {
+      "en": "**Micro-business:** Typically 1–10 employees, offering specialized services or niche products.",
+      "es": "**Micronegocio:** normalmente de 1 a 10 empleados, con servicios especializados o productos de nicho."
+    },
+    "plan2.includes_title": {
+      "en": "Services offered",
+      "es": "Servicios ofrecidos"
+    },
+    "plan2.item_1": {
+      "en": "Consultations",
+      "es": "Consultorías"
+    },
+    "plan2.item_2": {
+      "en": "Audits & Strategies",
+      "es": "Auditorías y estrategias"
+    },
+    "plan2.item_3": {
+      "en": "Channel Optimization & Management",
+      "es": "Optimización y gestión de canales"
+    },
+    "plan2.item_4": {
+      "en": "Website Development & Optimization",
+      "es": "Desarrollo y optimización de sitios web"
+    },
+    "plan3.name": {
+      "en": "Small Businesses",
+      "es": "Pequeñas empresas"
+    },
+    "plan3.from": {
+      "en": "Starting at",
+      "es": "Desde"
+    },
+    "plan3.price": {
+      "en": "450",
+      "es": "450"
+    },
+    "plan3.text": {
+      "en": "**Small Business:** Generally 10–50 employees, having formalized roles but still close to the founder.",
+      "es": "**Pequeña empresa:** generalmente de 10 a 50 empleados, con funciones formalizadas, pero todavía cerca de su fundador."
+    },
+    "plan3.includes_title": {
+      "en": "Services offered",
+      "es": "Servicios ofrecidos"
+    },
+    "plan3.item_1": {
+      "en": "Consultations",
+      "es": "Consultorías"
+    },
+    "plan3.item_2": {
+      "en": "Audits & Strategies",
+      "es": "Auditorías y estrategias"
+    },
+    "plan3.item_3": {
+      "en": "Channel Optimization & Management",
+      "es": "Optimización y gestión de canales"
+    },
+    "plan3.item_4": {
+      "en": "Website Development & Optimization",
+      "es": "Desarrollo y optimización de sitios web"
+    }
+  },
+  "images": {}
+}

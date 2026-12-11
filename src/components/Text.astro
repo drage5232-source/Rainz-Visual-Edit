@@ -1,0 +1,17 @@
+---
+// One piece of page text from the page's content file. data-edit marks it for the site editor.
+import type { Content } from "../lib/content";
+
+interface Props {
+  c: Content;
+  /** Key in the content file's "text", e.g. "hero.title". */
+  k: string;
+  /** Element to render (default span). */
+  as?: string;
+  [attr: string]: unknown;
+}
+const { c, k, as: Tag = "span", ...rest } = Astro.props;
+// Boolean flags such as data-reveal render as empty attributes, like they do written inline.
+const attrs = Object.fromEntries(Object.entries(rest).map(([name, value]) => [name, value === true ? "" : value]));
+---
+<Tag {...attrs} data-edit={k} set:html={c.html(k)} />

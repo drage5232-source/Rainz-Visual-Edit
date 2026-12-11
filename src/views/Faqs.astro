@@ -1,0 +1,45 @@
+---
+// FAQs page, both languages. Text and SEO fields: src/content/pages/faqs.json.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import Orbit from "../components/Orbit.astro";
+import Text from "../components/Text.astro";
+import { pageContent } from "../lib/content";
+import type { Lang } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = pageContent("faqs", lang);
+// FAQ 3's answer is a list of three tiers; the others are one paragraph. The first one starts open.
+const faqs = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ n, list: n === 3, open: n === 1 }));
+---
+<BaseLayout lang={lang} page="faqs" title={c.title} description={c.description}>
+  <section class="hero">
+    <Orbit name="wide" />
+    <div class="container hero__inner">
+      <Text c={c} k="hero.eyebrow" class="eyebrow" data-reveal />
+      <h1 class="display display--sm" data-reveal style="--d:.08s"><Text c={c} k="hero.title" /> <Text c={c} k="hero.title_accent" class="serif" /></h1>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:72px">
+    <div class="container container--narrow">
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <div class={f.open ? "faq-item is-open" : "faq-item"} data-reveal>
+            <button class="faq-q" type="button" aria-expanded={String(f.open)} aria-controls={`faq-${f.n}`}><Text c={c} k={`faq${f.n}.question`} /><span class="faq-q__icon"><Icon name="plus" /></span></button>
+            <div class="faq-a" id={`faq-${f.n}`}><div><div class="faq-a__inner">
+              {f.list ? (
+                <ul>{[1, 2, 3].map((i) => <Text c={c} k={`faq${f.n}.answer_${i}`} as="li" />)}</ul>
+              ) : (
+                <Text c={c} k={`faq${f.n}.answer`} as="p" />
+              )}
+            </div></div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

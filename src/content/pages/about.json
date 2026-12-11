@@ -1,0 +1,249 @@
+{
+  "seo": {
+    "title": {
+      "en": "About Me | Raíz & Reach Marketing",
+      "es": "Sobre mí | Raíz & Reach Marketing"
+    },
+    "description": {
+      "en": "Erika Brown is the founder of Raíz & Reach Marketing, a bilingual marketing agency helping businesses connect with their communities.",
+      "es": "Erika Brown es la fundadora de Raíz & Reach Marketing, una agencia de marketing bilingüe que ayuda a los negocios a conectar con sus comunidades."
+    }
+  },
+  "text": {
+    "hero.eyebrow": {
+      "en": "Mis Raíces/My Roots",
+      "es": "Mis Raíces/My Roots"
+    },
+    "hero.title": {
+      "en": "About",
+      "es": "Sobre"
+    },
+    "hero.title_accent": {
+      "en": "me",
+      "es": "mí"
+    },
+    "hero.text": {
+      "en": "Erika Brown is the founder of Raíz & Reach Marketing, a bilingual marketing agency dedicated to helping businesses connect with their communities through authentic storytelling and strategic digital marketing. With more than 12 years of experience spanning community/customer engagement, social media management, content strategy, channel optimization, social SEO and video discovery, Erika has worked with both local businesses and global Fortune 500 brands to grow audiences and increase brand visibility. Her approach blends creativity, analytics, and cultural understanding to create marketing that resonates with English- and Spanish-speaking audiences alike.",
+      "es": "Erika Brown es la fundadora de Raíz & Reach Marketing, una agencia de marketing bilingüe dedicada a ayudar a los negocios a conectar con sus comunidades a través de historias auténticas y marketing digital estratégico. Con más de 12 años de experiencia en interacción con comunidades y clientes, gestión de redes sociales, estrategia de contenido, optimización de canales, SEO social y descubrimiento de video, Erika ha trabajado tanto con negocios locales como con marcas globales Fortune 500 para hacer crecer audiencias y aumentar la visibilidad de marca. Su enfoque combina creatividad, análisis y comprensión cultural para crear marketing que conecta por igual con audiencias de habla inglesa y española."
+    },
+    "value1.title": {
+      "en": "Strategic",
+      "es": "Estratégica"
+    },
+    "value1.text": {
+      "en": "I don’t just “post content”— I build scalable frameworks. I bring the high-level, data-driven methodology used by massive global brands and distill it into actionable, sustainable growth plans for growing businesses.",
+      "es": "No solo “publico contenido”: construyo marcos escalables. Traigo la metodología de alto nivel y basada en datos que usan las grandes marcas globales y la convierto en planes de crecimiento accionables y sostenibles para negocios en crecimiento."
+    },
+    "value2.title": {
+      "en": "Bilingual",
+      "es": "Bilingüe"
+    },
+    "value2.text": {
+      "en": "I have the ability to navigate and execute marketing strategies seamlessly across both English and Spanish demographics. My corporate background taught me how to communicate with diverse audiences effectively, allowing Raíz & Reach Marketing to unlock new markets with authentic storytelling.",
+      "es": "Tengo la capacidad de planear y ejecutar estrategias de marketing con fluidez para públicos de habla inglesa y española. Mi experiencia corporativa me enseñó a comunicarme eficazmente con audiencias diversas, lo que permite a Raíz & Reach Marketing abrir nuevos mercados con historias auténticas."
+    },
+    "value3.title": {
+      "en": "Empathetic",
+      "es": "Empática"
+    },
+    "value3.text": {
+      "en": "Fortune 500 companies taught me systems and scale, but it also reinforced what is so often missing in big business: true human connection. I lead my agency with a commitment to authentic relationship-building, ensuring that every post feels less like a corporate sales pitch and more like a genuine community conversation.",
+      "es": "Las empresas Fortune 500 me enseñaron sistemas y escala, pero también me recordaron lo que tantas veces falta en las grandes empresas: la verdadera conexión humana. Dirijo mi agencia con un compromiso con las relaciones auténticas, para que cada publicación se sienta menos como un discurso de ventas corporativo y más como una conversación genuina con la comunidad."
+    },
+    "roots.eyebrow": {
+      "en": "Mis Raíces",
+      "es": "Mis Raíces"
+    },
+    "roots.title": {
+      "en": "Rooted in",
+      "es": "Con raíces en la"
+    },
+    "roots.title_accent": {
+      "en": "family & community",
+      "es": "familia y la comunidad"
+    },
+    "roots.text": {
+      "en": "Raíz & Reach grew from my roots: family, culture, and community. Those same values guide the work I do with every client.",
+      "es": "Raíz & Reach nació de mis raíces: la familia, la cultura y la comunidad. Esos mismos valores guían el trabajo que hago con cada cliente."
+    },
+    "brands.label": {
+      "en": "Scaling Local Wisconsin Brands with Fortune 500-Tested Strategies",
+      "es": "Impulsando marcas locales de Wisconsin con estrategias probadas en empresas Fortune 500"
+    },
+    "results.eyebrow": {
+      "en": "Proven Success",
+      "es": "Éxito comprobado"
+    },
+    "results.title": {
+      "en": "Corporate-Scale Results,",
+      "es": "Resultados a escala corporativa,"
+    },
+    "results.title_accent": {
+      "en": "Human-Centered Strategy",
+      "es": "estrategia centrada en las personas"
+    },
+    "results.text": {
+      "en": "True digital growth isn’t about chasing algorithms or burning out on a content treadmill. Backed by years of enterprise-level experience, I build sustainable, data-driven frameworks that maximize your brand’s visibility, elevate engagement, and foster authentic communities—proving that you can scale your impact without scaling your workload.",
+      "es": "El verdadero crecimiento digital no consiste en perseguir algoritmos ni en agotarse en una rueda interminable de contenido. Con años de experiencia a nivel empresarial, construyo marcos sostenibles y basados en datos que maximizan la visibilidad de tu marca, elevan la interacción y fomentan comunidades auténticas, demostrando que puedes ampliar tu impacto sin aumentar tu carga de trabajo."
+    },
+    "stat1.value": {
+      "en": "139%",
+      "es": "139%"
+    },
+    "stat1.label": {
+      "en": "Growth",
+      "es": "Crecimiento"
+    },
+    "stat1.text": {
+      "en": "Scaled channel reach through strategic SEO restructuring",
+      "es": "Alcance de canales escalado mediante una reestructuración estratégica de SEO"
+    },
+    "stat2.value": {
+      "en": "AI",
+      "es": "IA"
+    },
+    "stat2.label": {
+      "en": "AI-Ready",
+      "es": "Listo para IA"
+    },
+    "stat2.text": {
+      "en": "Optimized content for generative search and LLM citation",
+      "es": "Contenido optimizado para la búsqueda generativa y para ser citado por modelos de IA (LLM)"
+    },
+    "stat3.value": {
+      "en": "900%",
+      "es": "900%"
+    },
+    "stat3.label": {
+      "en": "Increased",
+      "es": "Aumento"
+    },
+    "stat3.text": {
+      "en": "Dramatically improved audience-to-subscriber conversion rates",
+      "es": "Tasas de conversión de audiencia a suscriptores mejoradas de forma notable"
+    },
+    "stat4.value": {
+      "en": "50%",
+      "es": "50%"
+    },
+    "stat4.label": {
+      "en": "Better ROI",
+      "es": "Mejor ROI"
+    },
+    "stat4.text": {
+      "en": "Achieved 50% higher growth with 13% less effort",
+      "es": "Logramos un 50% más de crecimiento con un 13% menos de esfuerzo"
+    },
+    "features.eyebrow": {
+      "en": "Features",
+      "es": "Especialidades"
+    },
+    "features.title": {
+      "en": "What I Do",
+      "es": "Lo que mejor"
+    },
+    "features.title_accent": {
+      "en": "Best",
+      "es": "hago"
+    },
+    "feature1.title": {
+      "en": "Social SEO & Discovery",
+      "es": "SEO social y descubrimiento"
+    },
+    "feature1.text": {
+      "en": "Stop posting and praying. I optimize your TikTok, Instagram, and Facebook profiles like search engines, ensuring your brand automatically surfaces exactly when and where your ideal audience is actively looking for you.",
+      "es": "Deja de publicar y cruzar los dedos. Optimizo tus perfiles de TikTok, Instagram y Facebook como si fueran motores de búsqueda, para que tu marca aparezca automáticamente justo cuando y donde tu audiencia ideal te está buscando."
+    },
+    "feature2.title": {
+      "en": "Organic Growth Frameworks",
+      "es": "Marcos de crecimiento orgánico"
+    },
+    "feature2.text": {
+      "en": "Scale your presence without burning out on a content treadmill. I build sustainable, organic strategies that drive high-impact visibility and compounding reach without requiring you to manufacture endless, low-value posts.",
+      "es": "Haz crecer tu presencia sin agotarte en una rueda interminable de contenido. Creo estrategias orgánicas y sostenibles que generan visibilidad de alto impacto y un alcance que se multiplica, sin obligarte a producir publicaciones interminables de poco valor."
+    },
+    "feature3.title": {
+      "en": "Strategic Channel Audits",
+      "es": "Auditorías estratégicas de canales"
+    },
+    "feature3.text": {
+      "en": "Turn raw data into a clear roadmap. I dive deep into your current content metrics, platform settings, and competitor gaps to pinpoint exactly why your traffic is stalling and reveal your fastest path to conversion.",
+      "es": "Convierte datos en bruto en una hoja de ruta clara. Analizo a fondo tus métricas de contenido, la configuración de tus plataformas y las brechas frente a la competencia para identificar exactamente por qué tu tráfico está estancado y mostrarte el camino más rápido hacia la conversión."
+    },
+    "feature4.title": {
+      "en": "Human-Centered Storytelling",
+      "es": "Narrativa centrada en las personas"
+    },
+    "feature4.text": {
+      "en": "Move past high-pressure, sales-heavy tactics. I specialize in designing authentic, community-first narrative strategies that build deep emotional trust, foster brand loyalty, and turn casual followers into lifelong advocates.",
+      "es": "Deja atrás las tácticas de venta agresivas y de alta presión. Me especializo en diseñar estrategias narrativas auténticas, pensadas primero en la comunidad, que generan una confianza emocional profunda, fomentan la lealtad a la marca y convierten a seguidores casuales en defensores de por vida."
+    },
+    "feature5.title": {
+      "en": "Cross-Platform Video Blueprints",
+      "es": "Planes de video multiplataforma"
+    },
+    "feature5.text": {
+      "en": "From high-performing YouTube long-form strategy to highly engaging TikTok and Reel frameworks, I map out comprehensive video blueprints designed to maximize viewer retention and turn views into measurable action.",
+      "es": "Desde estrategias de alto rendimiento para videos largos en YouTube hasta formatos muy atractivos para TikTok y Reels, diseño planes de video completos para maximizar la retención de los espectadores y convertir las vistas en acciones medibles."
+    },
+    "feature6.title": {
+      "en": "Seamless Bilingual Marketing",
+      "es": "Marketing bilingüe sin barreras"
+    },
+    "feature6.text": {
+      "en": "Expand your market share with cultural precision. I build fully integrated marketing strategies that transition seamlessly between English and Spanish, allowing your business to genuinely connect with diverse demographics.",
+      "es": "Amplía tu participación de mercado con precisión cultural. Creo estrategias de marketing totalmente integradas que fluyen con naturalidad entre el inglés y el español, para que tu negocio conecte de verdad con públicos diversos."
+    },
+    "brands.aria": {
+      "en": "Brands",
+      "es": "Marcas"
+    }
+  },
+  "images": {
+    "hero.portrait": {
+      "src": "/assets/img/photos/erika-portrait.jpg",
+      "width": 1066,
+      "height": 1600,
+      "alt": {
+        "en": "Erika Brown, founder of Raíz & Reach Marketing",
+        "es": "Erika Brown, fundadora de Raíz & Reach Marketing"
+      }
+    },
+    "roots.photo_1": {
+      "src": "/assets/img/photos/family-gathering.jpg",
+      "width": 1600,
+      "height": 1200,
+      "alt": {
+        "en": "Erika with her grandmother and family at home",
+        "es": "Erika con su abuela y su familia en casa"
+      }
+    },
+    "roots.photo_2": {
+      "src": "/assets/img/photos/erika-grandmother.jpg",
+      "width": 1200,
+      "height": 1600,
+      "alt": {
+        "en": "Erika and her grandmother at a family celebration",
+        "es": "Erika y su abuela en una celebración familiar"
+      }
+    },
+    "roots.photo_3": {
+      "src": "/assets/img/photos/women-of-the-biz-hour-2.jpg",
+      "width": 1600,
+      "height": 1200,
+      "alt": {
+        "en": "Erika leading a conversation at Women of the Biz Hour",
+        "es": "Erika dirigiendo una conversación en Women of the Biz Hour"
+      }
+    },
+    "roots.photo_4": {
+      "src": "/assets/img/photos/family-wedding.jpg",
+      "width": 1066,
+      "height": 1600,
+      "alt": {
+        "en": "Erika with her husband and children on their wedding day at the beach",
+        "es": "Erika con su esposo y sus hijos el día de su boda en la playa"
+      }
+    }
+  }
+}

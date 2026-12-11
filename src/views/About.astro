@@ -1,0 +1,146 @@
+---
+// About page, both languages. Text, photos and SEO fields: src/content/pages/about.json.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import Img from "../components/Img.astro";
+import Text from "../components/Text.astro";
+import { pageContent } from "../lib/content";
+import { IMG, type Lang } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = pageContent("about", lang);
+const delay = (d?: string) => (d ? `--d:${d}` : undefined);
+// The Spanish page has always used plain chips here; the English one, ink and gold.
+const chip = (variant: string) => (lang === "en" ? `chip chip--${variant}` : "chip");
+const values = [{ n: 1 }, { n: 2, d: ".1s" }, { n: 3, d: ".2s" }];
+const stats = [
+  { n: 1 },
+  { n: 2, d: ".1s", value: 100, static: true },
+  { n: 3, d: ".2s" },
+  { n: 4, d: ".3s" },
+];
+const features = [
+  { n: 1, icon: "search", gold: false },
+  { n: 2, icon: "sprout", gold: true, d: ".1s" },
+  { n: 3, icon: "audit", gold: false, d: ".2s" },
+  { n: 4, icon: "heart", gold: true },
+  { n: 5, icon: "video", gold: false, d: ".1s" },
+  { n: 6, icon: "globe", gold: true, d: ".2s" },
+];
+const logos = [
+  { src: IMG.jnj, alt: "Johnson & Johnson", width: 300, height: 54 },
+  { src: IMG.kc, alt: "Kimberly-Clark", width: 300, height: 39 },
+  { src: IMG.cisco, alt: "Cisco", width: 480, height: 254, tall: true },
+];
+---
+<BaseLayout lang={lang} page="about" title={c.title} description={c.description} contact cta="about">
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero__grid">
+        <div class="page-hero__copy">
+          <Text c={c} k="hero.eyebrow" class="eyebrow" data-reveal />
+          <h1 class="display" data-reveal style="--d:.08s"><Text c={c} k="hero.title" /> <Text c={c} k="hero.title_accent" class="serif" /></h1>
+          <Text c={c} k="hero.text" as="p" data-reveal style="--d:.16s" />
+        </div>
+        <div class="portrait" data-reveal style="--d:.2s">
+          <span class="portrait__ring" aria-hidden="true"></span>
+          <div class="portrait__frame"><Img c={c} k="hero.portrait" /></div>
+          <span class="chip" style="left:-26px;top:18%" aria-hidden="true"><Icon name="instagram" /></span>
+          <span class={chip("ink")} style="right:-22px;top:46%" aria-hidden="true"><Icon name="tiktok" /></span>
+          <span class={chip("gold")} style="left:12%;bottom:-24px" aria-hidden="true"><Icon name="youtube" /></span>
+        </div>
+      </div>
+
+      <div class="values">
+        {values.map((v) => (
+          <article class="card" data-reveal style={delay(v.d)}>
+            <span class="card__num">0{v.n}.</span>
+            <Text c={c} k={`value${v.n}.title`} as="h3" class="h3" />
+            <Text c={c} k={`value${v.n}.text`} as="p" />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight roots" aria-labelledby="roots-title">
+    <div class="container">
+      <div class="roots__head" data-reveal>
+        <Text c={c} k="roots.eyebrow" class="eyebrow" />
+        <h2 class="h2" id="roots-title"><Text c={c} k="roots.title" /> <Text c={c} k="roots.title_accent" class="serif" /></h2>
+        <Text c={c} k="roots.text" as="p" />
+      </div>
+      <div class="roots-gallery">
+        <figure class="roots-gallery__a" data-reveal><Img c={c} k="roots.photo_1" loading="lazy" /></figure>
+        <figure class="roots-gallery__b" data-reveal style="--d:.1s"><Img c={c} k="roots.photo_2" loading="lazy" /></figure>
+        <figure class="roots-gallery__c" data-reveal style="--d:.15s"><Img c={c} k="roots.photo_3" loading="lazy" /></figure>
+        <figure class="roots-gallery__d" data-reveal style="--d:.2s"><Img c={c} k="roots.photo_4" loading="lazy" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight logos" aria-label={c.text("brands.aria")}>
+    <div class="container">
+      <Text c={c} k="brands.label" as="p" class="logos__label" data-reveal />
+      <div class="marquee" data-reveal>
+        <div class="marquee__track">
+          {logos.map((l) => <img class={l.tall ? "is-tall" : undefined} src={l.src} alt={l.alt} width={l.width} height={l.height}>)}
+          {logos.map((l) => <img class={l.tall ? "is-tall" : undefined} src={l.src} alt="" width={l.width} height={l.height}>)}
+          {logos.map((l) => <img class={l.tall ? "is-tall" : undefined} src={l.src} alt="" width={l.width} height={l.height} aria-hidden="true">)}
+          {logos.map((l) => <img class={l.tall ? "is-tall" : undefined} src={l.src} alt="" width={l.width} height={l.height} aria-hidden="true">)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div data-reveal>
+          <Text c={c} k="results.eyebrow" class="eyebrow" />
+          <h2 class="h2" style="margin-top:20px"><Text c={c} k="results.title" /> <Text c={c} k="results.title_accent" class="serif" /></h2>
+          <Text c={c} k="results.text" as="p" />
+        </div>
+        <div class="stats stats--four">
+          {stats.map((s) => (
+            <div
+              class="card stat"
+              data-reveal
+              data-stat
+              data-value={s.value ?? (parseInt(c.text(`stat${s.n}.value`), 10) || 0)}
+              data-static={s.static ? "" : undefined}
+              style={delay(s.d)}
+            >
+              <div class="stat__ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="track" cx="74" cy="74" r="64"/><circle class="bar" cx="74" cy="74" r="64"/></svg><Text c={c} k={`stat${s.n}.value`} class="stat__value" /></div>
+              <Text c={c} k={`stat${s.n}.label`} as="div" class="stat__label" />
+              <Text c={c} k={`stat${s.n}.text`} as="p" class="stat__desc" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <div class="section-head__title">
+          <Text c={c} k="features.eyebrow" class="eyebrow" />
+          <h2 class="h2"><Text c={c} k="features.title" /> <Text c={c} k="features.title_accent" class="serif" /></h2>
+        </div>
+      </div>
+      <div class="features">
+        {features.map((f) => (
+          <article class="card" data-reveal style={delay(f.d)}>
+            <span class={f.gold ? "icon-tile icon-tile--gold" : "icon-tile"}><Icon name={f.icon} /></span>
+            <Text c={c} k={`feature${f.n}.title`} as="h3" class="h3" />
+            <Text c={c} k={`feature${f.n}.text`} as="p" />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -86,4 +86,10 @@ To change a password or remove someone, edit `EDITORS` and redeploy. Removing an
 
 `npm test` runs the backend against a fake GitHub (`tests/`).
 
+### Guide for editors
+
+`docs/editor-guide/Editing-your-website.pdf` is the 3-page guide for editors. Its source is `guide.html` in the same folder, with screenshots in `img/` taken from the local editor below. To update it, edit `guide.html`, open it in Chrome and print to PDF (Letter, "Background graphics" on).
+
+### Try it locally
+
 To try the editor locally without GitHub or Vercel: `npm run build`, then `npm run editor:dev`, open http://localhost:4400/admin and log in as `dev@example.com` / `dev-password`. Changes live in memory until you stop it, and Publish doesn't rebuild the pages.

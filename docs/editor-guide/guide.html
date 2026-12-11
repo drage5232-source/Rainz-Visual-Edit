@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Editing your website: Raíz &amp; Reach Marketing</title>
+<!-- Source of Editing-your-website.pdf. Screenshots in img/ come from the local editor (npm run editor:dev). -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  @page { size: Letter; margin: 0.5in 0.55in 0.55in; }
+  :root { --green: #54744b; --green-soft: #eef2ea; --gold: #edbb5f; --gold-soft: #fbf1dc; --red: #b3402a; --ink: #262626; --muted: #5f5d57; --line: #e4e1d8; --cream: #f8f6f0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10pt/1.45 "Inter Tight", system-ui, sans-serif; color: var(--ink); }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: var(--green); }
+  strong { font-weight: 600; }
+  kbd { font: 600 8.5pt/1 "Inter Tight", sans-serif; border: 1px solid #cfccc3; border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; background: #fff; white-space: nowrap; }
+  .btn { display: inline-block; font-weight: 600; font-size: 9pt; line-height: 1; padding: 3px 8px; border-radius: 999px; border: 1px solid #cfccc3; background: #fff; white-space: nowrap; }
+  .btn--green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn--gold { background: var(--gold); border-color: var(--gold); }
+
+  header { display: flex; align-items: center; gap: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  header img { height: 56px; }
+  header h1 { font-size: 26pt; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; }
+  header p { color: var(--muted); margin-top: 4px; }
+
+  section { break-inside: avoid; margin-bottom: 14px; }
+  h2 { display: flex; align-items: center; gap: 10px; font-size: 15pt; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; }
+  h2 .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11pt; display: grid; place-items: center; }
+  p + p, p + ul, ul + p { margin-top: 6px; }
+  ul, ol { padding-left: 18px; }
+  li + li { margin-top: 3px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .row--wide { grid-template-columns: 1.35fr 1fr; }
+  .row--narrow { grid-template-columns: 1fr 2.3in; }
+  figure { margin: 0; }
+  .shot { display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  .shot--plain { border: 0; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 4px; }
+
+  .status { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .status td { padding: 5px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .status tr:first-child td { border-top: 0; }
+  .status td:first-child { width: 1.95in; }
+  .status img { height: 22px; display: block; }
+
+  .tip { background: var(--cream); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  .tip strong:first-child { color: var(--green); }
+  .note { background: var(--gold-soft); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+
+  .page-break { break-before: page; }
+  footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="../../public/assets/img/logo/badge-green.png" alt="Raíz &amp; Reach Marketing" />
+  <div>
+    <h1>Editing your <span class="serif">website</span></h1>
+    <p>How to change the text, photos and Google listing of each page, in English and Spanish.</p>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">1</span> Log in</h2>
+  <div class="row" style="grid-template-columns: 1fr 1.9in;">
+    <div>
+      <p>On a <strong>laptop or desktop computer</strong> (editing doesn't work on a phone), go to:</p>
+      <p style="font-size: 13pt; font-weight: 600; margin: 8px 0;">raizandreachmarketing.com/admin</p>
+      <p>Type your email and password and click <span class="btn btn--green">Log in</span>. You land on your home page, ready to edit. You stay logged in on that computer for 30 days.</p>
+      <div class="tip"><strong>Tip:</strong> bookmark the page. It isn't linked anywhere on the website.</div>
+      <p style="margin-top: 10px;">Forgot your password? Ask your web developer for a new one.</p>
+    </div>
+    <figure><img class="shot" src="img/1-login.png" alt="The login page" /></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span> The editing bar</h2>
+  <p>While you're logged in, every page of the website has this bar at the bottom. Move around the site as usual with the menu; to edit the Spanish pages, switch language with the <strong>EN</strong> button at the top.</p>
+  <figure style="margin-top: 8px;"><img class="shot" src="img/2-toolbar.png" alt="The editing bar" /></figure>
+  <p style="margin-top: 8px;">Next to the page name, the bar shows where your changes are:</p>
+  <table class="status">
+    <tr><td><img src="img/6-status-unsaved.png" alt="1 unsaved change" /></td><td>Changes you've made on this screen only. <strong>Save draft</strong> to keep them.</td></tr>
+    <tr><td><img src="img/6-status-draft.png" alt="Saved, not live yet" /></td><td>Saved, but visitors don't see them yet. <strong>Publish</strong> when you're ready.</td></tr>
+    <tr><td><img src="img/2-status-live.png" alt="Everything is live" /></td><td>The website shows everything. Nothing is waiting.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">3</span> Change text</h2>
+  <div class="row row--wide">
+    <div>
+      <figure><img class="shot" src="img/3-hover.png" alt="A heading with a dashed outline" /></figure>
+      <figure style="margin-top: 8px;"><img class="shot" src="img/3-text-card.png" alt="Editing a heading, with the Spanish text in a box below" /></figure>
+    </div>
+    <div>
+      <p style="margin-bottom: 6px;">Point at any text. If a <strong>dashed gold outline</strong> appears, you can change it.</p>
+      <ol>
+        <li><strong>Click the text</strong> and type, right on the page.</li>
+        <li>The box below shows the <strong>same text on the other language's page</strong>. Change it there too, so both pages match.</li>
+        <li>Click <span class="btn btn--green">Done</span> or press <kbd>Enter</kbd>. <span class="btn">Cancel</span> or <kbd>Esc</kbd> puts the text back.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="tip"><strong>Good to know:</strong> text between <code>**</code> and <code>**</code> shows in <strong>bold</strong> (for example <code>**Who it's for:**</code>). Text can't be left empty. The menu, buttons, contact details, footer and client logos aren't changed here: ask your web developer.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span> Change a photo</h2>
+  <div class="row row--narrow">
+    <div>
+      <ol>
+        <li><strong>Click the photo.</strong> A panel opens on the right.</li>
+        <li>Click <span class="btn btn--green">Replace photo…</span> and choose a photo from your computer (JPG, PNG, WebP, GIF or AVIF). Large photos are made smaller for you.</li>
+        <li>Check the <strong>Description</strong> in English and Spanish: one short sentence about what's in the photo. Google and people using screen readers rely on it.</li>
+        <li>Click <span class="btn btn--green">Done</span>.</li>
+      </ol>
+      <div class="tip"><strong>Tip:</strong> the new photo fills the same frame as the old one, so choose one with a similar shape (tall or wide). iPhone photos in HEIC format need to be saved as JPG first.</div>
+    </div>
+    <figure><img class="shot" src="img/4-photo-panel.png" alt="The photo panel" /></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span> Google title and description (SEO)</h2>
+  <div class="row row--narrow">
+    <div>
+      <p>Click <span class="btn">SEO</span> in the bar. Each page has its own <strong>SEO title</strong> (the blue link in Google) and <strong>meta description</strong> (the text under it), in English and Spanish.</p>
+      <ul style="margin-top: 6px;">
+        <li>The counter turns <strong style="color: var(--green);">green</strong> at a good length: titles of 30–60 characters, descriptions of 70–155.</li>
+        <li><strong style="color: #8a5a00;">Orange</strong> means a bit short or a bit long; <strong style="color: var(--red);">red</strong> means much too long, so Google will cut it off.</li>
+        <li>The <strong>Google preview</strong> shows roughly how the page will look in search results.</li>
+      </ul>
+      <p>Save and publish as usual. Google can take a few days or weeks to show the new text.</p>
+    </div>
+    <figure><img class="shot" src="img/5-seo-panel.png" alt="The SEO panel with counters and a Google preview" /></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span> Save, then publish</h2>
+  <div class="row">
+    <div>
+      <p><span class="btn btn--green">Save draft</span> (or <kbd>Ctrl</kbd>+<kbd>S</kbd>) keeps your changes <strong>without putting them on the website</strong>. You can close the browser and carry on another day, and anyone else editing sees the same draft.</p>
+      <p><span class="btn btn--gold">Publish</span> puts <strong>all saved changes, on every page,</strong> on the live website. It saves anything unsaved first and asks you to confirm. The website updates about 1 to 2 minutes later.</p>
+      <p><span class="btn">Discard draft</span> throws away everything that isn't published yet. This can't be undone.</p>
+    </div>
+    <div>
+      <figure><img class="shot" src="img/6-publish-dialog.png" alt="Publish to the live website? These pages will change: Home." /></figure>
+      <figure style="margin-top: 8px;"><img class="shot shot--plain" src="img/6-published-toast.png" alt="Published! The live website will show your changes in about 1 to 2 minutes." /></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span> Undo and history</h2>
+  <div class="row row--narrow">
+    <div>
+      <p><span class="btn">↶ Undo</span> (or <kbd>Ctrl</kbd>+<kbd>Z</kbd>) takes back your last change on this page, one step at a time.</p>
+      <p><span class="btn">History</span> lists the versions of this page that were live, newest first. To go back to one:</p>
+      <ol>
+        <li>Save or undo any changes you're in the middle of.</li>
+        <li>Click <span class="btn">Restore this version</span> and confirm. Only this page changes, as a draft.</li>
+        <li>Check the page, then <strong>Publish</strong>.</li>
+      </ol>
+    </div>
+    <figure><img class="shot" src="img/7-history-panel.png" alt="The history panel" /></figure>
+  </div>
+  <div class="note"><strong>If a red message appears</strong>, anything you already saved is safe. If it says someone else changed the page, reload the page and make your change again. If it says your session ended, log in again. If it keeps happening, contact your web developer.</div>
+</section>
+
+<footer>When you're done, click <strong>Log out</strong> at the right of the bar, especially on a shared computer.</footer>
+
+</body>
+</html>

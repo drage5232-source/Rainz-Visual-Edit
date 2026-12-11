@@ -54,7 +54,7 @@ const abs = (path: string) => (site ? new URL(path, site).href : path);
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&text=%C3%AD&display=swap" rel="stylesheet" />
     <script is:inline>document.documentElement.classList.add("js")</script>
   </head>
-  <body>
+  <body data-page={page}>
     <a class="skip-link" href="#main">{t.skip}</a>
     <Header lang={lang} page={page} active={active} />
     <main id="main">
@@ -64,6 +64,8 @@ const abs = (path: string) => (site ? new URL(path, site).href : path);
     <Footer lang={lang} page={page} cta={cta} />
     <script>
       import "../scripts/main.js";
+      // The site editor loads only for logged-in editors (cookie set by /admin); visitors never download it.
+      if (document.cookie.split("; ").includes("rr_editor=1")) import("../editor/editor");
     </script>
   </body>
 </html>

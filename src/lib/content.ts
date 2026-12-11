@@ -7,6 +7,9 @@ import home from "../content/pages/home.json";
 import pricing from "../content/pages/pricing.json";
 import services from "../content/pages/services.json";
 import type { Lang, PageKey } from "./site";
+import { textToHtml } from "./text";
+
+export { textToHtml };
 
 export type Localized = Record<Lang, string>;
 
@@ -26,13 +29,6 @@ export interface PageContentFile {
 }
 
 const CONTENT: Record<PageKey, PageContentFile> = { home, about, services, pricing, faqs, contact };
-
-const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** Plain text to HTML. The only markup is **bold**, used for lead-in labels such as "Who it's for:". */
-export function textToHtml(text: string): string {
-  return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-}
 
 /** A page's content in one language. Missing entries fail the build instead of rendering blank. */
 export function pageContent(page: PageKey, lang: Lang) {

@@ -53,6 +53,8 @@ Editors log in, change text, photos and SEO fields, and publish. The backend is 
 
 Editors can only change values that already exist in `src/content/pages/*.json` (no new or removed keys), so a saved page always builds.
 
+The editor itself is in `src/editor/`. `/admin` is the login page; logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, and use **SEO** and **History** for the rest.
+
 | Route | Methods |
 |---|---|
 | `/api/session` | `GET` who is logged in, `POST` log in, `DELETE` log out |
@@ -83,3 +85,5 @@ To change a password or remove someone, edit `EDITORS` and redeploy. Removing an
 ### Tests
 
 `npm test` runs the backend against a fake GitHub (`tests/`).
+
+To try the editor locally without GitHub or Vercel: `npm run build`, then `npm run editor:dev`, open http://localhost:4400/admin and log in as `dev@example.com` / `dev-password`. Changes live in memory until you stop it, and Publish doesn't rebuild the pages.

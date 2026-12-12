@@ -91,6 +91,14 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
     }
   });
 
+  test("every page has exactly one main heading (h1) and every photo has a description", () => {
+    for (const page of ALL_PAGES) {
+      const html = read(page).replace(/<script[\s\S]*?<\/script>/g, "");
+      assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${page}: one h1`);
+      for (const img of html.match(/<img\b[^>]*>/g) ?? []) assert.match(img, /\balt="/, `${page}: ${img.slice(0, 80)}`);
+    }
+  });
+
   test("404 page is kept out of search results", () => {
     const html = read("404.html");
     assert.match(html, /<meta name="robots" content="noindex">/);

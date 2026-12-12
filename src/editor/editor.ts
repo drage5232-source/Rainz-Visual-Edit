@@ -7,6 +7,8 @@ import { publicAddress, toAdmin, useAdminAddress } from "./address";
 import { api, ApiError, type DraftStatus, type User } from "./api";
 import { clone, diff, DRAFT_NAMES, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang, type PageContent } from "./model";
 import { openBusiness, previewSettings } from "./business";
+import { openFromAddress } from "./goto";
+import { openHealth } from "./health";
 import { startButtons, finishButtonEditing } from "./buttons";
 import { startImages } from "./images";
 import { opensNewTab, resolveLink } from "../lib/links";
@@ -146,6 +148,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
       { class: "rr-bar__right" },
       undoBtn,
       btn("SEO", () => openSeo(ed), { title: "Google title and description for this page" }),
+      btn("SEO check", () => openHealth(ed), { title: "Check every page for SEO issues" }),
       btn("History", () => openHistory(ed), { title: "Earlier versions of this page" }),
       btn("Business", () => openBusiness(ed), { title: "Business name, phone, email, social profiles and service area (all pages)" }),
       h("span", { class: "rr-bar__sep" }),
@@ -323,6 +326,8 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
   ed.refreshStatus();
   // Show the draft's phone and email in the footer and contact card (the page shows the live ones).
   api.settings().then((res) => previewSettings(res.settings), () => {});
+  // Arriving from "Go there" in the SEO check on another page.
+  openFromAddress(ed);
 }
 
 const isTyping = (t: EventTarget | null) =>

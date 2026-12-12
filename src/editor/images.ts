@@ -23,7 +23,7 @@ export function startImages(editor: Editor) {
   }, true);
 }
 
-function openPhoto(key: string) {
+export function openPhoto(key: string) {
   const data = () => ed.current.images[key];
   const group = `image:${key}:${Date.now()}`;
   const preview = h("img", { class: "rr-photo__preview", alt: "" });

@@ -8,6 +8,7 @@ import type { Editor } from "./editor";
 import { LANG_NAMES, type Lang } from "./model";
 import { closePanel, confirmDialog, field, h, panel, toast } from "./ui";
 import { IMG } from "../lib/site";
+import { openSchema } from "./schema-view";
 
 const TITLE_GOOD: [number, number] = [30, 60];
 const DESCRIPTION_GOOD: [number, number] = [70, 155];
@@ -173,6 +174,8 @@ export function openSeo(ed: Editor) {
       h("h3", {}, "Search engines"),
       h("label", { class: "rr-check" }, hide, h("span", {}, "Hide this page from Google")),
       hiddenNote,
+      h("div", {}, h("button", { class: "rr-btn", type: "button", onclick: () => openSchema(ed) }, "View structured data")),
+      h("span", { class: "rr-field__hint" }, "What Google and AI assistants read about this page: your business, the page, and its services, prices or questions."),
       h(
         "div",
         { class: "rr-field" },

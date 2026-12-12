@@ -26,6 +26,9 @@
   header p { color: var(--muted); margin-top: 4px; }
 
   section { break-inside: avoid; margin-bottom: 14px; }
+  /* The SEO section is long enough to run onto the next page rather than leave a gap. */
+  section.section--long { break-inside: auto; }
+  section.section--long .row, section.section--long .note { break-inside: avoid; }
   h2 { display: flex; align-items: center; gap: 10px; font-size: 15pt; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; }
   h2 .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11pt; display: grid; place-items: center; }
   p + p, p + ul, ul + p { margin-top: 6px; }
@@ -126,7 +129,7 @@
   </div>
 </section>
 
-<section>
+<section class="section--long">
   <h2><span class="n">5</span> Google title and description (SEO)</h2>
   <div class="row row--narrow">
     <div>
@@ -138,7 +141,9 @@
         <li><strong>Link previews</strong>: an optional share title and description for Facebook, LinkedIn and WhatsApp (empty means the SEO title and description are used), and a <strong>share image</strong>: upload any photo and it's cropped to the right shape.</li>
         <li><strong>Focus phrase</strong> (optional): the words people search for. A checklist shows whether they appear in the title, description, main heading and page text.</li>
         <li><strong>Hide this page from Google</strong> takes the page out of search results. Leave it off unless your web developer suggests it.</li>
+        <li><strong>View structured data</strong> shows what Google and AI assistants read about the page (your business, the page, its services, prices or questions), with buttons to test the live page.</li>
       </ul>
+      <p><span class="btn">SEO check</span> in the bar checks every page in both languages and lists what to fix (for example a photo without a description), what to improve (a title that's too long, the same title on two pages) and what to check (text that's the same in English and Spanish). <span class="btn">Go there</span> opens the right page and panel. <span class="btn">It's fine</span> hides a "check" item you're happy with.</p>
       <p>Save and publish as usual. Google can take a few days or weeks to show the new text.</p>
     </div>
     <figure><img class="shot" src="img/5-seo-panel.png" alt="The SEO panel with counters and a Google preview" /></figure>

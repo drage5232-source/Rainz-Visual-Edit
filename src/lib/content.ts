@@ -94,5 +94,8 @@ export function pageSharing(page: PageKey, lang: Lang) {
   };
 }
 
+/** Every page's content (published version), for the structured data. */
+export const allContent = (): Record<PageKey, PageContentFile> => CONTENT;
+
 /** Pages search engines may list (not switched to "hide from Google"). */
 export const indexablePages = (): PageKey[] => (Object.keys(CONTENT) as PageKey[]).filter((p) => CONTENT[p].seo.noindex !== true);

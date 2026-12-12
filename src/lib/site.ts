@@ -223,6 +223,7 @@ export const STRINGS = {
     ],
     "get_started": "Get Started",
     "language": "Language",
+    "contact_form": "Contact form",
     "form": {
       "name": "Name",
       "email": "Email Address",
@@ -271,6 +272,7 @@ export const STRINGS = {
     ],
     "get_started": "Comenzar",
     "language": "Idioma",
+    "contact_form": "Formulario de contacto",
     "form": {
       "name": "Nombre",
       "email": "Correo electrónico",

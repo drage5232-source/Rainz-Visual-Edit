@@ -19,8 +19,9 @@ const OPTIONS: { lang: Lang; code: string; name: string }[] = [
 const current = OPTIONS.find((o) => o.lang === lang)!;
 ---
 <div class:list={["lang", { "lang--up": up }]}>
-  <button class="lang__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label={`${STRINGS[lang].language}: ${current.name}`}>
-    <Fragment set:html={FLAGS[lang]} /><span>{current.code}</span><Icon name="chevron" />
+  <button class="lang__btn" type="button" aria-haspopup="true" aria-expanded="false">
+    {/* Read aloud as "EN (Language: English)": the visible code, then what it means. */}
+    <Fragment set:html={FLAGS[lang]} /><span>{current.code}</span><span class="sr-only"> ({STRINGS[lang].language}: {current.name})</span><Icon name="chevron" />
   </button>
   <ul class="lang__menu">
     {OPTIONS.map((o) => (

@@ -9,7 +9,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = STRINGS[lang];
 ---
-<div class="hb-embed">
+<div class="hb-embed" data-frame-title={t.contact_form}>
   <div class="hb-p-6974e05139dde30007b2a1d4-1"></div>
   <p class="hb-embed__fallback">
     <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Fragment set:html={t.cta_button.about} /></a>
@@ -17,5 +17,11 @@ const t = STRINGS[lang];
   <img height="1" width="1" style="display:none" alt="" src="https://www.honeybook.com/p.png?pid=6974e05139dde30007b2a1d4" />
 </div>
 <script is:inline>
+  // HoneyBook's frame has no title; screen readers announce it by its title, so give it one.
+  document.querySelectorAll(".hb-embed").forEach(function (box) {
+    var name = box.getAttribute("data-frame-title");
+    var label = function () { box.querySelectorAll("iframe:not([title])").forEach(function (f) { f.title = name; }); };
+    new MutationObserver(label).observe(box, { childList: true, subtree: true });
+  });
   (function(h,b,s,n,i,p,e,t) { h._HB_ = h._HB_ || {};h._HB_.pid = i;;;; t=b.createElement(s);t.type="text/javascript";t.async=!0;t.src=n; e=b.getElementsByTagName(s)[0];e.parentNode.insertBefore(t,e); })(window,document,"script","https://widget.honeybook.com/assets_users_production/websiteplacements/placement-controller.min.js","6974e05139dde30007b2a1d4");
 </script>

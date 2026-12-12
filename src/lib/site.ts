@@ -35,7 +35,8 @@ export const IMG = {
   // Client logos (homepage strip and About page marquee)
   "jnj": "/assets/img/logo/client-jnj.png",
   "kc": "/assets/img/logo/client-kimberly-clark.png",
-  "cisco": "/assets/img/logo-cisco.png",
+  // Shown at most 49px tall; a 120px copy of logo-cisco.png (480 x 254).
+  "cisco": "/assets/img/logo/client-cisco-120.png",
   // Brand badge logos and social-share images (from the client, 2026-12)
   // Shown at most 62px (header), 220px (footer) and 150px (contact card) tall, so these are
   // copies about twice that height (the originals, badge-green.png and badge-cream.png, are 1218px).

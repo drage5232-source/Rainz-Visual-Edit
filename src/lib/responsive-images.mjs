@@ -6,7 +6,7 @@
 // Img.astro lists the same copies in srcset, from the width in the content file; the original
 // stays as src for anything that can't use them. Plain JavaScript: astro.config.mjs imports it too.
 
-export const WIDTHS = [480, 800, 1200, 1600, 2400];
+export const WIDTHS = [320, 480, 640, 800, 1200, 1600, 2400];
 export const WEBP_QUALITY = 78;
 /** Folders (under public/assets/img) whose photos get smaller copies. */
 export const FOLDERS = ["photos", "uploads"];

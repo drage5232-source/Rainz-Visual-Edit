@@ -34,7 +34,7 @@ const cards = [
       <div class="hero-logos" data-reveal style="--d:.22s">
         <img src={IMG.jnj} alt="Johnson &amp; Johnson" width="300" height="54">
         <img src={IMG.kc} alt="Kimberly-Clark" width="300" height="39">
-        <img class="is-tall" src={IMG.cisco} alt="Cisco" width="480" height="254">
+        <img class="is-tall" src={IMG.cisco} alt="Cisco" width="227" height="120">
       </div>
 
       <div class="hero-gallery">
@@ -75,7 +75,7 @@ const cards = [
             <div class="card__top"><span class="icon-tile"><Icon name={card.icon} /></span><span class="card__num">0{card.n}</span></div>
             <Text c={c} k={`card${card.n}.title`} as="h3" class="h3" />
             <Text c={c} k={`card${card.n}.text`} as="p" />
-            <Button c={c} k={`card${card.n}.button`} class="link-arrow" />
+            <Button c={c} k={`card${card.n}.button`} class="link-arrow" context={c.text(`card${card.n}.title`)} />
           </article>
         ))}
         <article class="card bento--wide" data-reveal>
@@ -85,7 +85,7 @@ const cards = [
           </div>
           <div>
             <Text c={c} k="card5.text" as="p" />
-            <Button c={c} k="card5.button" class="link-arrow" />
+            <Button c={c} k="card5.button" class="link-arrow" context={`${c.text("card5.title")} ${c.text("card5.title_accent")}`} />
           </div>
         </article>
         <article class="card card--dark bento--wide" data-reveal>
@@ -95,7 +95,7 @@ const cards = [
           </div>
           <div>
             <Text c={c} k="card6.text" as="p" />
-            <Button c={c} k="card6.button" class="link-arrow" />
+            <Button c={c} k="card6.button" class="link-arrow" context={`${c.text("card6.title")} ${c.text("card6.title_accent")}`} />
           </div>
         </article>
       </div>

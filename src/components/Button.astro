@@ -11,8 +11,12 @@ interface Props {
   class: string;
   /** Arrow after the text (default true). */
   arrow?: boolean;
+  /** For a short label like "Learn More": what it's about, read by screen readers and search
+   * engines but not shown ("Learn More: Strategic Audits"). The editor changes only the label. */
+  context?: string;
 }
-const { c, k, class: cls, arrow = true } = Astro.props;
+const { c, k, class: cls, arrow = true, context } = Astro.props;
+const about = context?.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
 const b = c.button(k);
 ---
-<a class={cls} href={b.href} target={b.newTab ? "_blank" : undefined} rel={b.newTab ? "noopener" : undefined} data-edit-button={k}><span data-button-text>{b.text}</span>{arrow && " "}{arrow && <Icon name="arrow" />}</a>
+<a class={cls} href={b.href} target={b.newTab ? "_blank" : undefined} rel={b.newTab ? "noopener" : undefined} data-edit-button={k}><span data-button-text>{b.text}</span>{about && <span class="sr-only">: {about}</span>}{arrow && " "}{arrow && <Icon name="arrow" />}</a>

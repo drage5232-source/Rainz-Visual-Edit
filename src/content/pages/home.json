@@ -139,6 +139,15 @@
         "en": "Erika speaking to local business owners at Women of the Biz Hour",
         "es": "Erika hablando con dueñas de negocios locales en Women of the Biz Hour"
       }
+    },
+    "hero.photo_4": {
+      "src": "/assets/img/photos/erika-agentio-event.jpg",
+      "width": 1200,
+      "height": 1600,
+      "alt": {
+        "en": "Erika at the Agentio creator event",
+        "es": "Erika en el evento de creadores de Agentio"
+      }
     }
   },
   "buttons": {

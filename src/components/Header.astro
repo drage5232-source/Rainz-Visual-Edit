@@ -22,9 +22,8 @@ const services = SERVICE_MENU.map((s, i) => ({ ...s, label: t.services_menu[i] }
   <div class="container">
     <div class="nav-bar">
       <a class="brand" href={url(lang, "home")} aria-label={t.home_aria}>
-        <img class="brand-logo" src={IMG.tree} alt="" width="40" height="45" />
-        {/* Same lettering as the client's arch logo: italic serif name, spaced-out "Marketing". */}
-        <span class="brand-name">Raíz &amp; Reach<small>Marketing</small></span>
+        {/* The client's arch logo on a green crest that hangs below the bar, and shrinks into it on scroll. */}
+        <img class="brand-badge" src={IMG.badgeCream} alt="" width="781" height="1218" />
       </a>
       <nav aria-label={t.main_nav}>
         <ul class="nav-links">

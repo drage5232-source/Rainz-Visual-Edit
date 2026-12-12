@@ -178,10 +178,9 @@ button { font: inherit; color: inherit; }
 .site-header.is-scrolled .nav-bar { background: rgba(255, 255, 255, 0.97); box-shadow: 0 2px 4px rgba(51, 51, 51, 0.05), 0 14px 36px rgba(51, 51, 51, 0.12); }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; }
-.brand-logo { width: 40px; height: 45px; object-fit: contain; }
-.brand-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
-.brand-name .serif { font-size: 1.15em; }
-.brand-name small { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.brand-logo { width: 41px; height: 46px; object-fit: contain; }
+.brand-name { font-family: var(--font-serif); font-style: italic; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; line-height: 0.95; color: var(--green); }
+.brand-name small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 9.5px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--green); margin-top: 4px; padding-left: 2px; }
 .site-footer .brand-logo { width: 46px; height: 52px; }
 
 .nav-links { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
@@ -783,7 +782,8 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   .nav-bar { height: 62px; padding: 0 8px 0 10px; }
   .mobile-menu { top: 80px; left: 18px; right: 18px; }
   .nav-actions .btn { display: none; }
-  .brand-name { font-size: 17px; }
+  .brand-name { font-size: 23px; }
+  .brand-logo { width: 36px; height: 40px; }
   .hero { padding-top: 48px; }
   .hero-logos { gap: 14px 18px; margin-top: 32px; }
   .hero-logos img { height: 17px; }

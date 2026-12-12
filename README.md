@@ -39,7 +39,7 @@ When adding a page, add its template in `src/views/`, its content file in `src/c
 
 ## Settings
 
-`SITE_URL` (optional, in Vercel) sets the domain used for canonical and hreflang links. Default: `https://raizandreachmarketing.com`.
+`SITE_URL` (optional, in Vercel) sets the domain used for canonical and hreflang links. Default: `https://raiz-and-reach-marketing.vercel.app` (change it when the site moves to raizandreachmarketing.com).
 
 ## Site editor
 

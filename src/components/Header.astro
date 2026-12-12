@@ -23,7 +23,8 @@ const services = SERVICE_MENU.map((s, i) => ({ ...s, label: t.services_menu[i] }
     <div class="nav-bar">
       <a class="brand" href={url(lang, "home")} aria-label={t.home_aria}>
         <img class="brand-logo" src={IMG.tree} alt="" width="40" height="45" />
-        <span class="brand-name">Raíz <span class="serif">&amp;</span> Reach<small>Marketing</small></span>
+        {/* Same lettering as the client's arch logo: italic serif name, spaced-out "Marketing". */}
+        <span class="brand-name">Raíz &amp; Reach<small>Marketing</small></span>
       </a>
       <nav aria-label={t.main_nav}>
         <ul class="nav-links">

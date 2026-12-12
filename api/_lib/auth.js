@@ -3,7 +3,7 @@
 // Accounts come from the EDITORS environment variable: a JSON list of
 //   { "name": "Erika", "email": "erika@example.com", "hash": "scrypt$..." }
 // made with `node scripts/add-editor.mjs`. Passwords themselves are never stored.
-// Add "advanced": true to an account to let it edit custom structured data (JSON-LD).
+// Every editor can change everything the editor offers; there are no access levels.
 import { createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { env, HttpError } from "./http.js";
@@ -37,7 +37,7 @@ export async function verifyPassword(password, stored) {
 // A real hash to check against when the email is unknown, so both cases take the same time.
 const DUMMY_HASH = hashPassword(randomBytes(12).toString("hex"));
 
-/** @returns {{ name: string, email: string, hash: string, advanced: boolean }[]} */
+/** @returns {{ name: string, email: string, hash: string }[]} */
 export function editors() {
   let list;
   try {
@@ -46,14 +46,14 @@ export function editors() {
     throw new Error(`EDITORS is not valid JSON: ${err.message}`);
   }
   if (!Array.isArray(list)) throw new Error("EDITORS must be a JSON list");
-  return list.map((e) => ({ name: String(e.name), email: String(e.email).trim().toLowerCase(), hash: String(e.hash), advanced: e.advanced === true }));
+  return list.map((e) => ({ name: String(e.name), email: String(e.email).trim().toLowerCase(), hash: String(e.hash) }));
 }
 
 /** The editor for these credentials, or null. */
 export async function checkLogin(email, password) {
   const account = editors().find((e) => e.email === String(email ?? "").trim().toLowerCase());
   const ok = await verifyPassword(String(password ?? ""), account?.hash ?? (await DUMMY_HASH));
-  return account && ok ? { name: account.name, email: account.email, advanced: account.advanced } : null;
+  return account && ok ? { name: account.name, email: account.email } : null;
 }
 
 // --- Failed-login limit --------------------------------------------------------------------
@@ -110,10 +110,10 @@ export function readSession(token, now = Date.now()) {
     return null;
   }
   if (typeof data.exp !== "number" || data.exp < now) return null;
-  // Removing someone from EDITORS logs them out; "advanced" is read from EDITORS each time.
+  // Removing someone from EDITORS logs them out.
   const account = editors().find((e) => e.email === data.email);
   if (!account) return null;
-  return { name: data.name, email: data.email, advanced: account.advanced };
+  return { name: data.name, email: data.email };
 }
 
 export function getCookie(request, name) {

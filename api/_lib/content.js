@@ -157,14 +157,14 @@ export function applyPatch(current, patch) {
       if (typeof change !== "boolean") throw new HttpError(400, "Hide from Google: expected yes or no.");
       content.seo.noindex = change;
     } else if (field === "custom_schema") {
-      // Advanced: only editors with the "advanced" flag may change it (checked in api/content.js).
+      // One extra JSON-LD block for the page, such as an Event.
       try {
         content.seo.custom_schema = checkCustomSchema(change).text;
       } catch (err) {
         throw new HttpError(400, `Custom structured data: ${err.message}`);
       }
     } else if (field === "schema_override") {
-      // Advanced: the page's structured data edited by hand, per language ("" = built automatically).
+      // The page's structured data edited by hand, per language ("" = built automatically).
       if (!change || typeof change !== "object" || Array.isArray(change)) throw new HttpError(400, "Edited structured data: expected English and/or Spanish.");
       for (const [l, value] of Object.entries(change)) {
         if (!LANGS.includes(l)) throw new HttpError(400, `Edited structured data: unknown language "${l}".`);
@@ -200,11 +200,6 @@ export function applyPatch(current, patch) {
   if (counts.seo) parts.push("SEO");
   return { content, summary: parts.join(", "), changed: serialize(content) !== serialize(current) };
 }
-
-/** True when the patch would change the page's custom or hand-edited structured data (advanced editors only). */
-export const changesCustomSchema = (current, patch) =>
-  (patch?.seo?.custom_schema !== undefined && String(patch.seo.custom_schema).trim() !== (current.seo.custom_schema ?? "")) ||
-  Object.entries(patch?.seo?.schema_override ?? {}).some(([l, v]) => String(v).trim() !== (current.seo.schema_override?.[l] ?? ""));
 
 /**
  * Bring back an older version's values, keeping today's structure: keys the old version

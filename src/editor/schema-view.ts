@@ -1,7 +1,7 @@
 // Structured data panel: what search engines and AI assistants read about this page (JSON-LD), built
 // with the same code as the live site (src/lib/schema-core.ts) from the draft, so it shows what Publish
-// will put live. It follows the page content and Business settings. Editors with advanced access can
-// also edit the code by hand ("Edit the code"); that version is used instead, per language, until
+// will put live. It follows the page content and Business settings. Editors can also edit the code
+// by hand ("Edit the code"); that version is used instead, per language, until
 // "Back to automatic".
 import { toPublic } from "./address";
 import type { Editor } from "./editor";
@@ -59,7 +59,6 @@ export async function openSchema(ed: Editor) {
       body.replaceChildren(intro, h("p", { class: "rr-seo__warning" }, "This page is hidden from Google, so it has no structured data. Turn it back on in SEO."));
       return;
     }
-    const advanced = ed.user.advanced === true;
     const stored = (all.pages[page].seo.schema_override?.[lang] ?? "").trim();
     const setOverride = (value: string) => {
       ed.change((c) => {
@@ -75,17 +74,15 @@ export async function openSchema(ed: Editor) {
       body.replaceChildren(intro, tabs, h("p", { class: "rr-seo__warning" }, `Something is missing: ${err instanceof Error ? err.message : String(err)}`));
       return;
     }
-    // The hand-edited version (advanced), when this language has one; otherwise the generated one.
+    // The hand-edited version, when this language has one; otherwise the generated one.
     let data: Node | Node[] = generated;
     let note: HTMLElement | null = null;
     if (stored) {
-      const back = advanced
-        ? h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => {
-            setOverride("");
-            toast("Back to automatic. Save draft, then Publish to put it live.", "info");
-            show();
-          } }, "Back to automatic")
-        : null;
+      const back = h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => {
+        setOverride("");
+        toast("Back to automatic. Save draft, then Publish to put it live.", "info");
+        show();
+      } }, "Back to automatic");
       try {
         data = JSON.parse(tokenToSite(stored, location.origin));
         note = h(
@@ -102,13 +99,13 @@ export async function openSchema(ed: Editor) {
     const graph = (Array.isArray(data) ? data : ((data["@graph"] as Node[] | undefined) ?? [data])) as Node[];
     const pretty = JSON.stringify(data, null, 2);
     const code = h("pre", { class: "rr-code" }, pretty);
-    // The page's custom block (advanced), shown after the page's structured data.
+    // The page's custom block, shown after the page's structured data.
     let customItem: HTMLElement | null = null;
     const customText = all.pages[page].seo.custom_schema ?? "";
     if (customText.trim()) {
       try {
         const { types } = checkCustomSchema(customText);
-        customItem = h("li", { class: "rr-schema__item" }, h("div", { class: "rr-schema__head" }, h("span", { class: "rr-schema__type" }, "Custom (advanced)"), h("strong", {}, [...new Set(types)].join(", "))));
+        customItem = h("li", { class: "rr-schema__item" }, h("div", { class: "rr-schema__head" }, h("span", { class: "rr-schema__type" }, "Custom"), h("strong", {}, [...new Set(types)].join(", "))));
         code.textContent += `\n\n${JSON.stringify(JSON.parse(customText), null, 2)}`;
       } catch (err) {
         customItem = h("li", { class: "rr-schema__item" }, h("div", { class: "rr-seo__warning" }, `Custom structured data isn't valid yet: ${err instanceof Error ? err.message : String(err)}`));
@@ -116,9 +113,7 @@ export async function openSchema(ed: Editor) {
     }
 
     const codeBox = h("details", { class: "rr-schema__code" }, h("summary", {}, "Show the code"), code);
-    const editRow = advanced
-      ? h("div", { class: "rr-photo__actions" }, h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => editCode() }, "Edit the code"))
-      : h("p", { class: "rr-field__hint" }, "Editing this code needs advanced SEO access. Your web developer can turn it on for your account.");
+    const editRow = h("div", { class: "rr-photo__actions" }, h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => editCode() }, "Edit the code"));
     // Edit the code by hand: the box starts from what's shown, with the site's real address.
     const editCode = () => {
       const input = h("textarea", { class: "rr-input rr-code-input", rows: 20, spellcheck: "false", "aria-label": `Structured data code (${LANG_NAMES[lang]})` });
@@ -158,7 +153,7 @@ export async function openSchema(ed: Editor) {
         h("div", { class: "rr-photo__actions" }, use, tidy, cancel),
       );
       codeBox.open = true;
-      editRow?.remove();
+      editRow.remove();
       check();
       // Start at the top of the code, not at the end where the cursor lands.
       input.setSelectionRange(0, 0);

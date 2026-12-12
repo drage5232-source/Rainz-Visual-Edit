@@ -1,4 +1,4 @@
-// Custom structured data (advanced): one extra JSON-LD block per page for things the site doesn't
+// Custom structured data: one extra JSON-LD block per page for things the site doesn't
 // describe on its own, such as an Event or a VideoObject. The API refuses anything that isn't a
 // schema.org block; the editor runs the same check as you type, so it shows the same messages.
 // Plain JavaScript with no Node imports, so both the API and the editor's browser code can use it.

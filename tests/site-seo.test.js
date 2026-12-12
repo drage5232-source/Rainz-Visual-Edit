@@ -26,7 +26,7 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
   test("every page has exactly one valid JSON-LD graph whose links resolve", () => {
     for (const page of ALL_PAGES) {
       const scripts = [...read(page).matchAll(SCRIPT)].map((m) => m[1]);
-      // The generated graph, plus the page's custom block when an advanced editor added one.
+      // The generated graph, plus the page's custom block when the editor added one.
       const key = page.replace(/^es\/?/, "").replace(/\.html$/, "").replace(/^(index)?$/, "home");
       const seo = JSON.parse(readFileSync(new URL(`../src/content/pages/${key}.json`, import.meta.url), "utf8")).seo;
       const custom = seo.custom_schema ?? "";
@@ -35,7 +35,7 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
       for (const s of scripts) assert.ok(!/[<>]/.test(s), `${page}: < and > are escaped inside the script`);
       if (custom.trim()) assert.deepEqual(JSON.parse(scripts[1]), JSON.parse(custom), `${page}: custom block as saved`);
       const data = JSON.parse(scripts[0]);
-      // Edited by hand in the editor (advanced): used as saved, with the site's address filled in.
+      // Edited by hand in the editor: used as saved, with the site's address filled in.
       if (override) {
         const site = new URL(read(page).match(/rel="canonical" href="([^"]+)"/)[1]).origin;
         assert.deepEqual(data, JSON.parse(tokenToSite(override, site)), `${page}: hand-edited structured data as saved`);

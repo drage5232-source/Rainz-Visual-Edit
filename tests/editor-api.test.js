@@ -33,7 +33,7 @@ process.env.GITHUB_REPO = "owner/site";
 process.env.SESSION_SECRET = "x".repeat(40);
 process.env.EDITORS = JSON.stringify([
   { name: ERIKA.name, email: ERIKA.email, hash: await hashPassword(ERIKA.password) },
-  { name: AGENCY.name, email: AGENCY.email, hash: await hashPassword(AGENCY.password), advanced: true },
+  { name: AGENCY.name, email: AGENCY.email, hash: await hashPassword(AGENCY.password) },
 ]);
 
 let gh;
@@ -75,15 +75,13 @@ describe("log in", () => {
   test("right password: session cookie (HttpOnly, 30 days) and editor flag", async () => {
     const res = await call(sessionApi, "POST", "/api/session", { body: { email: " Erika@Example.com ", password: ERIKA.password } });
     assert.equal(res.status, 200);
-    assert.deepEqual((await res.json()).user, { name: "Erika", email: "erika@example.com", advanced: false });
+    assert.deepEqual((await res.json()).user, { name: "Erika", email: "erika@example.com" });
     const cookies = res.headers.getSetCookie();
     assert.match(cookies[0], /^rr_session=[^;]+; Path=\/api; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000$/);
     assert.match(cookies[1], /^rr_editor=1; Path=\/; Secure; SameSite=Strict; Max-Age=2592000$/);
     const token = cookies[0].split(";")[0].split("=")[1];
     const me = await read(await sessionApi.fetch(new Request(SITE + "/api/session", { headers: { cookie: `rr_session=${token}` } })));
     assert.equal(me.body.user.email, "erika@example.com");
-    const agency = await read(await call(sessionApi, "GET", "/api/session", { user: AGENCY }));
-    assert.equal(agency.body.user.advanced, true); // "advanced": true in EDITORS
   });
 
   test("wrong password or unknown email: 401, then blocked after 5 tries", async () => {
@@ -521,7 +519,7 @@ describe("page SEO: link previews, focus phrase, hide from Google", () => {
   });
 });
 
-describe("custom structured data (advanced)", () => {
+describe("custom structured data", () => {
   const EVENT = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Event",
@@ -531,33 +529,23 @@ describe("custom structured data (advanced)", () => {
   }, null, 2);
   const put = (user, custom_schema) => call(contentApi, "PUT", "/api/content", { user, body: { page: "home", seo: { custom_schema } } });
 
-  test("an advanced editor saves a valid Event block; clearing it works too", async () => {
-    const res = await read(await put(AGENCY, `  ${EVENT}\n`));
+  test("Erika saves a valid Event block; clearing it works too", async () => {
+    const res = await read(await put(ERIKA, `  ${EVENT}\n`));
     assert.equal(res.status, 200);
     assert.equal(home("content-draft").seo.custom_schema, EVENT); // stored trimmed, as typed
     assert.equal(home().seo.custom_schema, ""); // live until published
-    await put(AGENCY, "");
+    await put(ERIKA, "");
     assert.equal(home("content-draft").seo.custom_schema, "");
   });
 
-  test("other editors can't change it, and their restores keep it", async () => {
-    const res = await read(await put(ERIKA, EVENT));
-    assert.equal(res.status, 403);
-    assert.match(res.body.error, /advanced SEO access/);
-    assert.equal(home("content-draft").seo.custom_schema, ""); // nothing saved
-
-    // Agency adds a block and publishes; Erika restores the version from before it.
-    await put(AGENCY, EVENT);
-    await call(draftApi, "POST", "/api/draft", { user: AGENCY });
-    const versions = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions;
-    await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: versions[1].sha } });
-    assert.equal(home("content-draft").seo.custom_schema, EVENT);
-    // Erika's other saves leave it alone.
+  test("other saves leave it alone; restoring an older version brings that version's block back", async () => {
+    await put(ERIKA, EVENT);
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
     assert.equal((await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Hi" } } } })).status, 200);
     assert.equal(home("content-draft").seo.custom_schema, EVENT);
-    // An advanced editor's restore does bring the old (empty) value back.
-    await call(historyApi, "POST", "/api/history", { user: AGENCY, body: { page: "home", sha: versions[1].sha } });
-    assert.equal(home("content-draft").seo.custom_schema, "");
+    const versions = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions;
+    await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: versions[1].sha } });
+    assert.equal(home("content-draft").seo.custom_schema, ""); // the version before the block
   });
 
   test("refuses invalid JSON, HTML, a missing @type or @context, and big blocks", async () => {
@@ -574,7 +562,7 @@ describe("custom structured data (advanced)", () => {
       [big, /too long/],
       [{ "@type": "Event" }, /must be text/],
     ]) {
-      const res = await read(await put(AGENCY, value));
+      const res = await read(await put(ERIKA, value));
       assert.equal(res.status, 400, String(value).slice(0, 60));
       assert.match(res.body.error, /^Custom structured data: /);
       assert.match(res.body.error, message);
@@ -593,36 +581,29 @@ describe("custom structured data (advanced)", () => {
   });
 });
 
-describe("hand-edited structured data (advanced)", () => {
+describe("hand-edited structured data", () => {
   const GRAPH = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [{ "@type": "Organization", "@id": "{{site}}/#organization", name: "Raíz & Reach Marketing", telephone: "+1-920-000-0000" }],
   }, null, 2);
   const put = (user, schema_override) => call(contentApi, "PUT", "/api/content", { user, body: { page: "home", seo: { schema_override } } });
 
-  test("an advanced editor saves one language; the other stays automatic; clearing goes back", async () => {
+  test("Erika saves one language; the other stays automatic; clearing goes back", async () => {
     assert.deepEqual(home().seo.schema_override, { en: "", es: "" });
-    const res = await read(await put(AGENCY, { en: GRAPH }));
+    const res = await read(await put(ERIKA, { en: GRAPH }));
     assert.equal(res.status, 200);
     assert.equal(home("content-draft").seo.schema_override.en, GRAPH);
     assert.equal(home("content-draft").seo.schema_override.es, "");
     assert.equal(home().seo.schema_override.en, ""); // live until published
-    await put(AGENCY, { en: "" });
+    await put(ERIKA, { en: "" });
     assert.equal(home("content-draft").seo.schema_override.en, "");
   });
 
-  test("other editors can't change it, and their restores keep it", async () => {
-    const res = await read(await put(ERIKA, { es: GRAPH }));
-    assert.equal(res.status, 403);
-    assert.match(res.body.error, /advanced SEO access/);
-    assert.equal(home("content-draft").seo.schema_override.es, "");
-
-    await put(AGENCY, { es: GRAPH });
-    await call(draftApi, "POST", "/api/draft", { user: AGENCY });
+  test("restoring an older version brings that version's code back", async () => {
+    await put(ERIKA, { es: GRAPH });
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
     const versions = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions;
     await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: versions[1].sha } });
-    assert.equal(home("content-draft").seo.schema_override.es, GRAPH);
-    await call(historyApi, "POST", "/api/history", { user: AGENCY, body: { page: "home", sha: versions[1].sha } });
     assert.equal(home("content-draft").seo.schema_override.es, "");
   });
 
@@ -636,14 +617,14 @@ describe("hand-edited structured data (advanced)", () => {
       [{ fr: GRAPH }, /unknown language "fr"/],
       [GRAPH, /expected English and\/or Spanish/],
     ]) {
-      const res = await read(await put(AGENCY, value));
+      const res = await read(await put(ERIKA, value));
       assert.equal(res.status, 400, JSON.stringify(value).slice(0, 60));
       assert.match(res.body.error, message);
     }
     // 12 KB, the size of the largest generated graph, is fine here (the custom block's limit is 10 KB).
     const services = JSON.stringify({ "@context": "https://schema.org", "@type": "Thing", description: "x".repeat(12_000) });
-    assert.equal((await put(AGENCY, { en: services })).status, 200);
-    await put(AGENCY, { en: "" });
+    assert.equal((await put(ERIKA, { en: services })).status, 200);
+    await put(ERIKA, { en: "" });
   });
 
   test("the site's address is stored as {{site}} and put back for any domain", () => {

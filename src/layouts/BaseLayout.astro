@@ -31,7 +31,7 @@ const abs = (path: string) => (site ? new URL(path, site).href : path);
 const share = pageSharing(page, lang);
 // Hidden pages (404, or switched to "hide from Google" in the editor) get no canonical, alternates or schema.
 const hidden = notFound || share.noindex;
-// An advanced editor can replace the generated structured data with a hand-edited version (per language).
+// The editor can replace the generated structured data with a hand-edited version (per language).
 const schema = !hidden && site ? jsonLd(schemaOverride(page, lang, site) ?? pageSchema(page, lang, site)) : null;
 const custom = !hidden ? customSchema(page) : null;
 const customJson = custom ? jsonLd(custom) : null;
@@ -81,7 +81,7 @@ const shareAlt = !notFound && share.image ? shareTitle : lang === "es" ? `Logoti
     <GoogleTag />
     {/* Structured data for search engines and AI assistants, built from this page's content (src/lib/schema.ts). */}
     {schema && <script type="application/ld+json" is:inline set:html={schema} />}
-    {/* Advanced: an extra block added in the editor's SEO panel (for example an Event). */}
+    {/* An extra block added in the editor's SEO panel (for example an Event). */}
     {customJson && <script type="application/ld+json" is:inline set:html={customJson} />}
   </head>
   <body data-page={page}>

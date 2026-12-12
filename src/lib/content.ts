@@ -42,9 +42,9 @@ export interface PageSeo {
   focus: Localized;
   /** Keep the page out of search results and the sitemap. */
   noindex: boolean;
-  /** Advanced: one extra JSON-LD block (checked by api/_lib/custom-schema.js), or "". */
+  /** One extra JSON-LD block (checked by api/_lib/custom-schema.js), or "". */
   custom_schema?: string;
-  /** Advanced: the page's structured data edited by hand, per language, used instead of the generated
+  /** The page's structured data edited by hand, per language, used instead of the generated
    *  one; "" = built automatically. The site's address is stored as {{site}}. */
   schema_override?: Localized;
 }
@@ -100,7 +100,7 @@ export function pageSharing(page: PageKey, lang: Lang) {
   };
 }
 
-/** The page's custom structured data block (advanced), parsed, or null when there is none. */
+/** The page's custom structured data block, parsed, or null when there is none. */
 export function customSchema(page: PageKey): unknown {
   const text = CONTENT[page].seo.custom_schema?.trim();
   return text ? JSON.parse(text) : null;

@@ -3,7 +3,7 @@
 // - link previews (Facebook, LinkedIn, WhatsApp...): optional own title, description and image
 // - an optional focus phrase, checked against the title, description, main heading and page text
 // - "Hide this page from Google", and the page's addresses (read only)
-// - advanced editors only: one custom structured data (JSON-LD) block for the page
+// - one custom structured data (JSON-LD) block for the page, such as an event
 import { api } from "./api";
 import type { Editor } from "./editor";
 import { LANG_NAMES, type Lang } from "./model";
@@ -210,18 +210,9 @@ const EXAMPLE = `{
   "description": "What the event is about."
 }`;
 
-/** Custom structured data (advanced editors). Others see a note when the page has a block. */
-function customSchemaSection(ed: Editor): HTMLElement | null {
+/** Custom structured data: one extra JSON-LD block for the page. */
+function customSchemaSection(ed: Editor): HTMLElement {
   const value = () => ed.current.seo.custom_schema ?? "";
-  if (!ed.user.advanced) {
-    if (!value().trim()) return null;
-    return h(
-      "section",
-      { class: "rr-seo" },
-      h("h3", {}, "Custom structured data"),
-      h("p", { class: "rr-field__hint" }, "This page has extra structured data added by your web developer. It's kept as it is when you save or restore."),
-    );
-  }
   const input = h("textarea", { class: "rr-input rr-code-input", rows: 12, spellcheck: "false", placeholder: '{ "@context": "https://schema.org", "@type": "Event", ... }' });
   input.value = value();
   const status = h("p", { class: "rr-custom__status", role: "status" });
@@ -257,8 +248,8 @@ function customSchemaSection(ed: Editor): HTMLElement | null {
   return h(
     "section",
     { class: "rr-seo" },
-    h("h3", {}, "Custom structured data (advanced)"),
-    h("p", { class: "rr-field__hint" }, "Extra JSON-LD for things the site doesn't describe on its own, such as an event or a video. Paste only the JSON, without the <script> tag. It needs \"@context\": \"https://schema.org\" and an \"@type\", and must match what the page shows. Only editors with advanced access see this box."),
+    h("h3", {}, "Custom structured data"),
+    h("p", { class: "rr-field__hint" }, "Extra JSON-LD for things the site doesn't describe on its own, such as an event or a video. Paste only the JSON, without the <script> tag. It needs \"@context\": \"https://schema.org\" and an \"@type\", and must match what the page shows."),
     input,
     status,
     h("div", { class: "rr-photo__actions" }, tidy, example),

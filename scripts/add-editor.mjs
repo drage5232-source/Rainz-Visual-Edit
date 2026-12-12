@@ -23,7 +23,6 @@ const ask = async (question) => {
 };
 const name = await ask("Name shown in the history (e.g. Erika): ");
 const email = (await ask("Email used to log in: ")).toLowerCase();
-const advanced = /^y/i.test(await ask("Advanced SEO (custom structured data)? y/N: "));
 rl.close();
 if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   console.error("Please give a name and a valid email.");
@@ -38,7 +37,7 @@ const password = Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length])
   .match(/.{5}/g)
   .join("-");
 
-const entry = { name, email, hash: await hashPassword(password), ...(advanced ? { advanced: true } : {}) };
+const entry = { name, email, hash: await hashPassword(password) };
 console.log(`
 Password for ${email} (shown only now, send it privately):
 

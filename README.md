@@ -97,7 +97,7 @@ The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `
 | `GITHUB_BRANCH` | optional, default `main` |
 | `DRAFT_BRANCH` | optional, default `content-draft` (also change it in `vercel.json`) |
 
-**Advanced SEO.** Add `"advanced": true` to an account in `EDITORS` to give it two things in the SEO panel. Other editors can't change or restore either. `add-editor.mjs` asks about it.
+**Structured data in the editor.** Every editor can use everything; there are no access levels. Besides the automatic structured data, the SEO panel has two extras:
 
 - **Custom structured data**: one extra JSON-LD block per page (`seo.custom_schema`), for example an Event.
 - **Edit the code** in View structured data: the page's structured data edited by hand, per language (`seo.schema_override`, up to 40 KB). It's used instead of the generated graph until "Back to automatic", so business, text and FAQ changes no longer reach that page; the SEO check lists such pages. The site's address is stored as `{{site}}`, so it follows a domain move.
@@ -116,4 +116,4 @@ To change a password or remove someone, edit `EDITORS` and redeploy. Removing an
 
 To make all the Vercel settings at once, run `node scripts/make-env.mjs`: it asks for each editor's name and email and writes `rainz-vercel.env` on your Desktop, with the GitHub token left for you to paste in. Delete the file once the values are in Vercel.
 
-To try the editor locally without GitHub or Vercel: `npm run build`, then `npm run editor:dev`, open http://localhost:4400/admin and log in as `dev@example.com` / `dev-password` (with advanced SEO access) or `basic@example.com` / `dev-password` (without). Changes live in memory until you stop it, and Publish doesn't rebuild the pages.
+To try the editor locally without GitHub or Vercel: `npm run build`, then `npm run editor:dev`, open http://localhost:4400/admin and log in as `dev@example.com` / `dev-password`. Changes live in memory until you stop it, and Publish doesn't rebuild the pages.

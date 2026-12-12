@@ -10,8 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-/** advanced: may edit custom structured data ("advanced": true in EDITORS). */
-export interface User { name: string; email: string; advanced?: boolean }
+export interface User { name: string; email: string }
 export interface DraftStatus {
   hasDraft: boolean;
   pages: string[];

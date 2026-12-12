@@ -179,12 +179,9 @@ button { font: inherit; color: inherit; }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand-logo { width: 40px; height: 45px; object-fit: contain; }
-/* Header logo: the client's arch badge, with the name beside it. */
-.site-header .brand { gap: 12px; }
+/* Header logo: the client's arch badge on its own. */
 .brand-badge { display: block; width: auto; height: 62px; transition: transform .3s var(--ease); }
 .brand:hover .brand-badge { transform: translateY(-1px); }
-.brand-name { font-family: var(--font-serif); font-style: italic; font-size: 27px; font-weight: 400; letter-spacing: -0.01em; line-height: 0.95; color: var(--green); }
-.brand-name small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 9.5px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--green); margin-top: 5px; padding-left: 2px; }
 .site-footer .brand-logo { width: 46px; height: 52px; }
 
 .nav-links { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
@@ -790,9 +787,7 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   .nav-bar { height: 66px; padding: 0 8px 0 10px; }
   .mobile-menu { top: 84px; left: 18px; right: 18px; }
   .nav-actions .btn { display: none; }
-  .site-header .brand { gap: 9px; }
   .brand-badge { height: 52px; }
-  .brand-name { font-size: 23px; }
   .hero { padding-top: 48px; }
   .hero-logos { gap: 14px 18px; margin-top: 32px; }
   .hero-logos img { height: 17px; }

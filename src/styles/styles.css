@@ -690,13 +690,13 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 .footer-band--plain .site-footer { margin-top: 0; }
 
 /* Big arch logo with the tagline on the left, link columns on the right. */
-.footer-grid { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; }
+.footer-grid { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: start; }
 .footer-brand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 230px; }
 .footer-brand p { font-family: var(--font-serif); font-style: italic; font-size: 19px; line-height: 1.25; color: var(--green); margin-top: 16px; }
 .footer-brand p span { display: block; }
 .footer-badge { display: inline-block; }
 .footer-badge img { display: block; width: auto; height: 220px; transition: transform .3s var(--ease); }
-.footer-links { display: grid; grid-template-columns: 1fr 1fr 1.35fr 0.95fr; gap: 32px; padding-left: 56px; border-left: 1px solid var(--line); align-self: stretch; align-content: center; }
+.footer-links { display: grid; grid-template-columns: 1fr 1fr 1.35fr 0.95fr; gap: 32px; padding-left: 56px; border-left: 1px solid var(--line); align-self: stretch; align-content: start; }
 .footer-badge:hover img { transform: translateY(-2px); }
 .footer-col h4 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 16px; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

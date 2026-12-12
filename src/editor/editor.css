@@ -9,7 +9,7 @@
   --rr-muted: #66645e;
   --rr-line: rgba(51, 51, 51, 0.16);
   --rr-focus: #2f6fdf;
-  font: 14px/1.45 "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 14px/1.45 "Inter Tight Variable", "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--rr-ink);
   letter-spacing: normal;
   text-transform: none;
@@ -113,7 +113,7 @@ select.rr-input { cursor: pointer; }
 .rr-seo + .rr-seo { border-top: 1px solid var(--rr-line); padding-top: 18px; }
 .rr-seo h3 { margin: 0; font-size: 15px; }
 .rr-google { border: 1px solid var(--rr-line); border-radius: 10px; padding: 12px 14px; font-family: Arial, sans-serif; }
-.rr-google__label { font: 600 11px/1 "Inter Tight", system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--rr-muted); margin-bottom: 8px; }
+.rr-google__label { font: 600 11px/1 "Inter Tight Variable", "Inter Tight", system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--rr-muted); margin-bottom: 8px; }
 .rr-google__url { font-size: 12px; color: #202124; }
 .rr-google__title { font-size: 18px; line-height: 1.3; color: #1a0dab; margin: 2px 0; }
 .rr-google__desc { font-size: 13px; line-height: 1.5; color: #4d5156; }

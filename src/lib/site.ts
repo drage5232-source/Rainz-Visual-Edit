@@ -37,8 +37,11 @@ export const IMG = {
   "kc": "/assets/img/logo/client-kimberly-clark.png",
   "cisco": "/assets/img/logo-cisco.png",
   // Brand badge logos and social-share images (from the client, 2026-12)
-  "badgeGreen": "/assets/img/logo/badge-green.png",
-  "badgeCream": "/assets/img/logo/badge-cream.png",
+  // Shown at most 62px (header), 220px (footer) and 150px (contact card) tall, so these are
+  // copies about twice that height (the originals, badge-green.png and badge-cream.png, are 1218px).
+  "badgeHeader": "/assets/img/logo/badge-green-160.png",
+  "badgeGreen": "/assets/img/logo/badge-green-480.png",
+  "badgeCream": "/assets/img/logo/badge-cream-320.png",
   "ogCard": "/assets/img/logo/og-card.jpg",
   // Square logo on white (512x512) for search results: Organization schema
   "logoSquare": "/assets/img/logo/logo-square.png",

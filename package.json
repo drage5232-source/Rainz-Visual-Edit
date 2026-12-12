@@ -11,6 +11,10 @@
     "editor:dev": "node scripts/editor-dev.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
   }
 }

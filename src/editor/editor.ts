@@ -357,7 +357,12 @@ function render(ed: Editor, skip?: Element) {
     const data = current.images[img.dataset.editImage!];
     if (!data) return;
     const url = ed.imageUrl(data.src);
-    if (img.getAttribute("src") !== url) img.src = url;
+    if (img.getAttribute("src") !== url) {
+      // The smaller copies (srcset) are of the published photo; show the chosen one as it is.
+      img.removeAttribute("srcset");
+      img.removeAttribute("sizes");
+      img.src = url;
+    }
     img.alt = data.alt[lang];
     img.width = data.width;
     img.height = data.height;

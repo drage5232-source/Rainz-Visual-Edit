@@ -33,7 +33,8 @@ Old addresses like `/about.html` and `/index.html` redirect to the clean ones (V
 - `src/lib/site.ts` phone, email, social links, shared images (logos, icons, share image), page URLs, and the shared English/Spanish interface text (`STRINGS`). `src/lib/content.ts` reads the page content files.
 - `src/lib/icons.ts` all SVG icons (`DUO` is the custom two-tone set).
 - `src/styles/styles.css` all styles. `src/scripts/main.js` menu, dropdowns, FAQ accordion, scroll animations.
-- `public/assets/img/` all images.
+- `public/assets/img/` all images. The build adds smaller WebP copies of the page photos (`photos/` and `uploads/`) in `assets/img/_w/`, which `Img.astro` lists in `srcset`; give each `<Img>` a `sizes` that matches how wide it shows (`src/lib/responsive-images.mjs`).
+- `src/components/Fonts.astro` the fonts, served from the site (Fontsource packages), not Google Fonts.
 
 When adding a page, add its template in `src/views/`, its content file in `src/content/pages/` (and in `CONTENT` in `src/lib/content.ts`), the two small files in `src/pages/` and `src/pages/es/`, and register its slug in `PAGES` in `src/lib/site.ts`.
 

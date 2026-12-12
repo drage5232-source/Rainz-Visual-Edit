@@ -47,7 +47,7 @@ const logos = [
         </div>
         <div class="portrait" data-reveal style="--d:.2s">
           <span class="portrait__ring" aria-hidden="true"></span>
-          <div class="portrait__frame"><Img c={c} k="hero.portrait" /></div>
+          <div class="portrait__frame"><Img c={c} k="hero.portrait" fetchpriority="high" sizes="(max-width: 520px) 100vw, 460px" /></div>
           <span class="chip" style="left:-26px;top:18%" aria-hidden="true"><Icon name="instagram" /></span>
           <span class={chip("ink")} style="right:-22px;top:46%" aria-hidden="true"><Icon name="tiktok" /></span>
           <span class={chip("gold")} style="left:12%;bottom:-24px" aria-hidden="true"><Icon name="youtube" /></span>
@@ -74,10 +74,10 @@ const logos = [
         <Text c={c} k="roots.text" as="p" />
       </div>
       <div class="roots-gallery">
-        <figure class="roots-gallery__a" data-reveal><Img c={c} k="roots.photo_1" loading="lazy" /></figure>
-        <figure class="roots-gallery__b" data-reveal style="--d:.1s"><Img c={c} k="roots.photo_2" loading="lazy" /></figure>
-        <figure class="roots-gallery__c" data-reveal style="--d:.15s"><Img c={c} k="roots.photo_3" loading="lazy" /></figure>
-        <figure class="roots-gallery__d" data-reveal style="--d:.2s"><Img c={c} k="roots.photo_4" loading="lazy" /></figure>
+        <figure class="roots-gallery__a" data-reveal><Img c={c} k="roots.photo_1" loading="lazy" sizes="(max-width: 680px) 100vw, (max-width: 1200px) 66vw, 800px" /></figure>
+        <figure class="roots-gallery__b" data-reveal style="--d:.1s"><Img c={c} k="roots.photo_2" loading="lazy" sizes="(max-width: 680px) 50vw, (max-width: 1200px) 30vw, 350px" /></figure>
+        <figure class="roots-gallery__c" data-reveal style="--d:.15s"><Img c={c} k="roots.photo_3" loading="lazy" sizes="(max-width: 680px) 100vw, (max-width: 1200px) 35vw, 400px" /></figure>
+        <figure class="roots-gallery__d" data-reveal style="--d:.2s"><Img c={c} k="roots.photo_4" loading="lazy" sizes="(max-width: 680px) 50vw, (max-width: 1200px) 35vw, 400px" /></figure>
       </div>
     </div>
   </section>

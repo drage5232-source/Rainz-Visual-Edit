@@ -19,7 +19,7 @@
   --line: rgba(51, 51, 51, 0.1);
   --line-strong: rgba(51, 51, 51, 0.22);
 
-  --font-sans: "Public Sans", "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Public Sans", "Inter Tight Variable", "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", "Playfair Display", Georgia, serif;
 
   --radius-sm: 10px;

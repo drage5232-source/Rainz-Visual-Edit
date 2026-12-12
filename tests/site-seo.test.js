@@ -95,6 +95,27 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
     }
   });
 
+  test("photos list smaller copies that exist; fonts are served from this site", () => {
+    let copies = 0;
+    for (const page of ALL_PAGES) {
+      const html = read(page);
+      assert.ok(!html.includes("fonts.googleapis.com") && !html.includes("fonts.gstatic.com"), `${page}: no Google Fonts`);
+      for (const m of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)) assert.ok(existsSync(new URL(m[1].slice(1), DIST)), `${page}: ${m[1]}`);
+      for (const img of html.match(/<img\b[^>]*data-edit-image[^>]*>/g) ?? []) {
+        const srcset = /srcset="([^"]+)"/.exec(img)?.[1];
+        assert.ok(srcset, `${page}: photo without srcset: ${img.slice(0, 90)}`);
+        assert.match(img, /\bsizes="[^"]+"/, `${page}: srcset needs sizes`);
+        for (const entry of srcset.split(", ")) {
+          const [file, w] = entry.split(" ");
+          assert.match(w, /^\d+w$/);
+          assert.ok(existsSync(new URL(file.slice(1), DIST)), `${page}: missing ${file}`);
+          copies++;
+        }
+      }
+    }
+    assert.ok(copies > 0);
+  });
+
   test("every page has exactly one main heading (h1) and every photo has a description", () => {
     for (const page of ALL_PAGES) {
       const html = read(page).replace(/<script[\s\S]*?<\/script>/g, "");

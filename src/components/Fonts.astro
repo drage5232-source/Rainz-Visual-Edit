@@ -1,0 +1,20 @@
+---
+// The site's fonts, served from this site (Fontsource packages, bundled by the build) instead of
+// Google Fonts: no extra connections before the text can show, and no visitor data sent to Google.
+//   Inter Tight (variable, all weights)  body text and headings
+//   Instrument Serif (regular, italic)   the serif accents
+//   Public Sans, only for "í"           Inter Tight draws its accent like a dot at text sizes, so
+//                                        "Raíz" read as "Raiz"; unicode-range keeps every other letter in Inter Tight.
+import "@fontsource-variable/inter-tight/wght.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url";
+import serifItalic from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
+import publicSans from "@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url";
+
+const iAccent = `@font-face{font-family:"Public Sans";font-style:normal;font-display:swap;font-weight:100 900;src:url(${publicSans}) format("woff2-variations"),url(${publicSans}) format("woff2");unicode-range:U+00ED}`;
+---
+{/* The two fonts every page shows first, fetched straight away rather than after the CSS. */}
+<link rel="preload" href={interTight} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={serifItalic} as="font" type="font/woff2" crossorigin />
+<style is:inline set:html={iAccent}></style>

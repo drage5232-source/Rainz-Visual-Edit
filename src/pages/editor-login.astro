@@ -1,6 +1,7 @@
 ---
 // Site editor login, shown at /admin to anyone not logged in (see vercel.json). Not linked from
 // the site; editors bookmark /admin. Once logged in, /admin is the home page in edit mode.
+import Fonts from "../components/Fonts.astro";
 import { IMG } from "../lib/site";
 ---
 <!doctype html>
@@ -11,13 +12,11 @@ import { IMG } from "../lib/site";
     <meta name="robots" content="noindex, nofollow" />
     <title>Edit your website | Raíz & Reach Marketing</title>
     <link rel="icon" href={IMG.tree} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet" />
+    <Fonts />
   </head>
   <body>
     <main class="card">
-      <img class="logo" src={IMG.badgeGreen} alt="Raíz & Reach Marketing" width="781" height="1218" />
+      <img class="logo" src={IMG.badgeGreen} alt="Raíz & Reach Marketing" width="308" height="480" />
       <h1>Edit your <span>website</span></h1>
 
       <form id="login" novalidate>
@@ -82,7 +81,7 @@ import { IMG } from "../lib/site";
       * { box-sizing: border-box; }
       body {
         margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-        background: var(--cream); color: var(--ink); font: 16px/1.5 "Inter Tight", system-ui, sans-serif;
+        background: var(--cream); color: var(--ink); font: 16px/1.5 "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
       }
       .card {
         width: 100%; max-width: 400px; background: #fff; border-radius: 24px; padding: 40px 36px 28px;

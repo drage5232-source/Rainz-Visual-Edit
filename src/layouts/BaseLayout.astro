@@ -2,6 +2,7 @@
 // Page shell shared by every route: <head>, navbar, optional contact section, footer.
 import "../styles/styles.css";
 import ContactSection from "../components/ContactSection.astro";
+import Fonts from "../components/Fonts.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { customSchema, pageSharing } from "../lib/content";
@@ -73,11 +74,7 @@ const shareAlt = !notFound && share.image ? shareTitle : lang === "es" ? `Logoti
     <meta name="twitter:image:alt" content={shareAlt} />
     <link rel="icon" href={IMG.tree} />
     <link rel="apple-touch-icon" href={IMG.touchIcon} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    {/* Inter Tight draws the accent on "í" like a dot at text sizes, so "Raíz" read as "Raiz". This loads only the í glyph from Public Sans. */}
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&text=%C3%AD&display=swap" rel="stylesheet" />
+    <Fonts />
     <script is:inline>document.documentElement.classList.add("js")</script>
     {/* Structured data for search engines and AI assistants, built from this page's content (src/lib/schema.ts). */}
     {schema && <script type="application/ld+json" is:inline set:html={schema} />}

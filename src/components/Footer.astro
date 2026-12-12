@@ -20,7 +20,7 @@ const n = t.nav;
   <div class="container">
     {cta && (
       <div class="cta" data-reveal>
-        <p class="cta__kicker">{t.cta_kicker[cta]}</p>
+        <p class="cta__kicker"><img class="cta__hb" src={IMG.honeybook} alt="HoneyBook" width="1090" height="128" loading="lazy" /><span>{t.cta_kicker[cta]}</span></p>
         <h2 class="h2" set:html={t.cta_title} />
         <p>{t.cta_text}</p>
         <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Fragment set:html={t.cta_button[cta]} /> <Icon name="arrow" /></a>

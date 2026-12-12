@@ -21,6 +21,8 @@ export const IMG = {
   "badgeCream": "/assets/img/logo/badge-cream.png",
   "ogCard": "/assets/img/logo/og-card.jpg",
   "touchIcon": "/assets/img/logo/apple-touch-icon.png",
+  // HoneyBook wordmark (from honeybook.com, recolored white), shown faintly in the HoneyBook call-to-action
+  "honeybook": "/assets/img/logo/honeybook.svg",
 } as const;
 
 // Social links shown in the footer and contact card, in order.

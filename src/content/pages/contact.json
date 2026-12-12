@@ -65,10 +65,9 @@
   },
   "images": {
     "consult.photo": {
-      "src": "/assets/img/photos/erika-studio-bw.jpg",
-      "width": 1066,
-      "height": 1600,
-      "position": "center 30%",
+      "src": "/assets/img/photos/erika-studio-bw-consult.jpg",
+      "width": 800,
+      "height": 1200,
       "alt": {
         "en": "Erika Brown in a sunlit studio, holding her phone",
         "es": "Erika Brown en un estudio iluminado, con su teléfono en la mano"

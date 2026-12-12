@@ -25,8 +25,12 @@ export interface ImageChange {
   alt?: Partial<Localized>;
 }
 
+/** The page's SEO fields that are text in both languages. */
+export const SEO_TEXT_FIELDS = ["title", "description", "share_title", "share_description", "focus"] as const;
+export type SeoTextField = (typeof SEO_TEXT_FIELDS)[number];
+
 export interface Patch {
-  seo?: Partial<Record<"title" | "description", Partial<Localized>>>;
+  seo?: Partial<Record<SeoTextField, Partial<Localized>>> & { share_image?: string; noindex?: boolean };
   text?: Record<string, Partial<Localized>>;
   images?: Record<string, ImageChange>;
   buttons?: Record<string, { text?: Partial<Localized>; link?: string }>;
@@ -44,12 +48,20 @@ function localizedDiff(a: Localized, b: Localized): Partial<Localized> | null {
 export function diff(saved: PageContent, current: PageContent): { patch: Patch; count: number } {
   const patch: Patch = {};
   let count = 0;
-  for (const field of ["title", "description"] as const) {
+  for (const field of SEO_TEXT_FIELDS) {
     const d = localizedDiff(saved.seo[field], current.seo[field]);
     if (d) {
       (patch.seo ??= {})[field] = d;
       count += Object.keys(d).length;
     }
+  }
+  if (saved.seo.share_image !== current.seo.share_image) {
+    (patch.seo ??= {}).share_image = current.seo.share_image;
+    count++;
+  }
+  if (saved.seo.noindex !== current.seo.noindex) {
+    (patch.seo ??= {}).noindex = current.seo.noindex;
+    count++;
   }
   for (const key of Object.keys(current.text)) {
     const d = localizedDiff(saved.text[key], current.text[key]);

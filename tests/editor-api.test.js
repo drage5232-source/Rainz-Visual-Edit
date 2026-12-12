@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { beforeEach, describe, test } from "node:test";
 import { FakeGitHub } from "./fake-github.js";
 import { createSession, hashPassword, readSession } from "../api/_lib/auth.js";
-import { applyPatch, serialize } from "../api/_lib/content.js";
+import { applyPatch, parseContent, restoreValues, serialize } from "../api/_lib/content.js";
 import { imageType, slug } from "../api/_lib/upload.js";
 import contentApi from "../api/content.js";
 import draftApi from "../api/draft.js";
@@ -457,5 +457,63 @@ describe("business settings", () => {
     assert.equal(settings("content-draft").email, JSON.parse(settingsText).email);
     const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
     assert.match(status.body.saves[0].message, /^Restore Business settings to the version of /);
+  });
+});
+
+describe("page SEO: link previews, focus phrase, hide from Google", () => {
+  const put = (seo) => call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", seo } });
+
+  test("saves share wording, focus phrase, share image and the hide switch", async () => {
+    const res = await read(await put({
+      share_title: { en: "  Big brands. Local heart.  " },
+      share_description: { es: "Descripción para compartir" },
+      focus: { en: "social media marketing", es: "marketing en redes sociales" },
+      share_image: "/assets/img/uploads/2026-12/share-home-abc123.jpg",
+      noindex: true,
+    }));
+    assert.equal(res.status, 200);
+    const { seo } = home("content-draft");
+    assert.equal(seo.share_title.en, "Big brands. Local heart.");
+    assert.equal(seo.share_title.es, "");
+    assert.equal(seo.share_description.es, "Descripción para compartir");
+    assert.equal(seo.focus.es, "marketing en redes sociales");
+    assert.equal(seo.share_image, "/assets/img/uploads/2026-12/share-home-abc123.jpg");
+    assert.equal(seo.noindex, true);
+    assert.equal(home().seo.noindex, false); // live until published
+
+    // Back to the defaults: empty share text, default image, listed in Google again.
+    await put({ share_title: { en: "" }, share_image: "", noindex: false });
+    assert.equal(home("content-draft").seo.share_title.en, "");
+    assert.equal(home("content-draft").seo.share_image, "");
+    assert.equal(home("content-draft").seo.noindex, false);
+  });
+
+  test("refuses bad values; the Google title and description still can't be empty", async () => {
+    for (const [seo, message] of [
+      [{ title: { en: "" } }, /SEO title \(EN\) can't be empty/],
+      [{ description: { es: " " } }, /Meta description \(ES\) can't be empty/],
+      [{ noindex: "yes" }, /expected yes or no/],
+      [{ share_image: "https://evil.test/x.jpg" }, /Share image: invalid file/],
+      [{ share_image: "/assets/img/../../secret.jpg" }, /Share image: invalid file/],
+      [{ focus: { en: "x".repeat(101) } }, /Focus phrase \(EN\) is too long/],
+      [{ canonical: "x" }, /Unknown SEO field "canonical"/],
+    ]) {
+      const res = await read(await put(seo));
+      assert.equal(res.status, 400, JSON.stringify(seo));
+      assert.match(res.body.error, message);
+    }
+  });
+
+  test("page files saved before these fields existed get empty defaults, and restore keeps a false switch", () => {
+    const old = JSON.parse(pageFiles["src/content/pages/home.json"]);
+    old.seo = { title: old.seo.title, description: old.seo.description };
+    const parsed = parseContent(JSON.stringify(old), "old home");
+    assert.deepEqual(parsed.seo.share_title, { en: "", es: "" });
+    assert.equal(parsed.seo.share_image, "");
+    assert.equal(parsed.seo.noindex, false);
+
+    const current = JSON.parse(pageFiles["src/content/pages/home.json"]);
+    current.seo.noindex = true;
+    assert.equal(restoreValues(current, parsed).seo.noindex, false);
   });
 });

@@ -195,8 +195,8 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
     finishButtonEditing(true);
     const { patch, count } = diff(ed.saved, ed.current);
     if (!count) return true;
-    for (const [field, values] of Object.entries(patch.seo ?? {}))
-      for (const [l, v] of Object.entries(values ?? {}))
+    for (const field of ["title", "description"] as const)
+      for (const [l, v] of Object.entries(patch.seo?.[field] ?? {}))
         if (!String(v).trim()) {
           toast(`The ${field === "title" ? "SEO title" : "meta description"} (${LANG_NAMES[l as Lang]}) can't be empty.`, "error");
           openSeo(ed);

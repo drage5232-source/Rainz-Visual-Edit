@@ -78,6 +78,19 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
     assert.match(robots, /^Sitemap: https:\/\/.+\/sitemap\.xml$/m);
   });
 
+  test("link preview tags match on every page, and no listed page is hidden from Google", () => {
+    const sitemap = read("sitemap.xml");
+    for (const page of ALL_PAGES) {
+      const html = read(page);
+      const meta = (attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
+      assert.ok(meta("property", "og:title"), `${page}: og:title`);
+      assert.equal(meta("name", "twitter:title"), meta("property", "og:title"), `${page}: twitter:title`);
+      assert.equal(meta("name", "twitter:image"), meta("property", "og:image"), `${page}: twitter:image`);
+      const listed = sitemap.includes(`<loc>${html.match(/rel="canonical" href="([^"]+)"/)?.[1]}</loc>`);
+      assert.equal(listed, !html.includes('content="noindex"'), `${page}: in the sitemap exactly when not hidden`);
+    }
+  });
+
   test("404 page is kept out of search results", () => {
     const html = read("404.html");
     assert.match(html, /<meta name="robots" content="noindex">/);

@@ -31,7 +31,25 @@ export function checkPage(page) {
 export const serialize = (content) => JSON.stringify(content, null, 2) + "\n";
 
 // Limits are generous; the editor shows the SEO guidance (about 60 / 155 characters).
-const LIMITS = { text: 5000, title: 200, description: 500, alt: 300, button: 100, link: 500 };
+const LIMITS = { text: 5000, title: 200, description: 500, alt: 300, button: 100, link: 500, focus: 100 };
+
+/** Page SEO fields: Google title and description (required), social share wording and the focus
+ * phrase (optional: empty means "use the default"), share image, and "hide from Google". */
+const SEO_TEXT = {
+  title: { max: LIMITS.title, label: "SEO title" },
+  description: { max: LIMITS.description, label: "Meta description" },
+  share_title: { max: LIMITS.title, label: "Share title", optional: true },
+  share_description: { max: LIMITS.description, label: "Share description", optional: true },
+  focus: { max: LIMITS.focus, label: "Focus phrase", optional: true },
+};
+/** Empty SEO values for page files saved before these fields existed. */
+const SEO_DEFAULTS = {
+  share_title: { en: "", es: "" },
+  share_description: { en: "", es: "" },
+  share_image: "",
+  focus: { en: "", es: "" },
+  noindex: false,
+};
 
 /** Plain text: one paragraph, no control characters, no surrounding spaces. */
 function cleanText(value, max, label) {
@@ -41,12 +59,12 @@ function cleanText(value, max, label) {
   return s;
 }
 
-function applyLocalized(target, change, max, label) {
+function applyLocalized(target, change, max, label, { optional = false } = {}) {
   if (!change || typeof change !== "object") throw new HttpError(400, `${label}: expected English and/or Spanish text.`);
   for (const [lang, value] of Object.entries(change)) {
     if (!LANGS.includes(lang)) throw new HttpError(400, `${label}: unknown language "${lang}".`);
     const s = cleanText(value, max, `${label} (${lang.toUpperCase()})`);
-    if (!s && max !== LIMITS.alt) throw new HttpError(400, `${label} (${lang.toUpperCase()}) can't be empty.`);
+    if (!s && !optional) throw new HttpError(400, `${label} (${lang.toUpperCase()}) can't be empty.`);
     target[lang] = s;
   }
 }
@@ -74,7 +92,7 @@ function applyImage(img, change, key) {
     else if (typeof change.position === "string" && POSITION.test(change.position)) img.position = change.position;
     else throw new HttpError(400, `${label}: invalid position.`);
   }
-  if (change.alt !== undefined) applyLocalized(img.alt, change.alt, LIMITS.alt, `${label} description`);
+  if (change.alt !== undefined) applyLocalized(img.alt, change.alt, LIMITS.alt, `${label} description`, { optional: true });
 }
 
 // Button links: a page of this site, optionally with a section ("services#website"), or a
@@ -112,7 +130,7 @@ function applyButton(button, change, key) {
 
 /**
  * Apply an editor's changes to a page's content and describe them.
- * patch: { seo?: { title?, description? }, text?: { key: { en?, es? } }, images?: { key: {...} },
+ * patch: { seo?: { title?, description?, share_title?, share_description?, focus?, share_image?, noindex? }, text?: { key: { en?, es? } }, images?: { key: {...} },
  *          buttons?: { key: { text?: { en?, es? }, link? } } }
  * @returns {{ content: object, summary: string, changed: boolean }}
  */
@@ -123,7 +141,18 @@ export function applyPatch(current, patch) {
 
   for (const [field, change] of Object.entries(patch.seo ?? {})) {
     if (!(field in content.seo)) throw new HttpError(400, `Unknown SEO field "${field}".`);
-    applyLocalized(content.seo[field], change, LIMITS[field], field === "title" ? "SEO title" : "Meta description");
+    if (field in SEO_TEXT) {
+      const { max, label, optional } = SEO_TEXT[field];
+      applyLocalized(content.seo[field], change, max, label, { optional });
+    } else if (field === "share_image") {
+      // A 1200 x 630 image made by the editor, or "" for the site's default share image.
+      if (change !== "" && (typeof change !== "string" || !IMAGE_SRC.test(change) || change.includes("..")))
+        throw new HttpError(400, "Share image: invalid file.");
+      content.seo.share_image = change;
+    } else if (field === "noindex") {
+      if (typeof change !== "boolean") throw new HttpError(400, "Hide from Google: expected yes or no.");
+      content.seo.noindex = change;
+    } else throw new HttpError(400, `Unknown SEO field "${field}".`);
     counts.seo++;
   }
   for (const [key, change] of Object.entries(patch.text ?? {})) {
@@ -156,7 +185,7 @@ export function applyPatch(current, patch) {
  */
 export function restoreValues(current, old) {
   const content = structuredClone(current);
-  for (const field of Object.keys(content.seo)) if (old.seo?.[field]) content.seo[field] = structuredClone(old.seo[field]);
+  for (const field of Object.keys(content.seo)) if (old.seo?.[field] !== undefined) content.seo[field] = structuredClone(old.seo[field]);
   for (const key of Object.keys(content.text)) if (old.text?.[key]) content.text[key] = structuredClone(old.text[key]);
   for (const key of Object.keys(content.images)) if (old.images?.[key]) content.images[key] = structuredClone(old.images[key]);
   for (const key of Object.keys(content.buttons ?? {})) if (old.buttons?.[key]) content.buttons[key] = structuredClone(old.buttons[key]);
@@ -167,8 +196,9 @@ export function parseContent(text, where) {
   try {
     const c = JSON.parse(text);
     if (!c.seo || !c.text || !c.images) throw new Error("missing seo, text or images");
-    // Versions from before buttons were editable have none.
+    // Versions from before buttons (or the extra SEO fields) were editable don't have them.
     c.buttons ??= {};
+    for (const [field, value] of Object.entries(SEO_DEFAULTS)) c.seo[field] ??= structuredClone(value);
     return c;
   } catch (err) {
     throw new Error(`Bad content file ${where}: ${err.message}`);

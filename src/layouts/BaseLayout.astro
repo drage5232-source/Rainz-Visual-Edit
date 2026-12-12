@@ -4,6 +4,7 @@ import "../styles/styles.css";
 import ContactSection from "../components/ContactSection.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { pageSharing } from "../lib/content";
 import { jsonLd, pageSchema } from "../lib/schema";
 import { IMG, SETTINGS, STRINGS, url, type Lang, type PageKey } from "../lib/site";
 
@@ -25,8 +26,14 @@ const { lang, page, title, description, active = page, contact = false, cta = nu
 const t = STRINGS[lang];
 const site = Astro.site;
 const abs = (path: string) => (site ? new URL(path, site).href : path);
-const schema = !notFound && site ? jsonLd(pageSchema(page, lang, site)) : null;
-const shareAlt = lang === "es" ? `Logotipo de ${SETTINGS.name}` : `${SETTINGS.name} logo`;
+const share = pageSharing(page, lang);
+// Hidden pages (404, or switched to "hide from Google" in the editor) get no canonical, alternates or schema.
+const hidden = notFound || share.noindex;
+const schema = !hidden && site ? jsonLd(pageSchema(page, lang, site)) : null;
+const shareTitle = notFound ? title : share.title;
+const shareDescription = notFound ? description : share.description;
+const shareImage = abs(!notFound && share.image ? share.image : IMG.ogCard);
+const shareAlt = !notFound && share.image ? shareTitle : lang === "es" ? `Logotipo de ${SETTINGS.name}` : `${SETTINGS.name} logo`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -36,7 +43,7 @@ const shareAlt = lang === "es" ? `Logotipo de ${SETTINGS.name}` : `${SETTINGS.na
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#54744B" />
-    {notFound ? (
+    {hidden ? (
       <meta name="robots" content="noindex" />
     ) : (
       <>
@@ -47,20 +54,20 @@ const shareAlt = lang === "es" ? `Logotipo de ${SETTINGS.name}` : `${SETTINGS.na
       </>
     )}
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
     {!notFound && <meta property="og:url" content={abs(url(lang, page))} />}
     <meta property="og:locale" content={lang === "es" ? "es_MX" : "en_US"} />
     <meta property="og:locale:alternate" content={lang === "es" ? "en_US" : "es_MX"} />
     <meta property="og:site_name" content={SETTINGS.name} />
-    <meta property="og:image" content={abs(IMG.ogCard)} />
+    <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={abs(IMG.ogCard)} />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={shareDescription} />
+    <meta name="twitter:image" content={shareImage} />
     <meta name="twitter:image:alt" content={shareAlt} />
     <link rel="icon" href={IMG.tree} />
     <link rel="apple-touch-icon" href={IMG.touchIcon} />

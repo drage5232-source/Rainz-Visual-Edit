@@ -7,7 +7,21 @@
     "description": {
       "en": "Answers about service tiers, Social SEO, bilingual marketing, contracts and who Raíz & Reach Marketing works with.",
       "es": "Respuestas sobre los niveles de servicio, el SEO social, el marketing bilingüe, los contratos y con quién trabaja Raíz & Reach Marketing."
-    }
+    },
+    "share_title": {
+      "en": "",
+      "es": ""
+    },
+    "share_description": {
+      "en": "",
+      "es": ""
+    },
+    "share_image": "",
+    "focus": {
+      "en": "",
+      "es": ""
+    },
+    "noindex": false
   },
   "text": {
     "hero.eyebrow": {

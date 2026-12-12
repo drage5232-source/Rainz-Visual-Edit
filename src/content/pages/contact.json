@@ -7,7 +7,21 @@
     "description": {
       "en": "Get in touch with Raíz & Reach Marketing. Online service, 920-784-5709, raizandreach@gmail.com.",
       "es": "Ponte en contacto con Raíz & Reach Marketing. Servicio en línea, 920-784-5709, raizandreach@gmail.com."
-    }
+    },
+    "share_title": {
+      "en": "",
+      "es": ""
+    },
+    "share_description": {
+      "en": "",
+      "es": ""
+    },
+    "share_image": "",
+    "focus": {
+      "en": "",
+      "es": ""
+    },
+    "noindex": false
   },
   "text": {
     "hero.title": {

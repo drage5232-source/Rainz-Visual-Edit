@@ -1,8 +1,9 @@
-// sitemap.xml: every page in both languages, each listing its English, Spanish and default versions
+// sitemap.xml: every page in both languages (except hidden ones), each listing its English, Spanish and default versions
 // (the same alternates as the hreflang links in the page head). Built for the SITE_URL domain.
 import type { APIRoute } from "astro";
 import { execFileSync } from "node:child_process";
-import { LANGS, PAGES, url, type PageKey } from "../lib/site";
+import { indexablePages } from "../lib/content";
+import { LANGS, url, type PageKey } from "../lib/site";
 
 /** Date of the last commit that changed a page's content, or nothing when git history isn't available. */
 function lastModified(page: PageKey): string | null {
@@ -18,7 +19,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export const GET: APIRoute = ({ site }) => {
   const abs = (path: string) => esc(new URL(path, site).href);
-  const entries = (Object.keys(PAGES) as PageKey[]).flatMap((page) => {
+  // Pages switched to "hide from Google" in the editor are left out.
+  const entries = indexablePages().flatMap((page) => {
     const mod = lastModified(page);
     const alternates = [
       ...LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(url(l, page))}"/>`),

@@ -98,12 +98,15 @@ export function field(opts: {
   multiline?: boolean;
   rows?: number;
   hint?: string;
-  counter?: { good: [number, number] };
+  /** Grey text shown while the field is empty. */
+  placeholder?: string;
+  /** Live length counter; `empty` is what an empty optional field means (e.g. "Uses the SEO title"). */
+  counter?: { good: [number, number]; empty?: string };
   oninput: (value: string) => void;
 }) {
   const input = opts.multiline
-    ? h("textarea", { rows: opts.rows ?? 3, class: "rr-input" })
-    : h("input", { type: "text", class: "rr-input" });
+    ? h("textarea", { rows: opts.rows ?? 3, class: "rr-input", placeholder: opts.placeholder })
+    : h("input", { type: "text", class: "rr-input", placeholder: opts.placeholder });
   input.value = opts.value;
   const count = opts.counter ? h("span", { class: "rr-count" }) : null;
   const update = () => {
@@ -111,6 +114,13 @@ export function field(opts: {
     const n = input.value.trim().length;
     const [min, max] = opts.counter.good;
     count.textContent = `${n} / ${max}`;
+    const empty = opts.counter.empty;
+    if (n === 0 && empty) {
+      count.textContent = empty;
+      count.className = "rr-count";
+      count.title = "";
+      return;
+    }
     count.className = `rr-count ${n === 0 ? "is-bad" : n > max ? "is-warn" : n < min ? "is-warn" : "is-good"}`;
     count.title = n === 0 ? "Can't be empty" : n > max ? "Google may cut this off" : n < min ? "A little short" : "Good length";
   };

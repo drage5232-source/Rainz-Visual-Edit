@@ -7,7 +7,21 @@
     "description": {
       "en": "Enterprise-level strategy, local scale pricing. Plans for nano, micro and small businesses starting at $125.",
       "es": "Estrategia de nivel empresarial, precios a escala local. Planes para nanonegocios, micronegocios y pequeñas empresas desde $125."
-    }
+    },
+    "share_title": {
+      "en": "",
+      "es": ""
+    },
+    "share_description": {
+      "en": "",
+      "es": ""
+    },
+    "share_image": "",
+    "focus": {
+      "en": "",
+      "es": ""
+    },
+    "noindex": false
   },
   "text": {
     "hero.eyebrow": {

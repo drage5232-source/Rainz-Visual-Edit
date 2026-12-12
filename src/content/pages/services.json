@@ -7,7 +7,21 @@
     "description": {
       "en": "Consultations, channel audits, social media channel strategy, channel optimization, ongoing channel management and website development built for local, independent and growing businesses.",
       "es": "Consultoría, auditorías de canales, estrategia de redes sociales, optimización de canales, gestión continua y desarrollo web para negocios locales, independientes y en crecimiento."
-    }
+    },
+    "share_title": {
+      "en": "",
+      "es": ""
+    },
+    "share_description": {
+      "en": "",
+      "es": ""
+    },
+    "share_image": "",
+    "focus": {
+      "en": "",
+      "es": ""
+    },
+    "noindex": false
   },
   "text": {
     "hero.eyebrow": {

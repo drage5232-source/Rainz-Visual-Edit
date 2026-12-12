@@ -7,7 +7,21 @@
     "description": {
       "en": "Raíz & Reach Marketing blends Social SEO, Conversion Design and storytelling to help small businesses grow deeply rooted digital footprints.",
       "es": "Raíz & Reach Marketing combina SEO social, diseño de conversión y storytelling para ayudar a las pequeñas empresas a crecer con una presencia digital de raíces profundas."
-    }
+    },
+    "share_title": {
+      "en": "",
+      "es": ""
+    },
+    "share_description": {
+      "en": "",
+      "es": ""
+    },
+    "share_image": "",
+    "focus": {
+      "en": "",
+      "es": ""
+    },
+    "noindex": false
   },
   "text": {
     "hero.eyebrow": {

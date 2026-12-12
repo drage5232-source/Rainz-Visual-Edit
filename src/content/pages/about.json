@@ -7,7 +7,21 @@
     "description": {
       "en": "Erika Brown is the founder of Raíz & Reach Marketing, a bilingual marketing agency helping businesses connect with their communities.",
       "es": "Erika Brown es la fundadora de Raíz & Reach Marketing, una agencia de marketing bilingüe que ayuda a los negocios a conectar con sus comunidades."
-    }
+    },
+    "share_title": {
+      "en": "",
+      "es": ""
+    },
+    "share_description": {
+      "en": "",
+      "es": ""
+    },
+    "share_image": "",
+    "focus": {
+      "en": "",
+      "es": ""
+    },
+    "noindex": false
   },
   "text": {
     "hero.eyebrow": {

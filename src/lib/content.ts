@@ -29,8 +29,22 @@ export interface ContentButton {
   link: string;
 }
 
+/** A page's search and sharing settings. Empty share fields fall back to the title and description. */
+export interface PageSeo {
+  title: Localized;
+  description: Localized;
+  share_title: Localized;
+  share_description: Localized;
+  /** 1200 x 630 image for link previews, or "" for the site's default. */
+  share_image: string;
+  /** Optional phrase the page should rank for; only the editor's checks use it. */
+  focus: Localized;
+  /** Keep the page out of search results and the sitemap. */
+  noindex: boolean;
+}
+
 export interface PageContentFile {
-  seo: { title: Localized; description: Localized };
+  seo: PageSeo;
   text: Record<string, Localized>;
   images: Record<string, ContentImage>;
   buttons: Record<string, ContentButton>;
@@ -68,3 +82,17 @@ export function pageContent(page: PageKey, lang: Lang) {
 }
 
 export type Content = ReturnType<typeof pageContent>;
+
+/** What link previews show for a page, and whether search engines may list it. */
+export function pageSharing(page: PageKey, lang: Lang) {
+  const { seo } = CONTENT[page];
+  return {
+    title: seo.share_title?.[lang] || seo.title[lang],
+    description: seo.share_description?.[lang] || seo.description[lang],
+    image: seo.share_image || null,
+    noindex: seo.noindex === true,
+  };
+}
+
+/** Pages search engines may list (not switched to "hide from Google"). */
+export const indexablePages = (): PageKey[] => (Object.keys(CONTENT) as PageKey[]).filter((p) => CONTENT[p].seo.noindex !== true);

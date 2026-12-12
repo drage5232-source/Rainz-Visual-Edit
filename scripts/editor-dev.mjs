@@ -4,7 +4,7 @@
 //
 // Serves the built site (dist/, or the folder given as the first argument) and runs the real
 // api/ functions against an in-memory fake GitHub that starts with src/content/pages/*.json and src/content/site.json.
-// Log in with dev@example.com / dev-password. Nothing is saved: restarting starts over, and
+// Log in with dev@example.com / dev-password (advanced SEO access) or basic@example.com / dev-password. Nothing is saved: restarting starts over, and
 // Publish doesn't rebuild the pages (the editor still shows the published content).
 import { randomBytes } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -18,6 +18,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIST = resolve(process.argv[2] ?? join(ROOT, "dist"));
 const PORT = Number(process.env.PORT ?? 4400);
 const ACCOUNT = { name: "Dev", email: "dev@example.com", password: "dev-password" };
+// A second account without advanced SEO access, to see the editor as most editors do.
+const BASIC = { name: "Basic", email: "basic@example.com", password: "dev-password" };
 
 const pagesDir = join(ROOT, "src/content/pages");
 const files = Object.fromEntries(
@@ -30,7 +32,10 @@ Object.assign(process.env, {
   GITHUB_TOKEN: "test-token",
   GITHUB_REPO: "dev/site",
   SESSION_SECRET: randomBytes(32).toString("hex"),
-  EDITORS: JSON.stringify([{ name: ACCOUNT.name, email: ACCOUNT.email, hash: await hashPassword(ACCOUNT.password), advanced: true }]),
+  EDITORS: JSON.stringify([
+    { name: ACCOUNT.name, email: ACCOUNT.email, hash: await hashPassword(ACCOUNT.password), advanced: true },
+    { name: BASIC.name, email: BASIC.email, hash: await hashPassword(BASIC.password) },
+  ]),
 });
 
 const TYPES = {

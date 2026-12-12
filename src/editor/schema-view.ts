@@ -118,7 +118,7 @@ export async function openSchema(ed: Editor) {
     const codeBox = h("details", { class: "rr-schema__code" }, h("summary", {}, "Show the code"), code);
     const editRow = advanced
       ? h("div", { class: "rr-photo__actions" }, h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => editCode() }, "Edit the code"))
-      : null;
+      : h("p", { class: "rr-field__hint" }, "Editing this code needs advanced SEO access. Your web developer can turn it on for your account.");
     // Edit the code by hand: the box starts from what's shown, with the site's real address.
     const editCode = () => {
       const input = h("textarea", { class: "rr-input rr-code-input", rows: 20, spellcheck: "false", "aria-label": `Structured data code (${LANG_NAMES[lang]})` });
@@ -166,7 +166,8 @@ export async function openSchema(ed: Editor) {
       input.scrollTop = 0;
     };
 
-    body.replaceChildren(
+    // replaceChildren would show a missing part as the text "null", so leave those out.
+    const parts: (HTMLElement | null)[] = [
       intro,
       tabs,
       note,
@@ -175,7 +176,8 @@ export async function openSchema(ed: Editor) {
       editRow,
       actions,
       h("div", { class: "rr-card__actions" }, h("button", { class: "rr-btn rr-btn--primary", type: "button", onclick: () => closePanel() }, "Done")),
-    );
+    ];
+    body.replaceChildren(...parts.filter((p): p is HTMLElement => p !== null));
   };
   show();
 }

@@ -714,6 +714,8 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 .socials a.social--facebook { background: #1877f2; }
 .socials a.social--linkedin { background: #0a66c2; }
 .socials a.social--tiktok { background: #000; }
+.socials a.social--instagram, .socials a.social--youtube { background: #fff; border: 1px solid var(--line); }
+.socials a.social--instagram .icon, .socials a.social--youtube .icon { width: 22px; height: 22px; }
 .socials a:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(10, 102, 194, 0.3); }
 .socials .icon { width: 18px; height: 18px; }
 

@@ -25,8 +25,8 @@ const t = STRINGS[lang];
           <div class="info-card__label">{t.online_service}</div>
         </div>
         <div class="info-lines">
-          <a class="info-line" href={PHONE_HREF}><Icon name="phone" /><span>{PHONE}</span></a>
-          <a class="info-line" href={`mailto:${EMAIL}`}><Icon name="mail" /><span>{EMAIL}</span></a>
+          <a class="info-line" href={PHONE_HREF} data-setting="phone"><Icon name="phone" /><span>{PHONE}</span></a>
+          <a class="info-line" href={`mailto:${EMAIL}`} data-setting="email"><Icon name="mail" /><span>{EMAIL}</span></a>
         </div>
         <div class="info-card__foot">
           <div class="info-card__label">{t.follow_us}</div>

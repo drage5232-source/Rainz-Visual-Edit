@@ -1,13 +1,33 @@
 // Shared site data: contact details, image URLs, and the English / Spanish interface text.
+// Business details (phone, email, social profiles, founder, service area) live in
+// src/content/site.json, which editors change in the Business settings panel at /admin.
+import settings from "../content/site.json";
 
 export type Lang = "en" | "es";
 export const LANGS: Lang[] = ["en", "es"];
 
-export const PHONE = "920-784-5709";
-export const PHONE_HREF = "tel:9207845709";
-export const EMAIL = "raizandreach@gmail.com";
-export const FACEBOOK = "https://www.facebook.com/profile.php?id=61587029071328";
-export const LINKEDIN = "https://www.linkedin.com/company/ra%C3%ADz-reach-marketing-llc/";
+export type SiteSettings = typeof settings;
+export const SETTINGS: SiteSettings = settings;
+
+export const PHONE = settings.phone;
+/** tel: link for a phone number as typed ("920-784-5709" -> "tel:+19207845709"). */
+export function phoneHref(phone: string): string {
+  const digits = phone.replace(/[^0-9+]/g, "");
+  return `tel:${digits.startsWith("+") ? digits : digits.length === 10 ? `+1${digits}` : digits}`;
+}
+export const PHONE_HREF = phoneHref(PHONE);
+export const EMAIL = settings.email;
+export const FACEBOOK = settings.social.facebook;
+export const LINKEDIN = settings.social.linkedin;
+
+/** Social profiles shown as icons in the footer and contact card, in order; empty ones are left out. */
+export const SOCIAL_ICONS = [
+  { key: "facebook", label: "Facebook", icon: "facebook" },
+  { key: "linkedin", label: "LinkedIn", icon: "linkedin" },
+  { key: "tiktok", label: "TikTok", icon: "tiktok-glyph" },
+  { key: "instagram", label: "Instagram", icon: "instagram" },
+  { key: "youtube", label: "YouTube", icon: "youtube" },
+] as const;
 
 // Shared images (logos, icons, share image). Page photos and their alt text live in src/content/pages/*.json.
 export const IMG = {
@@ -27,11 +47,10 @@ export const IMG = {
   "honeybook": "/assets/img/logo/honeybook-hybk.png",
 } as const;
 
-// Social links shown in the footer and contact card, in order.
-export const TIKTOK = "https://tiktok.com/@raizandreachmarketing";
+export const TIKTOK = settings.social.tiktok;
 
 // HoneyBook: public portal page and the contact-form placement id (from the client's embed code).
-export const HONEYBOOK_URL = "https://razreachmarketingllc.hbportal.co/public/6982be864c2a0d002c8b4426";
+export const HONEYBOOK_URL = settings.honeybook;
 export const HONEYBOOK_PID = "6974e05139dde30007b2a1d4";
 
 // Page slugs, in menu order. "" is the home page.

@@ -1,5 +1,8 @@
 // Calls to the editor backend (api/*.js).
 import type { PageContent, Patch } from "./model";
+import type { SiteSettings } from "../lib/site";
+
+export type { SiteSettings };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -45,5 +48,7 @@ export const api = {
   discard: () => call("DELETE", "/api/draft"),
   history: (page: string) => call<{ versions: Version[] }>("GET", `/api/history?page=${page}`).then((d) => d.versions),
   restore: (page: string, sha: string) => call<{ content: PageContent }>("POST", "/api/history", { page, sha }),
+  settings: () => call<{ settings: SiteSettings; source: "draft" | "live" }>("GET", "/api/settings"),
+  saveSettings: (patch: Partial<SiteSettings>) => call<{ settings: SiteSettings; saved: boolean }>("PUT", "/api/settings", patch),
   upload: (data: Blob, name: string) => call<{ src: string }>("POST", "/api/upload", undefined, { data, name }).then((d) => d.src),
 };

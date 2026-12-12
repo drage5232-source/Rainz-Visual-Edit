@@ -15,8 +15,9 @@ const LANGS = ["en", "es"];
 
 export const contentPath = (page) => `src/content/pages/${page}.json`;
 
-/** Page key for a repository path, or null. */
+/** Page key for a repository path ("site" for Business settings), or null. */
 export function pageOfPath(path) {
+  if (path === "src/content/site.json") return "site";
   const m = /^src\/content\/pages\/(\w+)\.json$/.exec(path);
   return m && m[1] in PAGES ? m[1] : null;
 }

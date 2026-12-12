@@ -29,7 +29,7 @@ const c = pageContent("contact", lang);
             </div>
             <div class="card detail" data-reveal style="--d:.16s">
               <span class="icon-tile"><Icon name="phone" /></span>
-              <div><Text c={c} k="phone.label" as="div" class="detail__label" /><div class="detail__value"><a href={PHONE_HREF}>{PHONE}</a><br><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div>
+              <div><Text c={c} k="phone.label" as="div" class="detail__label" /><div class="detail__value"><a href={PHONE_HREF} data-setting="phone">{PHONE}</a><br><a href={`mailto:${EMAIL}`} data-setting="email">{EMAIL}</a></div></div>
             </div>
             <div class="card detail" data-reveal style="--d:.24s">
               <span class="icon-tile icon-tile--gold"><Icon name="clock" /></span>

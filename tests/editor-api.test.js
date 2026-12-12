@@ -12,12 +12,17 @@ import draftApi from "../api/draft.js";
 import historyApi from "../api/history.js";
 import imageApi from "../api/image.js";
 import sessionApi from "../api/session.js";
+import settingsApi from "../api/settings.js";
+import { applySettingsPatch } from "../api/_lib/settings.js";
 import uploadApi from "../api/upload.js";
 
 const PAGES_DIR = new URL("../src/content/pages/", import.meta.url);
 const pageFiles = Object.fromEntries(
   readdirSync(PAGES_DIR).map((f) => [`src/content/pages/${f}`, readFileSync(new URL(f, PAGES_DIR), "utf8").replace(/\r\n/g, "\n")]),
 );
+const SETTINGS_FILE = "src/content/site.json";
+const settingsText = readFileSync(new URL("../src/content/site.json", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const repoFiles = { ...pageFiles, [SETTINGS_FILE]: settingsText };
 
 const ERIKA = { name: "Erika", email: "erika@example.com", password: "correct horse battery" };
 const AGENCY = { name: "Agency", email: "web@example.com", password: "another long password" };
@@ -32,7 +37,7 @@ process.env.EDITORS = JSON.stringify([
 
 let gh;
 beforeEach(() => {
-  gh = new FakeGitHub("owner/site", pageFiles);
+  gh = new FakeGitHub("owner/site", repoFiles);
   globalThis.fetch = gh.fetch;
 });
 
@@ -59,6 +64,9 @@ describe("content files", () => {
       assert.equal(changed, false, path);
       assert.equal(serialize(content), text, path);
     }
+    const { content, changed } = applySettingsPatch(JSON.parse(settingsText), {});
+    assert.equal(changed, false);
+    assert.equal(serialize(content), settingsText);
   });
 });
 
@@ -114,6 +122,7 @@ describe("log in", () => {
       [contentApi, "GET", "/api/content?page=home"], [contentApi, "PUT", "/api/content"], [draftApi, "GET", "/api/draft"],
       [draftApi, "POST", "/api/draft"], [draftApi, "DELETE", "/api/draft"], [historyApi, "GET", "/api/history?page=home"],
       [historyApi, "POST", "/api/history"], [uploadApi, "POST", "/api/upload"], [imageApi, "GET", "/api/image?src=x"],
+      [settingsApi, "GET", "/api/settings"], [settingsApi, "PUT", "/api/settings"],
     ]) {
       const res = await call(api, method, path, { body: method === "GET" ? undefined : { page: "home" } });
       assert.equal(res.status, 401, `${method} ${path}`);
@@ -366,5 +375,87 @@ describe("history and restore", () => {
     const res = await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: "abcdef1" } });
     assert.equal(res.status, 404);
     assert.equal((await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: "main" } })).status, 400);
+  });
+});
+
+describe("business settings", () => {
+  const settings = (ref = "main") => JSON.parse(gh.file(ref, SETTINGS_FILE));
+  const put = (body, user = ERIKA) => call(settingsApi, "PUT", "/api/settings", { user, body });
+
+  test("saves to the draft only, and the draft lists Business settings", async () => {
+    const before = await read(await call(settingsApi, "GET", "/api/settings", { user: ERIKA }));
+    assert.equal(before.body.source, "live");
+    assert.equal(before.body.settings.phone, settings().phone);
+
+    const res = await read(await put({
+      phone: " (920) 555-0101 ",
+      social: { instagram: "https://www.instagram.com/raizandreach/" },
+      founder: { title: { es: "Fundadora y directora" } },
+      area_served: ["Appleton, Wisconsin", "  ", "Appleton, Wisconsin", "Wisconsin"],
+    }));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.saved, true);
+    const draft = settings("content-draft");
+    assert.equal(draft.phone, "(920) 555-0101");
+    assert.equal(draft.social.instagram, "https://www.instagram.com/raizandreach/");
+    assert.equal(draft.social.facebook, settings().social.facebook);
+    assert.deepEqual(draft.founder.title, { en: "Founder", es: "Fundadora y directora" });
+    assert.deepEqual(draft.area_served, ["Appleton, Wisconsin", "Wisconsin"]);
+    assert.equal(settings().phone, "920-784-5709"); // live until published
+
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.deepEqual(status.body.pages, ["site"]);
+    assert.equal(status.body.saves[0].message, "Edit Business settings: phone, social, founder, area_served");
+
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
+    assert.equal(settings().phone, "(920) 555-0101");
+  });
+
+  test("an unchanged save makes no commit", async () => {
+    const res = await read(await put({ phone: settings().phone }));
+    assert.equal(res.body.saved, false);
+    assert.equal(gh.branches.has("content-draft"), true);
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.equal(status.body.saves.length, 0);
+  });
+
+  test("refuses invalid values with a clear message, and saves nothing", async () => {
+    for (const [body, message] of [
+      [{ email: "not an email" }, /isn't a valid email/],
+      [{ phone: "call me" }, /doesn't look like a phone number/],
+      [{ social: { instagram: "https://www.facebook.com/someone" } }, /isn't on instagram\.com/],
+      [{ social: { tiktok: "http://tiktok.com/@x" } }, /should start with https/],
+      [{ social: { twitter: "https://x.com/a" } }, /Unknown setting "social\.twitter"/],
+      [{ logo: "x" }, /Unknown setting "logo"/],
+      [{ area_served: [" "] }, /at least 1 line/],
+      [{ name: "" }, /can't be empty/],
+      [{ description: { en: "x".repeat(301) } }, /too long/],
+      [{ honeybook: "javascript:alert(1)" }, /valid web address/],
+      [{ founder: { linkedin: "https://evil.test/in/erika" } }, /isn't on linkedin\.com/],
+    ]) {
+      const res = await read(await put(body));
+      assert.equal(res.status, 400, JSON.stringify(body));
+      assert.match(res.body.error, message);
+    }
+    assert.equal(gh.file("content-draft", SETTINGS_FILE) ?? settingsText, settingsText);
+  });
+
+  test("strips markup from text, and allows clearing an optional profile", async () => {
+    await put({ name: "Raíz & Reach <b>Marketing</b>", social: { linkedin: "" } });
+    const draft = settings("content-draft");
+    assert.equal(draft.name, "Raíz & Reach Marketing");
+    assert.equal(draft.social.linkedin, "");
+  });
+
+  test("history lists and restores earlier versions of the settings", async () => {
+    await put({ email: "new@example.com" });
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
+    const history = await read(await call(historyApi, "GET", "/api/history?page=site", { user: ERIKA }));
+    assert.deepEqual(history.body.versions.map((v) => v.message), ["Edit Business settings: email", "Initial"]);
+    const res = await read(await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "site", sha: history.body.versions[1].sha } }));
+    assert.equal(res.status, 200);
+    assert.equal(settings("content-draft").email, JSON.parse(settingsText).email);
+    const status = await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }));
+    assert.match(status.body.saves[0].message, /^Restore Business settings to the version of /);
   });
 });

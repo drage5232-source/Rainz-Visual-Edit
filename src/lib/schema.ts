@@ -5,15 +5,20 @@
 // Shared nodes keep the same @id in both languages (the business, Erika, the website); each page adds its
 // own page node, breadcrumbs, and what the page is about (services, plans, questions).
 import { pageContent } from "./content";
-import { EMAIL, FACEBOOK, IMG, LINKEDIN, PHONE, SERVICE_MENU, STRINGS, TIKTOK, url, type Lang, type PageKey } from "./site";
+import { IMG, SERVICE_MENU, SETTINGS, STRINGS, url, type Lang, type PageKey } from "./site";
 
 type Node = Record<string, unknown>;
 
-const NAME = "Raíz & Reach Marketing";
-const ALT_NAMES = ["Raíz and Reach Marketing", "Raíz & Reach", "Raíz & Reach Marketing LLC"];
-const FOUNDER = "Erika Brown";
-const SAME_AS = [FACEBOOK, LINKEDIN, TIKTOK];
+// Business details come from Business settings (src/content/site.json).
+const NAME = SETTINGS.name;
+const ALT_NAMES = SETTINGS.alternate_names;
+const SAME_AS = Object.values(SETTINGS.social).filter(Boolean);
 const LANGUAGES = ["en", "es"];
+/** Phone as schema.org likes it: +1-920-784-5709 for a 10-digit US number, otherwise as typed. */
+const telephone = (phone: string) => {
+  const digits = phone.replace(/[^0-9]/g, "");
+  return phone.trim().startsWith("+") ? phone.trim() : digits.length === 10 ? `+1-${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}` : phone.trim();
+};
 
 /** Page type in schema.org terms. */
 const PAGE_TYPE: Record<PageKey, string> = {
@@ -52,7 +57,6 @@ export function pageSchema(page: PageKey, lang: Lang, site: URL | string): Node 
   const pageUrl = abs(url(lang, page));
   const pageId = `${pageUrl}#webpage`;
   const t = STRINGS[lang];
-  const home = pageContent("home", lang);
 
   const organization: Node = {
     "@type": "Organization",
@@ -62,21 +66,17 @@ export function pageSchema(page: PageKey, lang: Lang, site: URL | string): Node 
     url: root,
     logo: { "@type": "ImageObject", "@id": ids.logo, url: abs(IMG.logoSquare), contentUrl: abs(IMG.logoSquare), width: 512, height: 512, caption: NAME },
     image: { "@id": ids.logo },
-    description: home.description,
-    email: EMAIL,
-    telephone: `+1-${PHONE}`,
+    description: SETTINGS.description[lang],
+    email: SETTINGS.email,
+    telephone: telephone(SETTINGS.phone),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
-      telephone: `+1-${PHONE}`,
-      email: EMAIL,
+      telephone: telephone(SETTINGS.phone),
+      email: SETTINGS.email,
       availableLanguage: ["English", "Spanish"],
     },
-    areaServed: [
-      { "@type": "AdministrativeArea", name: "Fox Valley, Wisconsin" },
-      { "@type": "State", name: "Wisconsin" },
-      { "@type": "Country", name: "United States" },
-    ],
+    areaServed: SETTINGS.area_served.map((name) => ({ "@type": "Place", name })),
     knowsLanguage: LANGUAGES,
     founder: { "@id": ids.erika },
     sameAs: SAME_AS,
@@ -87,12 +87,13 @@ export function pageSchema(page: PageKey, lang: Lang, site: URL | string): Node 
   const erika: Node = {
     "@type": "Person",
     "@id": ids.erika,
-    name: FOUNDER,
-    jobTitle: lang === "es" ? "Fundadora" : "Founder",
+    name: SETTINGS.founder.name,
+    jobTitle: SETTINGS.founder.title[lang],
     image: abs(portrait.src),
     url: abs(url(lang, "about")),
     worksFor: { "@id": ids.org },
     knowsLanguage: LANGUAGES,
+    ...(SETTINGS.founder.linkedin ? { sameAs: [SETTINGS.founder.linkedin] } : {}),
   };
 
   const website: Node = {

@@ -5,7 +5,8 @@
 import css from "./editor.css?inline";
 import { publicAddress, toAdmin, useAdminAddress } from "./address";
 import { api, ApiError, type DraftStatus, type User } from "./api";
-import { clone, diff, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang, type PageContent } from "./model";
+import { clone, diff, DRAFT_NAMES, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang, type PageContent } from "./model";
+import { openBusiness, previewSettings } from "./business";
 import { startButtons, finishButtonEditing } from "./buttons";
 import { startImages } from "./images";
 import { opensNewTab, resolveLink } from "../lib/links";
@@ -146,6 +147,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
       undoBtn,
       btn("SEO", () => openSeo(ed), { title: "Google title and description for this page" }),
       btn("History", () => openHistory(ed), { title: "Earlier versions of this page" }),
+      btn("Business", () => openBusiness(ed), { title: "Business name, phone, email, social profiles and service area (all pages)" }),
       h("span", { class: "rr-bar__sep" }),
       discardBtn,
       saveBtn,
@@ -161,7 +163,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
     const { count } = diff(ed.saved, ed.current);
     undoBtn.disabled = undoStack.length === 0;
     saveBtn.disabled = count === 0;
-    const draftPages = status?.hasDraft ? status.pages.map((p) => PAGE_NAMES[p] ?? p) : [];
+    const draftPages = status?.hasDraft ? status.pages.map((p) => DRAFT_NAMES[p] ?? p) : [];
     publishBtn.disabled = count === 0 && !status?.hasDraft;
     discardBtn.disabled = count === 0 && !status?.hasDraft;
     statusText.className = `rr-bar__status ${count ? "is-unsaved" : draftPages.length ? "is-draft" : "is-live"}`;
@@ -224,7 +226,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
     if (ed.isDirty() && !(await save())) return;
     await ed.refreshStatus();
     if (!status?.hasDraft) return toast("There's nothing new to publish.", "info");
-    const pages = status.pages.map((p) => PAGE_NAMES[p] ?? p);
+    const pages = status.pages.map((p) => DRAFT_NAMES[p] ?? p);
     const ok = await confirmDialog({
       title: "Publish to the live website?",
       body: [
@@ -319,6 +321,8 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
   startButtons(ed);
   ed.render();
   ed.refreshStatus();
+  // Show the draft's phone and email in the footer and contact card (the page shows the live ones).
+  api.settings().then((res) => previewSettings(res.settings), () => {});
 }
 
 const isTyping = (t: EventTarget | null) =>

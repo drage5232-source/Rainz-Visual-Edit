@@ -3,14 +3,18 @@
 // - link previews (Facebook, LinkedIn, WhatsApp...): optional own title, description and image
 // - an optional focus phrase, checked against the title, description, main heading and page text
 // - "Hide this page from Google", and the page's addresses (read only)
+// - the page's structured data code (JSON-LD), editable; unchanged it stays automatic
 // - one custom structured data (JSON-LD) block for the page, such as an event
 import { api } from "./api";
 import type { Editor } from "./editor";
-import { LANG_NAMES, type Lang } from "./model";
+import { loadAll, type AllContent } from "./drafts";
+import { clone, LANG_NAMES, type Lang } from "./model";
 import { closePanel, confirmDialog, field, h, panel, toast } from "./ui";
 import { IMG } from "../lib/site";
 import { openSchema } from "./schema-view";
-import { checkCustomSchema } from "../../api/_lib/custom-schema.js";
+import { checkCustomSchema, SCHEMA_OVERRIDE_MAX, siteToToken, tokenToSite } from "../../api/_lib/custom-schema.js";
+import { buildPageSchema } from "../lib/schema-core";
+import type { PageKey } from "../lib/site";
 
 const TITLE_GOOD: [number, number] = [30, 60];
 const DESCRIPTION_GOOD: [number, number] = [70, 155];
@@ -158,6 +162,7 @@ export function openSeo(ed: Editor) {
   const hiddenNote = h("p", { class: "rr-seo__warning" }, "This page is hidden from Google.");
   updaters.push(() => { hiddenNote.hidden = !seo().noindex; });
 
+  const pageCode = pageSchemaSection(ed, (u) => updaters.push(u));
   const custom = customSchemaSection(ed);
 
   panel("SEO for this page", [
@@ -178,8 +183,6 @@ export function openSeo(ed: Editor) {
       h("h3", {}, "Search engines"),
       h("label", { class: "rr-check" }, hide, h("span", {}, "Hide this page from Google")),
       hiddenNote,
-      h("div", {}, h("button", { class: "rr-btn", type: "button", onclick: () => openSchema(ed) }, "View structured data")),
-      h("span", { class: "rr-field__hint" }, "What Google and AI assistants read about this page: your business, the page, and its services, prices or questions."),
       h(
         "div",
         { class: "rr-field" },
@@ -188,7 +191,8 @@ export function openSeo(ed: Editor) {
         h("span", { class: "rr-field__hint" }, "Each language version points Google to the other, so both are listed and nothing counts as a duplicate."),
       ),
     ),
-    ...(custom ? [custom] : []),
+    pageCode,
+    custom,
     h("div", { class: "rr-card__actions" }, h("button", { class: "rr-btn rr-btn--primary", type: "button", onclick: () => closePanel() }, "Done")),
   ]);
   refresh();
@@ -210,10 +214,121 @@ const EXAMPLE = `{
   "description": "What the event is about."
 }`;
 
+/**
+ * The page's structured data code, one language at a time. It starts as what the page has now: the
+ * automatic version (from the business details and page text) or the hand-edited one. Changing it
+ * saves a hand-edited version for that language; code that matches the automatic version stays
+ * automatic, so it keeps following later changes.
+ */
+function pageSchemaSection(ed: Editor, onRefresh: (update: () => void) => void): HTMLElement {
+  const page = ed.page as PageKey;
+  let lang: Lang = ed.lang;
+  let all: AllContent | null = null;
+  const stored = () => (ed.current.seo.schema_override?.[lang] ?? "").trim();
+  const generated = () => buildPageSchema({ pages: { ...all!.pages, [page]: clone(ed.current) }, settings: all!.settings }, page, lang, location.origin);
+  const current = () => (stored() ? tokenToSite(stored(), location.origin) : JSON.stringify(generated(), null, 2));
+
+  const input = h("textarea", { class: "rr-input rr-code-input", rows: 18, spellcheck: "false", "aria-label": "Structured data code", disabled: true });
+  input.value = "Loading…";
+  const status = h("p", { class: "rr-custom__status", role: "status" });
+  const mode = h("p", { class: "rr-field__hint" });
+  const back = h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => setStored("", true) }, "Back to automatic");
+  const tidy = h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => {
+    try {
+      input.value = JSON.stringify(JSON.parse(input.value), null, 2);
+      onInput();
+    } catch { /* the status line already says what's wrong */ }
+  } }, "Tidy");
+  const tabs = h("div", { class: "rr-tabs", role: "tablist" });
+  const group = `page-schema:${Date.now()}`;
+
+  const setStored = (value: string, reload = false) => {
+    ed.change((c) => {
+      c.seo.schema_override ??= { en: "", es: "" };
+      c.seo.schema_override[lang] = value;
+    }, `${group}:${lang}`);
+    if (reload) show();
+    else showMode();
+  };
+  const showMode = () => {
+    const edited = Boolean(stored());
+    mode.textContent = edited
+      ? `Edited by hand (${LANG_NAMES[lang]}): this code is used as it is. Changes to the business details or this page's text don't update it until you click "Back to automatic".`
+      : `Automatic (${LANG_NAMES[lang]}): built from the business details and this page's text, and kept up to date. If you change the code, your version is used instead.`;
+    back.hidden = !edited;
+  };
+  /** Checks the code; valid code is kept as a hand-edited version unless it matches the automatic one. */
+  const onInput = () => {
+    try {
+      const { text, types } = checkCustomSchema(siteToToken(input.value, location.origin), { max: SCHEMA_OVERRIDE_MAX });
+      if (!text) throw new Error("The code is empty. Click \"Back to automatic\" to use the automatic version.");
+      status.className = "rr-custom__status is-good";
+      status.textContent = `Valid: ${[...new Set(types)].join(", ")}.`;
+      const same = JSON.stringify(JSON.parse(tokenToSite(text, location.origin))) === JSON.stringify(generated());
+      setStored(same ? "" : text);
+    } catch (err) {
+      status.className = "rr-custom__status is-bad";
+      status.textContent = err instanceof Error ? err.message : String(err);
+      // Kept as typed, so Save draft says what to fix instead of losing the change.
+      setStored(siteToToken(input.value, location.origin));
+    }
+  };
+  const show = () => {
+    tabs.replaceChildren(
+      ...LANGS.map((l) =>
+        h("button", { class: `rr-tab${l === lang ? " is-on" : ""}`, type: "button", role: "tab", "aria-selected": String(l === lang), onclick: () => { lang = l; show(); } }, LANG_NAMES[l]),
+      ),
+    );
+    if (!all) return;
+    if (ed.current.seo.noindex) {
+      input.value = "";
+      input.disabled = true;
+      mode.textContent = "This page is hidden from Google, so it has no structured data.";
+      status.textContent = "";
+      back.hidden = true;
+      return;
+    }
+    input.disabled = false;
+    input.value = current();
+    input.scrollTop = 0;
+    status.className = "rr-custom__status";
+    status.textContent = "";
+    showMode();
+  };
+  input.addEventListener("input", onInput);
+  // Keep the automatic code in step with edits made in this panel (title, description...).
+  onRefresh(() => {
+    if (all && !stored() && document.activeElement !== input && !ed.current.seo.noindex) input.value = current();
+  });
+  loadAll(ed)
+    .then((loaded) => {
+      all = loaded;
+      show();
+    })
+    .catch((err) => {
+      input.value = "";
+      mode.textContent = "The structured data couldn't be loaded.";
+      ed.handleError(err);
+    });
+  show();
+
+  return h(
+    "section",
+    { class: "rr-seo" },
+    h("h3", {}, "Structured data"),
+    h("p", { class: "rr-field__hint" }, "The code Google, Bing and AI assistants read about this page (JSON-LD). Edit it here; it goes live when you Publish."),
+    tabs,
+    mode,
+    input,
+    status,
+    h("div", { class: "rr-photo__actions" }, tidy, back, h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => openSchema(ed) }, "Summary and test links")),
+  );
+}
+
 /** Custom structured data: one extra JSON-LD block for the page. */
 function customSchemaSection(ed: Editor): HTMLElement {
   const value = () => ed.current.seo.custom_schema ?? "";
-  const input = h("textarea", { class: "rr-input rr-code-input", rows: 12, spellcheck: "false", placeholder: '{ "@context": "https://schema.org", "@type": "Event", ... }' });
+  const input = h("textarea", { class: "rr-input rr-code-input", rows: 10, spellcheck: "false", placeholder: '{\n  "@context": "https://schema.org",\n  "@type": "Event",\n  "name": "...",\n  "startDate": "2027-03-04T18:00-06:00"\n}' });
   input.value = value();
   const status = h("p", { class: "rr-custom__status", role: "status" });
   const check = () => {
@@ -248,8 +363,8 @@ function customSchemaSection(ed: Editor): HTMLElement {
   return h(
     "section",
     { class: "rr-seo" },
-    h("h3", {}, "Custom structured data"),
-    h("p", { class: "rr-field__hint" }, "Extra JSON-LD for things the site doesn't describe on its own, such as an event or a video. Paste only the JSON, without the <script> tag. It needs \"@context\": \"https://schema.org\" and an \"@type\", and must match what the page shows."),
+    h("h3", {}, "Extra structured data (optional)"),
+    h("p", { class: "rr-field__hint" }, "An extra block for things the site doesn't describe on its own, such as an event or a video. It's added next to the code above. Paste only the JSON, without the <script> tag. It needs \"@context\": \"https://schema.org\" and an \"@type\", and must match what the page shows."),
     input,
     status,
     h("div", { class: "rr-photo__actions" }, tidy, example),

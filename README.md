@@ -100,7 +100,7 @@ The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `
 **Structured data in the editor.** Every editor can use everything; there are no access levels. Besides the automatic structured data, the SEO panel has two extras:
 
 - **Custom structured data**: one extra JSON-LD block per page (`seo.custom_schema`), for example an Event.
-- **Edit the code** in View structured data: the page's structured data edited by hand, per language (`seo.schema_override`, up to 40 KB). It's used instead of the generated graph until "Back to automatic", so business, text and FAQ changes no longer reach that page; the SEO check lists such pages. The site's address is stored as `{{site}}`, so it follows a domain move.
+- **Structured data** box in the SEO panel (and Edit the code in its summary panel): shows the page's code per language, editable. Code that matches the automatic version stays automatic; anything else is the page's structured data edited by hand, per language (`seo.schema_override`, up to 40 KB). It's used instead of the generated graph until "Back to automatic", so business, text and FAQ changes no longer reach that page; the SEO check lists such pages. The site's address is stored as `{{site}}`, so it follows a domain move.
 
 To change a password or remove someone, edit `EDITORS` and redeploy. Removing an account logs that person out. Changing `SESSION_SECRET` logs everyone out.
 

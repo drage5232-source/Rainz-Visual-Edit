@@ -6,7 +6,8 @@
 import { toPublic } from "./address";
 import type { Editor } from "./editor";
 import { loadAll } from "./drafts";
-import { clone, LANG_NAMES, type Lang } from "./model";
+import { pageOnly } from "./layout";
+import { LANG_NAMES, type Lang } from "./model";
 import { closePanel, h, panel, toast } from "./ui";
 import { buildPageSchema, type Node } from "../lib/schema-core";
 import { checkCustomSchema, SCHEMA_OVERRIDE_MAX, siteToToken, tokenToSite } from "../../api/_lib/custom-schema.js";
@@ -65,7 +66,7 @@ export async function openSchema(ed: Editor) {
         c.seo.schema_override ??= { en: "", es: "" };
         c.seo.schema_override[lang] = value;
       }, `schema-override:${lang}:${Date.now()}`);
-      all.pages[page] = clone(ed.current);
+      all.pages[page] = pageOnly(ed.current);
     };
     let generated: Node;
     try {

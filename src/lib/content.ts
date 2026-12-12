@@ -4,14 +4,16 @@ import about from "../content/pages/about.json";
 import contact from "../content/pages/contact.json";
 import faqs from "../content/pages/faqs.json";
 import home from "../content/pages/home.json";
+import layout from "../content/layout.json";
 import pricing from "../content/pages/pricing.json";
 import services from "../content/pages/services.json";
 import type { Lang, PageKey } from "./site";
 import { opensNewTab, resolveLink } from "./links";
-import { textToHtml } from "./text";
+import { brandHtml, textToHtml } from "./text";
 import { tokenToSite } from "../../api/_lib/custom-schema.js";
+import { LAYOUT_PREFIX } from "./layout-key";
 
-export { textToHtml };
+export { brandHtml, textToHtml };
 
 export type Localized = Record<Lang, string>;
 
@@ -58,36 +60,57 @@ export interface PageContentFile {
 
 const CONTENT: Record<PageKey, PageContentFile> = { home, about, services, pricing, faqs, contact };
 
-/** A page's content in one language. Missing entries fail the build instead of rendering blank. */
-export function pageContent(page: PageKey, lang: Lang) {
-  const data = CONTENT[page];
+/** The header and footer on every page (src/content/layout.json): text and logos, no SEO. */
+export type LayoutContentFile = Omit<PageContentFile, "seo">;
+const LAYOUT: LayoutContentFile = layout;
+
+/** Text and photos of a content file in one language. Missing entries fail the build instead of rendering blank. */
+function pieces(data: LayoutContentFile, name: string, lang: Lang, prefix: string) {
   const pick = (value: Localized | undefined, where: string) => {
     const s = value?.[lang];
-    if (s === undefined) throw new Error(`Missing ${lang} content for ${page}: ${where}`);
+    if (s === undefined) throw new Error(`Missing ${lang} content for ${name}: ${where}`);
     return s;
   };
   const text = (key: string) => pick(data.text[key], `text "${key}"`);
   return {
-    page,
     lang,
-    title: pick(data.seo.title, "seo.title"),
-    description: pick(data.seo.description, "seo.description"),
+    /** Put before a key in data-edit, so the editor knows which file it belongs to. */
+    prefix,
+    pick,
     text,
     html: (key: string) => textToHtml(text(key)),
     image(key: string) {
       const img = data.images[key];
-      if (!img) throw new Error(`Missing image for ${page}: "${key}"`);
+      if (!img) throw new Error(`Missing image for ${name}: "${key}"`);
       return { ...img, alt: pick(img.alt, `image "${key}" alt`) };
     },
+  };
+}
+
+/** A page's content in one language. */
+export function pageContent(page: PageKey, lang: Lang) {
+  const data = CONTENT[page];
+  const p = pieces(data, page, lang, "");
+  return {
+    ...p,
+    page,
+    title: p.pick(data.seo.title, "seo.title"),
+    description: p.pick(data.seo.description, "seo.description"),
     button(key: string) {
       const b = data.buttons[key];
       if (!b) throw new Error(`Missing button for ${page}: "${key}"`);
-      return { text: pick(b.text, `button "${key}"`), href: resolveLink(b.link, lang, page), newTab: opensNewTab(b.link) };
+      return { text: p.pick(b.text, `button "${key}"`), href: resolveLink(b.link, lang, page), newTab: opensNewTab(b.link) };
     },
   };
 }
 
 export type Content = ReturnType<typeof pageContent>;
+
+/** The header and footer's text and logos in one language. */
+export const layoutContent = (lang: Lang) => pieces(LAYOUT, "the header and footer", lang, LAYOUT_PREFIX);
+
+/** What Text.astro and Img.astro need: a page's content or the header and footer's. */
+export type Pieces = ReturnType<typeof layoutContent>;
 
 /** What link previews show for a page, and whether search engines may list it. */
 export function pageSharing(page: PageKey, lang: Lang) {

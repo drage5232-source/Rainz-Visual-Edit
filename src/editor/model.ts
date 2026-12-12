@@ -10,8 +10,8 @@ export const LANG_NAMES: Record<Lang, string> = { en: "English", es: "Español" 
 export const PAGE_NAMES: Record<string, string> = {
   home: "Home", about: "About", services: "Services", pricing: "Pricing", faqs: "FAQs", contact: "Contact",
 };
-/** Names of what a draft can change: the pages, and Business settings ("site"). */
-export const DRAFT_NAMES: Record<string, string> = { ...PAGE_NAMES, site: "Business settings" };
+/** Names of what a draft can change: the pages, Business settings ("site"), and the header and footer ("layout"). */
+export const DRAFT_NAMES: Record<string, string> = { ...PAGE_NAMES, site: "Business settings", layout: "Header & footer" };
 
 export { textToHtml };
 

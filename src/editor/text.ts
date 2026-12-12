@@ -1,6 +1,8 @@
 // Click any marked text to type over it on the page. A card under it shows the same text in the
 // other language, so both stay in step. Plain text only: pasting drops formatting, Enter finishes.
+// Menu labels are links too: their card has a button to go to that page.
 import type { Editor } from "./editor";
+import { LAYOUT_PREFIX } from "./layout";
 import { domToText, LANG_NAMES, tidy } from "./model";
 import { field, h, isEditorUi, placeNear, root, toast } from "./ui";
 
@@ -48,6 +50,11 @@ function begin(el: HTMLElement, click: MouseEvent) {
   const inline = !el.closest("button, a");
   const group = `text:${key}:${Date.now()}`;
   const { lang, other } = ed;
+  // A link to a page of the site (menu, footer, logo): the card offers to go there.
+  const goTo = el.closest("a")?.getAttribute("href");
+  const goBtn = goTo?.startsWith("/admin")
+    ? h("button", { class: "rr-btn", type: "button", onclick: () => { finishTextEditing(); location.href = goTo; } }, "Go to this page →")
+    : null;
 
   const fields: HTMLElement[] = [];
   if (!inline) {
@@ -78,9 +85,11 @@ function begin(el: HTMLElement, click: MouseEvent) {
     value[lang].includes("**") || value[other].includes("**")
       ? h("p", { class: "rr-card__hint" }, "Text between ** and ** shows in bold.")
       : null,
+    key.startsWith(LAYOUT_PREFIX) ? h("p", { class: "rr-card__hint" }, "Part of the header or footer: it changes on every page.") : null,
     h(
       "div",
       { class: "rr-card__actions" },
+      goBtn,
       h("button", { class: "rr-btn", type: "button", onclick: () => cancel() }, "Cancel"),
       h("button", { class: "rr-btn rr-btn--primary", type: "button", onclick: () => finishTextEditing() }, "Done"),
     ),
@@ -121,8 +130,6 @@ function begin(el: HTMLElement, click: MouseEvent) {
     on(el, "drop", (e) => e.preventDefault());
     el.focus();
     placeCaret(click);
-  } else {
-    (card.querySelector("textarea") as HTMLTextAreaElement).focus();
   }
   on(card, "keydown", ((e: KeyboardEvent) => {
     if (e.key === "Escape") cancel();
@@ -135,6 +142,8 @@ function begin(el: HTMLElement, click: MouseEvent) {
     cleanup: () => listeners.forEach(([t, type, fn]) => t.removeEventListener(type, fn)),
   };
   place(session);
+  // Only once the card sits next to the text: focusing earlier scrolls to where it was first added.
+  if (!inline) (card.querySelector("textarea") as HTMLTextAreaElement).focus({ preventScroll: true });
 }
 
 /** Put the caret where the editor clicked. */

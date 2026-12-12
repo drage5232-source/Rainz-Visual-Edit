@@ -3,7 +3,8 @@
 //   npm run build && npm run editor:dev       then open http://localhost:4400/admin
 //
 // Serves the built site (dist/, or the folder given as the first argument) and runs the real
-// api/ functions against an in-memory fake GitHub that starts with src/content/pages/*.json and src/content/site.json.
+// api/ functions against an in-memory fake GitHub that starts with src/content/pages/*.json,
+// src/content/site.json and src/content/layout.json.
 // Log in with dev@example.com / dev-password. Nothing is saved: restarting starts over, and
 // Publish doesn't rebuild the pages (the editor still shows the published content).
 import { randomBytes } from "node:crypto";
@@ -23,7 +24,7 @@ const pagesDir = join(ROOT, "src/content/pages");
 const files = Object.fromEntries(
   readdirSync(pagesDir).map((f) => [`src/content/pages/${f}`, readFileSync(join(pagesDir, f), "utf8").replace(/\r\n/g, "\n")]),
 );
-files["src/content/site.json"] = readFileSync(join(ROOT, "src/content/site.json"), "utf8").replace(/\r\n/g, "\n");
+for (const f of ["site.json", "layout.json"]) files[`src/content/${f}`] = readFileSync(join(ROOT, `src/content/${f}`), "utf8").replace(/\r\n/g, "\n");
 const github = new FakeGitHub("dev/site", files);
 globalThis.fetch = github.fetch;
 Object.assign(process.env, {

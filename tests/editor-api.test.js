@@ -23,7 +23,9 @@ const pageFiles = Object.fromEntries(
 );
 const SETTINGS_FILE = "src/content/site.json";
 const settingsText = readFileSync(new URL("../src/content/site.json", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const repoFiles = { ...pageFiles, [SETTINGS_FILE]: settingsText };
+const LAYOUT_FILE = "src/content/layout.json";
+const layoutText = readFileSync(new URL("../src/content/layout.json", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const repoFiles = { ...pageFiles, [SETTINGS_FILE]: settingsText, [LAYOUT_FILE]: layoutText };
 
 const ERIKA = { name: "Erika", email: "erika@example.com", password: "correct horse battery" };
 const AGENCY = { name: "Agency", email: "web@example.com", password: "another long password" };
@@ -634,5 +636,51 @@ describe("hand-edited structured data", () => {
     assert.equal(stored, '{"@id":"{{site}}/#organization","url":"{{site}}/","logo":"{{site}}/assets/img/logo.png","sameAs":["https://www.facebook.com/x"]}');
     assert.equal(tokenToSite(stored, origin), shown);
     assert.match(tokenToSite(stored, "https://raizandreachmarketing.com/"), /"@id":"https:\/\/raizandreachmarketing\.com\/#organization"/);
+  });
+});
+
+describe("header and footer", () => {
+  const layout = (ref = "content-draft") => JSON.parse(gh.file(ref, LAYOUT_FILE));
+  const put = (body) => call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "layout", ...body } });
+
+  test("the editor loads them like a page, without SEO", async () => {
+    const res = await read(await call(contentApi, "GET", "/api/content?page=layout", { user: ERIKA }));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.content.text["nav.about"].en, "About");
+    assert.equal(res.body.content.images["footer.logo"].width, 308);
+    assert.equal(res.body.content.seo, undefined);
+  });
+
+  test("menu text and a logo are saved as a draft of the header and footer only", async () => {
+    const res = await read(await put({
+      text: { "nav.about": { en: "About Me" }, "label.follow_us": { es: "Sígueme" } },
+      images: { "footer.logo": { src: "/assets/img/uploads/new-logo.png", width: 600, height: 600 } },
+    }));
+    assert.equal(res.status, 200);
+    assert.equal(layout().text["nav.about"].en, "About Me");
+    assert.equal(layout().text["nav.about"].es, "Sobre mí");
+    assert.equal(layout().text["label.follow_us"].es, "Sígueme");
+    assert.equal(layout().images["footer.logo"].src, "/assets/img/uploads/new-logo.png");
+    assert.equal(gh.file("content-draft", "src/content/pages/home.json"), pageFiles["src/content/pages/home.json"]);
+    const status = (await read(await call(draftApi, "GET", "/api/draft", { user: ERIKA }))).body;
+    assert.equal(status.saves[0].message, "Edit Header & footer: 2 texts, 1 photo");
+    assert.deepEqual(status.pages, ["layout"]);
+  });
+
+  test("SEO fields, unknown keys and empty text are refused", async () => {
+    assert.equal((await put({ seo: { title: { en: "x" } } })).status, 400);
+    assert.equal((await put({ text: { "nav.blog": { en: "Blog" } } })).status, 400);
+    assert.equal((await put({ text: { "nav.home": { en: " " } } })).status, 400);
+  });
+
+  test("history and restore work for them", async () => {
+    await put({ text: { "footer.company": { en: "About us" } } });
+    await call(draftApi, "POST", "/api/draft", { user: ERIKA });
+    assert.equal(layout("main").text["footer.company"].en, "About us");
+    const versions = (await read(await call(historyApi, "GET", "/api/history?page=layout", { user: ERIKA }))).body.versions;
+    assert.ok(versions.length >= 2);
+    const res = await read(await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "layout", sha: versions[1].sha } }));
+    assert.equal(res.status, 200);
+    assert.equal(layout().text["footer.company"].en, "Company");
   });
 });

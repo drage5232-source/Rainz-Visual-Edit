@@ -1,0 +1,142 @@
+{
+  "text": {
+    "brand.name": {
+      "en": "Raíz & Reach",
+      "es": "Raíz & Reach"
+    },
+    "brand.small": {
+      "en": "Marketing",
+      "es": "Marketing"
+    },
+    "nav.home": {
+      "en": "Home",
+      "es": "Inicio"
+    },
+    "nav.about": {
+      "en": "About",
+      "es": "Sobre mí"
+    },
+    "nav.services": {
+      "en": "Services",
+      "es": "Servicios"
+    },
+    "nav.pricing": {
+      "en": "Pricing",
+      "es": "Precios"
+    },
+    "nav.faqs": {
+      "en": "FAQs",
+      "es": "Preguntas"
+    },
+    "nav.contact": {
+      "en": "Contact",
+      "es": "Contacto"
+    },
+    "services_menu.1": {
+      "en": "Consultations & Strategic Advisory",
+      "es": "Consultoría y asesoría estratégica"
+    },
+    "services_menu.2": {
+      "en": "Strategic Channel Audits",
+      "es": "Auditorías estratégicas de canales"
+    },
+    "services_menu.3": {
+      "en": "Social Media Channel Strategy",
+      "es": "Estrategia de canales en redes sociales"
+    },
+    "services_menu.4": {
+      "en": "Channel Optimization",
+      "es": "Optimización de canales"
+    },
+    "services_menu.5": {
+      "en": "Ongoing Channel Management",
+      "es": "Gestión continua de canales"
+    },
+    "services_menu.6": {
+      "en": "Website Development & Optimization",
+      "es": "Desarrollo y optimización web"
+    },
+    "cta.kicker_soon": {
+      "en": "You can also contact me through HoneyBook below",
+      "es": "También puedes contactarme a través de HoneyBook"
+    },
+    "cta.kicker_about": {
+      "en": "Schedule Your FREE Consultation",
+      "es": "Agenda tu consulta GRATIS"
+    },
+    "cta.title_1": {
+      "en": "Ready to grow",
+      "es": "¿Tu marca está lista"
+    },
+    "cta.title_2": {
+      "en": "your",
+      "es": "para"
+    },
+    "cta.title_accent": {
+      "en": "brand?",
+      "es": "crecer?"
+    },
+    "cta.text": {
+      "en": "I use HoneyBook to keep our projects organized and our communication seamless.",
+      "es": "Uso HoneyBook para mantener nuestros proyectos organizados y nuestra comunicación sin complicaciones."
+    },
+    "cta.button": {
+      "en": "Connect on HoneyBook",
+      "es": "Conectar en HoneyBook"
+    },
+    "footer.tagline_1": {
+      "en": "Fortune 500 Marketing.",
+      "es": "Marketing Fortune 500."
+    },
+    "footer.tagline_2": {
+      "en": "Local Impact.",
+      "es": "Impacto local."
+    },
+    "footer.company": {
+      "en": "Company",
+      "es": "Empresa"
+    },
+    "footer.links": {
+      "en": "Links",
+      "es": "Enlaces"
+    },
+    "label.online_service": {
+      "en": "Online Service",
+      "es": "Servicio en línea"
+    },
+    "label.follow_us": {
+      "en": "Follow Us",
+      "es": "Síguenos"
+    }
+  },
+  "images": {
+    "header.logo": {
+      "src": "/assets/img/logo/badge-green-160.png",
+      "width": 103,
+      "height": 160,
+      "alt": {
+        "en": "",
+        "es": ""
+      }
+    },
+    "footer.logo": {
+      "src": "/assets/img/logo/badge-green-480.png",
+      "width": 308,
+      "height": 480,
+      "alt": {
+        "en": "Raíz & Reach Marketing",
+        "es": "Raíz & Reach Marketing"
+      }
+    },
+    "cta.honeybook": {
+      "src": "/assets/img/logo/honeybook-hybk.png",
+      "width": 96,
+      "height": 96,
+      "alt": {
+        "en": "HoneyBook",
+        "es": "HoneyBook"
+      }
+    }
+  },
+  "buttons": {}
+}

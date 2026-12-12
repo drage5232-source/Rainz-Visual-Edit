@@ -15,17 +15,26 @@ export const PAGES = {
 const LANGS = ["en", "es"];
 const LANG_NAMES = { en: "English", es: "Spanish" };
 
-export const contentPath = (page) => `src/content/pages/${page}.json`;
+/** The header and footer shown on every page: same rules as a page's text and photos, no SEO. */
+export const LAYOUT = "layout";
+export const LAYOUT_PATH = "src/content/layout.json";
 
-/** Page key for a repository path ("site" for Business settings), or null. */
+export const contentPath = (page) => (page === LAYOUT ? LAYOUT_PATH : `src/content/pages/${page}.json`);
+
+/** "Home page", or "Header & footer". */
+export const contentName = (page) => (page === LAYOUT ? "Header & footer" : `${PAGES[page]} page`);
+
+/** Page key for a repository path ("site" for Business settings, "layout" for the header and footer), or null. */
 export function pageOfPath(path) {
   if (path === "src/content/site.json") return "site";
+  if (path === LAYOUT_PATH) return LAYOUT;
   const m = /^src\/content\/pages\/(\w+)\.json$/.exec(path);
   return m && m[1] in PAGES ? m[1] : null;
 }
 
+/** A page key, or "layout" for the header and footer. */
 export function checkPage(page) {
-  if (typeof page !== "string" || !(page in PAGES)) throw new HttpError(400, "Unknown page.");
+  if (typeof page !== "string" || !(page in PAGES || page === LAYOUT)) throw new HttpError(400, "Unknown page.");
   return page;
 }
 
@@ -142,6 +151,7 @@ export function applyPatch(current, patch) {
   const content = structuredClone(current);
   const counts = { text: 0, images: 0, buttons: 0, seo: 0 };
   if (!patch || typeof patch !== "object") throw new HttpError(400, "Nothing to save.");
+  if (patch.seo && !content.seo) throw new HttpError(400, "The header and footer have no SEO fields.");
 
   for (const [field, change] of Object.entries(patch.seo ?? {})) {
     if (!(field in content.seo)) throw new HttpError(400, `Unknown SEO field "${field}".`);
@@ -207,20 +217,21 @@ export function applyPatch(current, patch) {
  */
 export function restoreValues(current, old) {
   const content = structuredClone(current);
-  for (const field of Object.keys(content.seo)) if (old.seo?.[field] !== undefined) content.seo[field] = structuredClone(old.seo[field]);
+  for (const field of Object.keys(content.seo ?? {})) if (old.seo?.[field] !== undefined) content.seo[field] = structuredClone(old.seo[field]);
   for (const key of Object.keys(content.text)) if (old.text?.[key]) content.text[key] = structuredClone(old.text[key]);
   for (const key of Object.keys(content.images)) if (old.images?.[key]) content.images[key] = structuredClone(old.images[key]);
   for (const key of Object.keys(content.buttons ?? {})) if (old.buttons?.[key]) content.buttons[key] = structuredClone(old.buttons[key]);
   return content;
 }
 
-export function parseContent(text, where) {
+/** A page's content file; `{ seo: false }` for the header and footer, which have none. */
+export function parseContent(text, where, { seo = true } = {}) {
   try {
     const c = JSON.parse(text);
-    if (!c.seo || !c.text || !c.images) throw new Error("missing seo, text or images");
+    if ((seo && !c.seo) || !c.text || !c.images) throw new Error(`missing ${seo ? "seo, " : ""}text or images`);
     // Versions from before buttons (or the extra SEO fields) were editable don't have them.
     c.buttons ??= {};
-    for (const [field, value] of Object.entries(SEO_DEFAULTS)) c.seo[field] ??= structuredClone(value);
+    if (seo) for (const [field, value] of Object.entries(SEO_DEFAULTS)) c.seo[field] ??= structuredClone(value);
     return c;
   } catch (err) {
     throw new Error(`Bad content file ${where}: ${err.message}`);

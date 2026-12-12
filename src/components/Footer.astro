@@ -1,7 +1,12 @@
 ---
-// Dark band with the optional HoneyBook call-to-action, then the white footer card.
-import { EMAIL, HONEYBOOK_URL, IMG, PHONE, PHONE_HREF, STRINGS, url, type Lang, type PageKey } from "../lib/site";
+// Dark band with the optional HoneyBook call-to-action, then the white footer card. Text and logos
+// come from src/content/layout.json (editors click them at /admin); phone, email, social links and
+// the HoneyBook link from Business settings (src/content/site.json).
+import { layoutContent } from "../lib/content";
+import { EMAIL, HONEYBOOK_URL, PHONE, PHONE_HREF, STRINGS, url, type Lang, type PageKey } from "../lib/site";
 import Icon from "./Icon.astro";
+import Img from "./Img.astro";
+import Text from "./Text.astro";
 import LangSwitch from "./LangSwitch.astro";
 import Orbit from "./Orbit.astro";
 import Socials from "./Socials.astro";
@@ -13,54 +18,52 @@ interface Props {
 }
 const { lang, page, cta } = Astro.props;
 const t = STRINGS[lang];
-const n = t.nav;
+const L = layoutContent(lang);
+const logo = L.image("footer.logo");
+const link = (key: PageKey) => ({ href: url(lang, key), k: `nav.${key}` });
 ---
 <section class:list={["footer-band", { "footer-band--plain": !cta }, "on-dark"]}>
   {cta && <Orbit name="footer" />}
   <div class="container">
     {cta && (
       <div class="cta" data-reveal>
-        <p class="cta__kicker"><img class="cta__hb" src={IMG.honeybook} alt="HoneyBook" width="96" height="96" loading="lazy" /><span>{t.cta_kicker[cta]}</span></p>
-        <h2 class="h2" set:html={t.cta_title} />
-        <p>{t.cta_text}</p>
-        <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Fragment set:html={t.cta_button[cta]} /> <Icon name="arrow" /></a>
+        <p class="cta__kicker"><Img c={L} k="cta.honeybook" class="cta__hb" sizes="30px" loading="lazy" /><Text c={L} k={`cta.kicker_${cta}`} /></p>
+        <h2 class="h2"><Text c={L} k="cta.title_1" /> <br><Text c={L} k="cta.title_2" /> <Text c={L} k="cta.title_accent" class="serif" /></h2>
+        <Text c={L} k="cta.text" as="p" />
+        <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Text c={L} k="cta.button" /> <Icon name="arrow" /></a>
       </div>
     )}
     <footer class="site-footer">
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="footer-badge" href={url(lang, "home")} aria-label={t.home_aria}>
-            <img src={IMG.badgeGreen} alt="Raíz & Reach Marketing" width="308" height="480" loading="lazy" />
+            <Img c={L} k="footer.logo" sizes={`${Math.ceil((220 * logo.width) / logo.height)}px`} loading="lazy" />
           </a>
-          {/* One sentence per line: "Fortune 500 Marketing." / "Local Impact." */}
-          <p>{t.tagline.split(/(?<=\.)\s+/).map((line) => <span>{line}</span>)}</p>
+          {/* One line each: "Fortune 500 Marketing." / "Local Impact." */}
+          <p><Text c={L} k="footer.tagline_1" /> <Text c={L} k="footer.tagline_2" /></p>
         </div>
         <div class="footer-links">
         <div class="footer-col">
-          <h2>{t.company}</h2>
+          <h2><Text c={L} k="footer.company" /></h2>
           <ul>
-            <li><a href={url(lang, "home")}>{n.home}</a></li>
-            <li><a href={url(lang, "about")}>{n.about}</a></li>
-            <li><a href={url(lang, "services")}>{n.services}</a></li>
+            {(["home", "about", "services"] as const).map(link).map((l) => <li><a href={l.href}><Text c={L} k={l.k} /></a></li>)}
           </ul>
         </div>
         <div class="footer-col">
-          <h2>{t.links}</h2>
+          <h2><Text c={L} k="footer.links" /></h2>
           <ul>
-            <li><a href={url(lang, "pricing")}>{n.pricing}</a></li>
-            <li><a href={url(lang, "faqs")}>{n.faqs}</a></li>
-            <li><a href={url(lang, "contact")}>{n.contact}</a></li>
+            {(["pricing", "faqs", "contact"] as const).map(link).map((l) => <li><a href={l.href}><Text c={L} k={l.k} /></a></li>)}
           </ul>
         </div>
         <div class="footer-col">
-          <h2>{t.online_service}</h2>
+          <h2><Text c={L} k="label.online_service" /></h2>
           <ul>
             <li><a href={PHONE_HREF} data-setting="phone">{PHONE}</a></li>
             <li><a href={`mailto:${EMAIL}`} data-setting="email">{EMAIL}</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h2>{t.follow_us}</h2>
+          <h2><Text c={L} k="label.follow_us" /></h2>
           <Socials />
         </div>
         </div>

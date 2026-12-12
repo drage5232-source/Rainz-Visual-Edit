@@ -1,15 +1,16 @@
 // /api/content (editors only)
 //   GET ?page=home   the page's content, from the draft if there is one -> { page, content, source }
 //   PUT { page, seo?, text?, images? }   save changes to the draft      -> { page, content, saved }
+// page "layout" is the header and footer shown on every page (src/content/layout.json; no seo).
 import { requireEditor } from "./_lib/auth.js";
-import { applyPatch, checkPage, contentPath, PAGES, parseContent, serialize } from "./_lib/content.js";
+import { applyPatch, checkPage, contentName, contentPath, LAYOUT, parseContent, serialize } from "./_lib/content.js";
 import { draftBranch, ensureDraftBranch, getFile, putFile, readBranch } from "./_lib/github.js";
 import { HttpError, json, readJson, route } from "./_lib/http.js";
 
 async function load(page, branch) {
   const file = await getFile(contentPath(page), branch);
   if (!file) throw new HttpError(404, "This page's content file is missing.");
-  return { ...file, content: parseContent(file.text, `${page}@${branch}`) };
+  return { ...file, content: parseContent(file.text, `${page}@${branch}`, { seo: page !== LAYOUT }) };
 }
 
 export default route({
@@ -31,7 +32,7 @@ export default route({
     const { content, summary, changed } = applyPatch(current.content, patch);
     if (!changed) return json({ page, content, saved: false });
     await putFile(contentPath(page), serialize(content), {
-      message: `Edit ${PAGES[page]} page: ${summary}`,
+      message: `Edit ${contentName(page)}: ${summary}`,
       sha: current.sha,
       author: user,
     });

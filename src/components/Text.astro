@@ -1,17 +1,19 @@
 ---
-// One piece of page text from the page's content file. data-edit marks it for the site editor.
-import type { Content } from "../lib/content";
+// One piece of page text from the page's content file (or the header and footer's). data-edit
+// marks it for the site editor. `brand`: the "&" in the serif font, as in the business name.
+import { brandHtml, type Pieces } from "../lib/content";
 
 interface Props {
-  c: Content;
+  c: Pieces;
   /** Key in the content file's "text", e.g. "hero.title". */
   k: string;
   /** Element to render (default span). */
   as?: string;
+  brand?: boolean;
   [attr: string]: unknown;
 }
-const { c, k, as: Tag = "span", ...rest } = Astro.props;
+const { c, k, as: Tag = "span", brand = false, ...rest } = Astro.props;
 // Boolean flags such as data-reveal render as empty attributes, like they do written inline.
 const attrs = Object.fromEntries(Object.entries(rest).map(([name, value]) => [name, value === true ? "" : value]));
 ---
-<Tag {...attrs} data-edit={k} set:html={c.html(k)} />
+<Tag {...attrs} data-edit={c.prefix + k} data-brand={brand ? "" : undefined} set:html={brand ? brandHtml(c.text(k)) : c.html(k)} />

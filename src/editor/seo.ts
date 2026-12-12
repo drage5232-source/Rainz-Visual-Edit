@@ -8,7 +8,8 @@
 import { api } from "./api";
 import type { Editor } from "./editor";
 import { loadAll, type AllContent } from "./drafts";
-import { clone, LANG_NAMES, type Lang } from "./model";
+import { pageOnly } from "./layout";
+import { LANG_NAMES, type Lang } from "./model";
 import { closePanel, confirmDialog, field, h, panel, toast } from "./ui";
 import { IMG } from "../lib/site";
 import { openSchema } from "./schema-view";
@@ -225,7 +226,7 @@ function pageSchemaSection(ed: Editor, onRefresh: (update: () => void) => void):
   let lang: Lang = ed.lang;
   let all: AllContent | null = null;
   const stored = () => (ed.current.seo.schema_override?.[lang] ?? "").trim();
-  const generated = () => buildPageSchema({ pages: { ...all!.pages, [page]: clone(ed.current) }, settings: all!.settings }, page, lang, location.origin);
+  const generated = () => buildPageSchema({ pages: { ...all!.pages, [page]: pageOnly(ed.current) }, settings: all!.settings }, page, lang, location.origin);
   const current = () => (stored() ? tokenToSite(stored(), location.origin) : JSON.stringify(generated(), null, 2));
 
   const input = h("textarea", { class: "rr-input rr-code-input", rows: 18, spellcheck: "false", "aria-label": "Structured data code", disabled: true });

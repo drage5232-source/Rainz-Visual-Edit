@@ -1,8 +1,12 @@
 ---
-// Floating navbar + the mobile menu card.
-import { IMG, SERVICE_MENU, STRINGS, url, type Lang, type PageKey } from "../lib/site";
+// Floating navbar + the mobile menu card. Logo, name and menu labels come from
+// src/content/layout.json, which editors change by clicking them at /admin.
+import { layoutContent } from "../lib/content";
+import { SERVICE_MENU, STRINGS, url, type Lang, type PageKey } from "../lib/site";
 import Icon from "./Icon.astro";
+import Img from "./Img.astro";
 import LangSwitch from "./LangSwitch.astro";
+import Text from "./Text.astro";
 
 interface Props {
   lang: Lang;
@@ -11,34 +15,37 @@ interface Props {
 }
 const { lang, page, active } = Astro.props;
 const t = STRINGS[lang];
+const L = layoutContent(lang);
+const logo = L.image("header.logo");
 const cur = (key: PageKey) => (key === active ? "page" : undefined);
 
 // Contact is the outlined button on the right, so it is left out of the desktop links.
 const desktopLinks: PageKey[] = ["home", "about", "services", "pricing", "faqs"];
 const mobileLinks: PageKey[] = ["home", "about", "services", "pricing", "faqs", "contact"];
-const services = SERVICE_MENU.map((s, i) => ({ ...s, label: t.services_menu[i] }));
+const services = SERVICE_MENU.map((s, i) => ({ ...s, k: `services_menu.${i + 1}` }));
 ---
 <header class="site-header">
   <div class="container">
     <div class="nav-bar">
       <a class="brand" href={url(lang, "home")} aria-label={t.home_aria}>
         {/* The client's arch logo, with the name beside it (the site's original wordmark style). */}
-        <img class="brand-badge" src={IMG.badgeHeader} alt="" width="103" height="160" />
-        <span class="brand-name">Raíz <span class="serif">&amp;</span> Reach <small>Marketing</small></span>
+        {/* Shown 62px tall: the width that takes, for the browser to pick a copy. */}
+        <Img c={L} k="header.logo" class="brand-badge" sizes={`${Math.ceil((62 * logo.width) / logo.height)}px`} />
+        <span class="brand-name"><Text c={L} k="brand.name" brand /> <Text c={L} k="brand.small" as="small" /></span>
       </a>
       <nav aria-label={t.main_nav}>
         <ul class="nav-links">
           {desktopLinks.map((key) =>
             key === "services" ? (
               <li class="has-menu">
-                <a href={url(lang, key)} aria-current={cur(key)} aria-haspopup="true">{t.nav[key]}<Icon name="chevron" /></a>
+                <a href={url(lang, key)} aria-current={cur(key)} aria-haspopup="true"><Text c={L} k={`nav.${key}`} /><Icon name="chevron" /></a>
                 <div class="dropdown">
                   <ul>
                     {services.map((s) => (
                       <li>
                         <a href={url(lang, "services", s.anchor)}>
                           <span class="icon-tile icon-tile--xs"><Icon name={s.icon} /></span>
-                          <Fragment set:html={s.label} />
+                          <Text c={L} k={s.k} />
                         </a>
                       </li>
                     ))}
@@ -46,14 +53,14 @@ const services = SERVICE_MENU.map((s, i) => ({ ...s, label: t.services_menu[i] }
                 </div>
               </li>
             ) : (
-              <li><a href={url(lang, key)} aria-current={cur(key)}>{t.nav[key]}</a></li>
+              <li><a href={url(lang, key)} aria-current={cur(key)}><Text c={L} k={`nav.${key}`} /></a></li>
             )
           )}
         </ul>
       </nav>
       <div class="nav-actions">
         <LangSwitch lang={lang} page={page} />
-        <a class="btn btn--green btn--sm" href={url(lang, "contact")} aria-current={cur("contact")}>{t.nav.contact}</a>
+        <a class="btn btn--green btn--sm" href={url(lang, "contact")} aria-current={cur("contact")}><Text c={L} k="nav.contact" /></a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label={t.menu}><Icon name="menu" /></button>
       </div>
     </div>
@@ -62,7 +69,7 @@ const services = SERVICE_MENU.map((s, i) => ({ ...s, label: t.services_menu[i] }
 <div class="mobile-menu" id="mobile-menu">
   <ul>
     {mobileLinks.map((key) => (
-      <li><a href={url(lang, key)} aria-current={cur(key)}>{t.nav[key]}<Icon name="arrow" /></a></li>
+      <li><a href={url(lang, key)} aria-current={cur(key)}><Text c={L} k={`nav.${key}`} /><Icon name="arrow" /></a></li>
     ))}
   </ul>
   <div class="mobile-menu__foot">

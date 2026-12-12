@@ -2,11 +2,11 @@
 // A page photo from the page's content file (file, size, crop position, alt text).
 // data-edit-image marks it for the site editor. Photos get a srcset of smaller WebP copies
 // (src/lib/responsive-images.mjs); `sizes` says how wide the photo shows, so the browser picks one.
-import type { Content } from "../lib/content";
+import type { Pieces } from "../lib/content";
 import { srcsetFor } from "../lib/responsive-images.mjs";
 
 interface Props {
-  c: Content;
+  c: Pieces;
   /** Key in the content file's "images", e.g. "hero.photo_1". */
   k: string;
   /** How wide the photo shows at each screen size, e.g. "(max-width: 680px) 100vw, 400px". */
@@ -26,6 +26,6 @@ const srcset = srcsetFor(img.src, img.width);
   srcset={srcset}
   sizes={srcset ? sizes : undefined}
   style={img.position ? `object-position:${img.position}` : undefined}
-  data-edit-image={k}
+  data-edit-image={c.prefix + k}
   {...attrs}
 />

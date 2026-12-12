@@ -1,9 +1,9 @@
 // /api/history (editors only)
 //   GET ?page=home        past versions of the page on the live site -> { page, versions: [{ sha, message, author, date }] }
 //   POST { page, sha }    bring that version back as a draft of this page only (publish to make it live)
-// page "site" is Business settings (src/content/site.json).
+// page "site" is Business settings (src/content/site.json), "layout" the header and footer.
 import { requireEditor } from "./_lib/auth.js";
-import { checkPage, contentPath, PAGES, parseContent, restoreValues, serialize } from "./_lib/content.js";
+import { checkPage, contentName, contentPath, LAYOUT, parseContent, restoreValues, serialize } from "./_lib/content.js";
 import { draftBranch, ensureDraftBranch, fileHistory, getFile, putFile } from "./_lib/github.js";
 import { HttpError, json, readJson, route } from "./_lib/http.js";
 import { parseSettings, restoreSettings, SETTINGS_NAME, SETTINGS_PATH } from "./_lib/settings.js";
@@ -12,7 +12,8 @@ import { parseSettings, restoreSettings, SETTINGS_NAME, SETTINGS_PATH } from "./
 function target(rawPage) {
   if (rawPage === "site") return { page: "site", path: SETTINGS_PATH, name: SETTINGS_NAME, parse: parseSettings, restore: restoreSettings };
   const page = checkPage(rawPage);
-  return { page, path: contentPath(page), name: `${PAGES[page]} page`, parse: parseContent, restore: restoreValues };
+  const parse = (text, where) => parseContent(text, where, { seo: page !== LAYOUT });
+  return { page, path: contentPath(page), name: contentName(page), parse, restore: restoreValues };
 }
 
 export default route({

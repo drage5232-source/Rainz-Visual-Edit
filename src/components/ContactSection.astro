@@ -1,15 +1,19 @@
 ---
 // "Get in touch" form card + dark contact details card, shown near the bottom of most pages.
+import { layoutContent } from "../lib/content";
 import { EMAIL, IMG, PHONE, PHONE_HREF, STRINGS, type Lang } from "../lib/site";
 import ContactForm from "./ContactForm.astro";
 import Icon from "./Icon.astro";
 import Socials from "./Socials.astro";
+import Text from "./Text.astro";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = STRINGS[lang];
+// Same labels as the footer's ("Online Service", "Follow Us"): changing one changes both.
+const L = layoutContent(lang);
 ---
 <section class="section section--tight" id="get-in-touch">
   <div class="container">
@@ -22,14 +26,14 @@ const t = STRINGS[lang];
         <span class="info-card__glow" aria-hidden="true"></span>
         <div class="info-card__head">
           <img class="info-card__logo" src={IMG.badgeCream} alt="Raíz & Reach Marketing" width="205" height="320" loading="lazy" />
-          <div class="info-card__label">{t.online_service}</div>
+          <Text c={L} k="label.online_service" as="div" class="info-card__label" />
         </div>
         <div class="info-lines">
           <a class="info-line" href={PHONE_HREF} data-setting="phone"><Icon name="phone" /><span>{PHONE}</span></a>
           <a class="info-line" href={`mailto:${EMAIL}`} data-setting="email"><Icon name="mail" /><span>{EMAIL}</span></a>
         </div>
         <div class="info-card__foot">
-          <div class="info-card__label">{t.follow_us}</div>
+          <Text c={L} k="label.follow_us" as="div" class="info-card__label" />
           <Socials />
         </div>
       </aside>

@@ -135,17 +135,31 @@ export function field(opts: {
   };
 }
 
-/** Put a card under `target` (or above it when there's no room below), within the window. */
+/** Whether `el` stays put on screen while the page scrolls (the sticky header and its menus). */
+function pinned(el: Element | null): boolean {
+  for (let e = el; e && e !== document.body; e = e.parentElement) {
+    const p = getComputedStyle(e).position;
+    if (p === "fixed" || p === "sticky") return true;
+  }
+  return false;
+}
+
+/** Put a card under `target` (or above it when there's no room below), within the window. A card
+ * for something in the sticky header stays on screen with it. */
 export function placeNear(card: HTMLElement, target: Element) {
   const r = target.getBoundingClientRect();
+  const fixed = pinned(target);
+  card.style.position = fixed ? "fixed" : "";
+  const scrollX = fixed ? 0 : window.scrollX;
+  const scrollY = fixed ? 0 : window.scrollY;
   const width = Math.min(420, window.innerWidth - 32);
   card.style.width = `${width}px`;
-  card.style.left = `${Math.max(16, Math.min(r.left, window.innerWidth - width - 16)) + window.scrollX}px`;
+  card.style.left = `${Math.max(16, Math.min(r.left, window.innerWidth - width - 16)) + scrollX}px`;
   const below = r.bottom + 12;
   const cardHeight = card.offsetHeight;
   // The toolbar takes the bottom of the screen.
   const top = below + cardHeight > window.innerHeight - 80 && r.top - cardHeight - 12 > 80 ? r.top - cardHeight - 12 : below;
-  card.style.top = `${top + window.scrollY}px`;
+  card.style.top = `${top + scrollY}px`;
 }
 
 export function formatDate(iso: string) {

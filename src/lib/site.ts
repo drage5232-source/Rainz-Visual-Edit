@@ -68,7 +68,8 @@ export function url(lang: Lang, page: PageKey, hash = ""): string {
   return base + (hash ? `#${hash}` : "");
 }
 
-// Services dropdown: anchor on the Services page + icon. Labels are in STRINGS.services_menu.
+// Services dropdown: anchor on the Services page + icon. The menu shows the labels from
+// src/content/layout.json; STRINGS.services_menu names them in the editor's link list.
 export const SERVICE_MENU = [
   {
     "anchor": "consultations",
@@ -232,17 +233,6 @@ export const STRINGS = {
       "send": "Send"
     },
     "get_in_touch": "Get In <span class=\"serif\">Touch</span>",
-    "online_service": "Online Service",
-    "follow_us": "Follow Us",
-    "company": "Company",
-    "links": "Links",
-    "tagline": "Fortune 500 Marketing. Local Impact.",
-    "cta_kicker": {
-      "soon": "You can also contact me through HoneyBook below",
-      "about": "Schedule Your FREE Consultation"
-    },
-    "cta_title": "Ready to grow <br>your <span class=\"serif\">brand?</span>",
-    "cta_text": "I use HoneyBook to keep our projects organized and our communication seamless.",
     "cta_button": {
       "soon": "Connect on HoneyBook",
       "about": "Connect on HoneyBook"
@@ -281,17 +271,6 @@ export const STRINGS = {
       "send": "Enviar"
     },
     "get_in_touch": "Ponte en <span class=\"serif\">contacto</span>",
-    "online_service": "Servicio en línea",
-    "follow_us": "Síguenos",
-    "company": "Empresa",
-    "links": "Enlaces",
-    "tagline": "Marketing Fortune 500. Impacto local.",
-    "cta_kicker": {
-      "soon": "También puedes contactarme a través de HoneyBook",
-      "about": "Agenda tu consulta GRATIS"
-    },
-    "cta_title": "¿Tu marca está lista <br>para <span class=\"serif\">crecer?</span>",
-    "cta_text": "Uso HoneyBook para mantener nuestros proyectos organizados y nuestra comunicación sin complicaciones.",
     "cta_button": {
       "soon": "Conectar en HoneyBook",
       "about": "Conectar en HoneyBook"

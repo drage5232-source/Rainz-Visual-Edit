@@ -111,6 +111,8 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
       assert.ok(!html.includes("fonts.googleapis.com") && !html.includes("fonts.gstatic.com"), `${page}: no Google Fonts`);
       for (const m of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)) assert.ok(existsSync(new URL(m[1].slice(1), DIST)), `${page}: ${m[1]}`);
       for (const img of html.match(/<img\b[^>]*data-edit-image[^>]*>/g) ?? []) {
+        // Logos (header, footer) stay as they are; photos and uploads get smaller copies.
+        if (!/\bsrc="\/assets\/img\/(photos|uploads)\//.test(img)) continue;
         const srcset = /srcset="([^"]+)"/.exec(img)?.[1];
         assert.ok(srcset, `${page}: photo without srcset: ${img.slice(0, 90)}`);
         assert.match(img, /\bsizes="[^"]+"/, `${page}: srcset needs sizes`);
@@ -129,7 +131,7 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
     for (const page of ALL_PAGES) {
       const html = read(page).replace(/<script[\s\S]*?<\/script>/g, "");
       assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${page}: one h1`);
-      for (const img of html.match(/<img\b[^>]*>/g) ?? []) assert.match(img, /\balt="/, `${page}: ${img.slice(0, 80)}`);
+      for (const img of html.match(/<img\b[^>]*>/g) ?? []) assert.match(img, /\balt(="|[\s>])/, `${page}: ${img.slice(0, 80)}`);
     }
   });
 

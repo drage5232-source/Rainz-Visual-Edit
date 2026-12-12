@@ -1,6 +1,7 @@
 // The site editor: loaded by BaseLayout only for logged-in editors (log in at /admin).
 // Click text to type, click a photo to replace it, click a button to change its text or link,
-// SEO and History panels, Save draft, Publish.
+// SEO and History panels, Save draft, Publish. The header and footer are edited on every page
+// (see layout.ts); their phone, email and social links open Business settings.
 // Inlined, not linked: a linked stylesheet would be added to every page for every visitor.
 import css from "./editor.css?inline";
 import { publicAddress, toAdmin, useAdminAddress } from "./address";
@@ -14,7 +15,9 @@ import { startButtons, finishButtonEditing } from "./buttons";
 import { startImages } from "./images";
 import { opensNewTab, resolveLink } from "../lib/links";
 import { openHistory } from "./history";
+import { isEmptyPatch, LAYOUT, mergeLayout, splitContent, splitPatch, type LayoutContent } from "./layout";
 import { openSeo } from "./seo";
+import { brandHtml } from "../lib/text";
 import { startText, finishTextEditing } from "./text";
 import { closePanel, confirmDialog, h, root, toast } from "./ui";
 
@@ -35,7 +38,8 @@ export interface Editor {
   imageUrl(src: string): string;
   /** Show a just-uploaded photo from the computer until it can be loaded from the server. */
   previews: Map<string, string>;
-  replaceContent(content: PageContent): void;
+  /** Put saved versions in place (after a restore or discard), dropping unsaved edits. Either part may be left out. */
+  replaceContent(parts: { page?: PageContent; layout?: LayoutContent }): void;
   isDirty(): boolean;
   refreshStatus(): Promise<void>;
   handleError(err: unknown): void;
@@ -61,16 +65,22 @@ async function main() {
   const page = document.body.dataset.page ?? "";
   const lang = (document.documentElement.lang === "es" ? "es" : "en") as Lang;
   if (!(page in PAGE_NAMES)) return;
-  let data;
+  let content;
   try {
-    data = await api.content(page);
+    content = await loadContent(page);
   } catch (err) {
     toast(err instanceof Error ? err.message : String(err), "error");
     return;
   }
+  start(user, page, lang, content);
+}
+
+/** The page's content and the header and footer's, as the editor holds them. */
+async function loadContent(page: string): Promise<PageContent> {
+  const [data, layout] = await Promise.all([api.content(page), api.content(LAYOUT)]);
   // A draft saved before buttons were editable has none.
   data.content.buttons ??= {};
-  start(user, page, lang, data.content);
+  return mergeLayout(data.content, layout.content as LayoutContent);
 }
 
 function start(user: User, page: string, lang: Lang, content: PageContent) {
@@ -104,10 +114,12 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
       // Uploaded photos aren't on the live site until published (and the site rebuilt).
       return src.startsWith("/assets/img/uploads/") ? `/api/image?src=${encodeURIComponent(src)}` : src;
     },
-    replaceContent(c) {
-      c.buttons ??= {};
-      ed.saved = clone(c);
-      ed.current = clone(c);
+    replaceContent(parts) {
+      const now = splitContent(ed.saved);
+      const page = parts.page ?? now.page;
+      page.buttons ??= {};
+      ed.saved = mergeLayout(page, parts.layout ?? now.layout);
+      ed.current = clone(ed.saved);
       undoStack.length = 0;
       ed.render();
     },
@@ -226,10 +238,23 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
     saveBtn.disabled = true;
     saveBtn.textContent = "Saving…";
     try {
-      const res = await api.save(page, patch);
-      // The server's version can include another editor's changes to other texts.
-      ed.saved = clone(res.content);
-      ed.current = clone(res.content);
+      // The page and the header and footer are separate files: each is saved if it changed.
+      const parts = splitPatch(patch);
+      for (const target of ["page", "layout"] as const) {
+        if (isEmptyPatch(parts[target])) continue;
+        const res = await api.save(target === "page" ? page : LAYOUT, parts[target]);
+        // The server's version can include another editor's changes to other texts. Keep the
+        // other file's unsaved edits, in case saving it fails.
+        const saved = splitContent(ed.saved);
+        const current = splitContent(ed.current);
+        if (target === "page") {
+          ed.saved = mergeLayout(res.content, saved.layout);
+          ed.current = mergeLayout(res.content, current.layout);
+        } else {
+          ed.saved = mergeLayout(saved.page, res.content as LayoutContent);
+          ed.current = mergeLayout(current.page, res.content as LayoutContent);
+        }
+      }
       ed.render();
       await ed.refreshStatus();
       toast("Draft saved. It isn't live yet: click Publish when you're ready.");
@@ -285,8 +310,8 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
     if (!ok) return;
     try {
       await api.discard();
-      const data = await api.content(page);
-      ed.replaceContent(data.content);
+      const fresh = splitContent(await loadContent(page));
+      ed.replaceContent(fresh);
       await ed.refreshStatus();
       closePanel();
       toast("Unpublished changes discarded.");
@@ -340,6 +365,14 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
   startText(ed);
   startImages(ed);
   startButtons(ed);
+  // Phone, email and social icons (footer, contact card) come from Business settings.
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element | null;
+    if (!target?.closest?.('[data-setting], .socials a') || root.contains(target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openBusiness(ed);
+  }, true);
   ed.render();
   ed.refreshStatus();
   // Show the draft's phone and email in the footer and contact card (the page shows the live ones).
@@ -358,7 +391,7 @@ function render(ed: Editor, skip?: Element) {
     if (el === skip) return;
     const value = current.text[el.dataset.edit!]?.[lang];
     if (value === undefined) return;
-    const html = textToHtml(value);
+    const html = el.hasAttribute("data-brand") ? brandHtml(value) : textToHtml(value);
     if (el.innerHTML !== html) el.innerHTML = html;
   });
   document.querySelectorAll<HTMLImageElement>("img[data-edit-image]").forEach((img) => {

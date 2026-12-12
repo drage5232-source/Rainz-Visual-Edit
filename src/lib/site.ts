@@ -263,7 +263,7 @@ export const STRINGS = {
       "soon": "También puedes contactarme a través de HoneyBook",
       "about": "Agenda tu consulta GRATIS"
     },
-    "cta_title": "¿Lista tu marca <br>para <span class=\"serif\">crecer?</span>",
+    "cta_title": "¿Tu marca está lista <br>para <span class=\"serif\">crecer?</span>",
     "cta_text": "Uso HoneyBook para mantener nuestros proyectos organizados y nuestra comunicación sin complicaciones.",
     "cta_button": {
       "soon": "Conectar en HoneyBook",

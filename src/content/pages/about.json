@@ -241,6 +241,7 @@
       "src": "/assets/img/photos/family-wedding.jpg",
       "width": 1066,
       "height": 1600,
+      "position": "center 60%",
       "alt": {
         "en": "Erika with her husband and children on their wedding day at the beach",
         "es": "Erika con su esposo y sus hijos el día de su boda en la playa"

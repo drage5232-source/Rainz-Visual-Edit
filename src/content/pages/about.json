@@ -213,6 +213,7 @@
       "src": "/assets/img/photos/family-gathering.jpg",
       "width": 1600,
       "height": 1200,
+      "position": "center 8%",
       "alt": {
         "en": "Erika with her grandmother and family at home",
         "es": "Erika con su abuela y su familia en casa"

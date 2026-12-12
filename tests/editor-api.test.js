@@ -736,6 +736,13 @@ describe("contact form", () => {
     assert.equal(b.website, undefined);
   });
 
+  test("GET says whether the form is connected, without the settings", async () => {
+    assert.deepEqual((await read(await call(contactApi, "GET", "/api/contact"))).body, { configured: false });
+    withHook();
+    const res = await read(await call(contactApi, "GET", "/api/contact"));
+    assert.deepEqual(res.body, { configured: true });
+  });
+
   test("not set up, or n8n down: the page is told to open the email app instead", async () => {
     let res = await read(await send(MESSAGE, "2.2.2.2"));
     assert.equal(res.status, 503);

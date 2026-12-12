@@ -1,4 +1,5 @@
 // /api/contact (anyone, from the site's own pages)
+//   GET  -> { configured: true | false }
 //   POST { name, email, phone?, message, lang, page, website? }  -> { sent: true }
 // Hands the message to the n8n workflow at CONTACT_WEBHOOK_URL, which emails it to the business
 // email (Business settings) with the visitor as Reply-To. Without the settings, or if n8n doesn't
@@ -9,6 +10,10 @@ import { checkMessage, tooMany } from "./_lib/contact.js";
 import { HttpError, json, readJson, route } from "./_lib/http.js";
 
 export default route({
+  // GET: whether the form is connected (both settings present), without revealing them.
+  async GET() {
+    return json({ configured: Boolean(process.env.CONTACT_WEBHOOK_URL && process.env.CONTACT_WEBHOOK_SECRET) });
+  },
   async POST(request) {
     const msg = checkMessage(await readJson(request, 20_000));
     if (!msg) return json({ sent: true }); // a bot: pretend it worked

@@ -4,11 +4,17 @@
 // page "layout" is the header and footer shown on every page (src/content/layout.json; no seo).
 import { requireEditor } from "./_lib/auth.js";
 import { applyPatch, checkPage, contentName, contentPath, LAYOUT, parseContent, serialize } from "./_lib/content.js";
-import { draftBranch, ensureDraftBranch, getFile, putFile, readBranch } from "./_lib/github.js";
+import { draftBranch, ensureDraftBranch, getFile, liveBranch, putFile, readBranch } from "./_lib/github.js";
 import { HttpError, json, readJson, route } from "./_lib/http.js";
 
 async function load(page, branch) {
-  const file = await getFile(contentPath(page), branch);
+  let file = await getFile(contentPath(page), branch);
+  // A draft started before this file was added to the site doesn't have it yet: use the live one.
+  // Saving then adds it to the draft (no sha = new file there).
+  if (!file && branch === draftBranch()) {
+    const live = await getFile(contentPath(page), liveBranch());
+    if (live) file = { text: live.text, sha: undefined };
+  }
   if (!file) throw new HttpError(404, "This page's content file is missing.");
   return { ...file, content: parseContent(file.text, `${page}@${branch}`, { seo: page !== LAYOUT }) };
 }

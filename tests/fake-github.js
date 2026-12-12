@@ -25,7 +25,8 @@ export class FakeGitHub {
   push(branch, changes, message = "Developer change") {
     const head = this.commits.get(this.branches.get(branch));
     const tree = new Map(head.tree);
-    for (const [p, c] of Object.entries(changes)) tree.set(p, Buffer.from(c));
+    // null removes the file.
+    for (const [p, c] of Object.entries(changes)) c === null ? tree.delete(p) : tree.set(p, Buffer.from(c));
     this.branches.set(branch, this.#commit({ tree, parents: [head.sha], message, author: "Dev" }));
   }
 

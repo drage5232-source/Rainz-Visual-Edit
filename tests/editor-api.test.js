@@ -673,6 +673,18 @@ describe("header and footer", () => {
     assert.equal((await put({ text: { "nav.home": { en: " " } } })).status, 400);
   });
 
+  test("a draft started before the file existed still loads and saves it", async () => {
+    // An old draft branch without layout.json (made before it was added).
+    await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Hi" } } } });
+    gh.push("content-draft", { [LAYOUT_FILE]: null });
+    assert.equal(gh.file("content-draft", LAYOUT_FILE), undefined);
+    const res = await read(await call(contentApi, "GET", "/api/content?page=layout", { user: ERIKA }));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.content.text["nav.home"].en, "Home");
+    assert.equal((await put({ text: { "nav.home": { en: "Start" } } })).status, 200);
+    assert.equal(layout().text["nav.home"].en, "Start");
+  });
+
   test("history and restore work for them", async () => {
     await put({ text: { "footer.company": { en: "About us" } } });
     await call(draftApi, "POST", "/api/draft", { user: ERIKA });

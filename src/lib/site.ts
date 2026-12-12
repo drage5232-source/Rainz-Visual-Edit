@@ -225,14 +225,6 @@ export const STRINGS = {
     "get_started": "Get Started",
     "language": "Language",
     "contact_form": "Contact form",
-    "form": {
-      "name": "Name",
-      "email": "Email Address",
-      "phone": "Phone Number",
-      "message": "Message",
-      "send": "Send"
-    },
-    "get_in_touch": "Get In <span class=\"serif\">Touch</span>",
     "to_top": "Back to top"
   },
   "es": {
@@ -259,14 +251,6 @@ export const STRINGS = {
     "get_started": "Comenzar",
     "language": "Idioma",
     "contact_form": "Formulario de contacto",
-    "form": {
-      "name": "Nombre",
-      "email": "Correo electrónico",
-      "phone": "Teléfono",
-      "message": "Mensaje",
-      "send": "Enviar"
-    },
-    "get_in_touch": "Ponte en <span class=\"serif\">contacto</span>",
     "to_top": "Volver arriba"
   }
 };

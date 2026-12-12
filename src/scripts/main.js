@@ -101,4 +101,18 @@
   );
   revealEls.forEach((el) => io.observe(el));
   statEls.forEach((el) => { if (!el.hasAttribute('data-reveal')) io.observe(el); });
+
+  // Contact form: no form service, so Send opens the visitor's email app with the message written
+  // out and addressed to the business. The browser checks the required fields first.
+  document.querySelectorAll('form[data-mailto-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const value = (name) => (form.elements[name]?.value ?? '').trim();
+      const label = (name) => form.querySelector(`label[for="${form.elements[name]?.id}"]`)?.textContent.trim() || name;
+      const lines = ['name', 'email', 'phone'].filter(value).map((n) => `${label(n)}: ${value(n)}`);
+      const body = `${value('message')}\n\n${lines.join('\n')}`;
+      const subject = `${form.dataset.subject} (${value('name')})`;
+      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  });
 })();

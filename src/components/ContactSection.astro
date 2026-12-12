@@ -1,9 +1,10 @@
 ---
 // "Get in touch" form card + dark contact details card, shown near the bottom of most pages.
 import { layoutContent } from "../lib/content";
-import { EMAIL, IMG, PHONE, PHONE_HREF, STRINGS, type Lang } from "../lib/site";
+import { EMAIL, PHONE, PHONE_HREF, type Lang } from "../lib/site";
 import ContactForm from "./ContactForm.astro";
 import Icon from "./Icon.astro";
+import Img from "./Img.astro";
 import Socials from "./Socials.astro";
 import Text from "./Text.astro";
 
@@ -11,21 +12,23 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = STRINGS[lang];
-// Same labels as the footer's ("Online Service", "Follow Us"): changing one changes both.
+// Text and logo from src/content/layout.json (editable at /admin); the labels "Online Service" and
+// "Follow Us" are the footer's too, so changing one changes both. Phone, email and social links
+// come from Business settings.
 const L = layoutContent(lang);
+const logo = L.image("contact.logo");
 ---
 <section class="section section--tight" id="get-in-touch">
   <div class="container">
     <div class="contact-grid">
       <div class="card form-card" data-reveal>
-        <h2 class="h2" set:html={t.get_in_touch} />
+        <h2 class="h2"><Text c={L} k="contact.title" /> <Text c={L} k="contact.title_accent" class="serif" /></h2>
         <ContactForm lang={lang} />
       </div>
       <aside class="info-card" data-reveal style="--d:.1s">
         <span class="info-card__glow" aria-hidden="true"></span>
         <div class="info-card__head">
-          <img class="info-card__logo" src={IMG.badgeCream} alt="Raíz & Reach Marketing" width="205" height="320" loading="lazy" />
+          <Img c={L} k="contact.logo" class="info-card__logo" sizes={`${Math.ceil((150 * logo.width) / logo.height)}px`} loading="lazy" />
           <Text c={L} k="label.online_service" as="div" class="info-card__label" />
         </div>
         <div class="info-lines">

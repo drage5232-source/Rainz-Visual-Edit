@@ -135,6 +135,19 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
     }
   });
 
+  test("contact forms go to the business email, not to an address the site can't receive", () => {
+    const email = JSON.parse(readFileSync(new URL("../src/content/site.json", import.meta.url), "utf8")).email;
+    let forms = 0;
+    for (const page of ALL_PAGES) {
+      for (const form of read(page).match(/<form\b[^>]*>/g) ?? []) {
+        assert.match(form, new RegExp(`action="mailto:${email.replace(/[.]/g, "\\.")}"`), `${page}: ${form}`);
+        assert.match(form, /data-mailto-form/, `${page}: handled by main.js`);
+        forms++;
+      }
+    }
+    assert.ok(forms > 0);
+  });
+
   test("404 page is kept out of search results", () => {
     const html = read("404.html");
     assert.match(html, /<meta name="robots" content="noindex">/);

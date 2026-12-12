@@ -107,6 +107,38 @@
     "label.follow_us": {
       "en": "Follow Us",
       "es": "Síguenos"
+    },
+    "contact.title": {
+      "en": "Get In",
+      "es": "Ponte en"
+    },
+    "contact.title_accent": {
+      "en": "Touch",
+      "es": "contacto"
+    },
+    "form.name": {
+      "en": "Name",
+      "es": "Nombre"
+    },
+    "form.email": {
+      "en": "Email Address",
+      "es": "Correo electrónico"
+    },
+    "form.phone": {
+      "en": "Phone Number",
+      "es": "Teléfono"
+    },
+    "form.message": {
+      "en": "Message",
+      "es": "Mensaje"
+    },
+    "form.send": {
+      "en": "Send",
+      "es": "Enviar"
+    },
+    "form.note": {
+      "en": "Clicking Send opens your email app with your message, ready to send.",
+      "es": "Al hacer clic en Enviar se abre tu aplicación de correo con tu mensaje, listo para enviar."
     }
   },
   "images": {
@@ -135,6 +167,15 @@
       "alt": {
         "en": "HoneyBook",
         "es": "HoneyBook"
+      }
+    },
+    "contact.logo": {
+      "src": "/assets/img/logo/badge-cream-320.png",
+      "width": 205,
+      "height": 320,
+      "alt": {
+        "en": "Raíz & Reach Marketing",
+        "es": "Raíz & Reach Marketing"
       }
     }
   },

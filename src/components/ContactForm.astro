@@ -1,19 +1,28 @@
 ---
-// Contact form fields. Not connected to a form service yet (action="#").
-import { STRINGS, type Lang } from "../lib/site";
+// Contact form. There's no form service: Send opens the visitor's email app with the message
+// written out and addressed to the business email (Business settings). src/scripts/main.js does
+// that; without scripts the browser's own mailto form handling does much the same. Labels, the
+// button and the note come from src/content/layout.json (editable at /admin).
+import { layoutContent } from "../lib/content";
+import { EMAIL, type Lang } from "../lib/site";
 import Icon from "./Icon.astro";
+import Text from "./Text.astro";
 
 interface Props {
   lang: Lang;
   prefix?: string;
 }
 const { lang, prefix = "cf" } = Astro.props;
-const f = STRINGS[lang].form;
+const L = layoutContent(lang);
+const subject = lang === "es" ? "Mensaje desde la web" : "Message from the website";
 ---
-<form class="form-grid" action="#" method="post">
-  <div class="field"><label for={`${prefix}-name`}>{f.name}</label><input id={`${prefix}-name`} name="name" type="text" autocomplete="name" required /></div>
-  <div class="field"><label for={`${prefix}-email`}>{f.email}</label><input id={`${prefix}-email`} name="email" type="email" autocomplete="email" required /></div>
-  <div class="field field--full"><label for={`${prefix}-phone`}>{f.phone}</label><input id={`${prefix}-phone`} name="phone" type="tel" autocomplete="tel" /></div>
-  <div class="field field--full"><label for={`${prefix}-message`}>{f.message}</label><textarea id={`${prefix}-message`} name="message"></textarea></div>
-  <div class="form-actions field--full"><button class="btn btn--gold" type="submit">{f.send} <Icon name="arrow" /></button></div>
+<form class="form-grid" action={`mailto:${EMAIL}`} method="post" enctype="text/plain" data-mailto-form data-to={EMAIL} data-subject={subject}>
+  <div class="field"><label for={`${prefix}-name`}><Text c={L} k="form.name" /></label><input id={`${prefix}-name`} name="name" type="text" autocomplete="name" required /></div>
+  <div class="field"><label for={`${prefix}-email`}><Text c={L} k="form.email" /></label><input id={`${prefix}-email`} name="email" type="email" autocomplete="email" required /></div>
+  <div class="field field--full"><label for={`${prefix}-phone`}><Text c={L} k="form.phone" /></label><input id={`${prefix}-phone`} name="phone" type="tel" autocomplete="tel" /></div>
+  <div class="field field--full"><label for={`${prefix}-message`}><Text c={L} k="form.message" /></label><textarea id={`${prefix}-message`} name="message" required></textarea></div>
+  <div class="form-actions field--full">
+    <Text c={L} k="form.note" as="p" class="form-note" />
+    <button class="btn btn--gold" type="submit"><Text c={L} k="form.send" /> <Icon name="arrow" /></button>
+  </div>
 </form>

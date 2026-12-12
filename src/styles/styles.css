@@ -691,7 +691,7 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 
 /* Big arch logo with the tagline on the left, link columns on the right. */
 .footer-grid { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; }
-.footer-brand { display: flex; flex-direction: column; align-items: center; text-align: center; width: 230px; }
+.footer-brand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 230px; }
 .footer-brand p { font-family: var(--font-serif); font-style: italic; font-size: 19px; line-height: 1.25; color: var(--green); margin-top: 16px; }
 .footer-brand p span { display: block; }
 .footer-badge { display: inline-block; }

@@ -122,16 +122,6 @@
       }
     },
     "hero.photo_2": {
-      "src": "/assets/img/photos/erika-studio-full.jpg",
-      "width": 1066,
-      "height": 1600,
-      "position": "center 35%",
-      "alt": {
-        "en": "Erika Brown, founder of Raíz & Reach Marketing",
-        "es": "Erika Brown, fundadora de Raíz & Reach Marketing"
-      }
-    },
-    "hero.photo_3": {
       "src": "/assets/img/photos/women-of-the-biz-hour-1.jpg",
       "width": 1200,
       "height": 1600,
@@ -140,10 +130,11 @@
         "es": "Erika hablando con dueñas de negocios locales en Women of the Biz Hour"
       }
     },
-    "hero.photo_4": {
+    "hero.photo_3": {
       "src": "/assets/img/photos/erika-agentio-event.jpg",
       "width": 1200,
       "height": 1600,
+      "position": "center 75%",
       "alt": {
         "en": "Erika at the Agentio creator event",
         "es": "Erika en el evento de creadores de Agentio"

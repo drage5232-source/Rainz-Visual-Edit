@@ -211,7 +211,6 @@ export const STRINGS = {
     "company": "Company",
     "links": "Links",
     "tagline": "Fortune 500 Marketing. Local Impact.",
-    "built_by": "Website built by",
     "cta_kicker": {
       "soon": "You can also contact me through HoneyBook below",
       "about": "Schedule Your FREE Consultation"
@@ -260,7 +259,6 @@ export const STRINGS = {
     "company": "Empresa",
     "links": "Enlaces",
     "tagline": "Marketing Fortune 500. Impacto local.",
-    "built_by": "Sitio web creado por",
     "cta_kicker": {
       "soon": "También puedes contactarme a través de HoneyBook",
       "about": "Agenda tu consulta GRATIS"

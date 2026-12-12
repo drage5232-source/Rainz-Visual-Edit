@@ -718,12 +718,10 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 .socials .icon { width: 18px; height: 18px; }
 
 .footer-bottom {
-  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: flex-end; gap: 20px; flex-wrap: wrap;
   margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line);
   font-size: 13px; color: var(--muted);
 }
-.footer-bottom a strong { color: var(--ink); }
-.footer-bottom a:hover strong { color: var(--green); }
 
 .to-top {
   position: fixed; right: 20px; bottom: 20px; z-index: 40;

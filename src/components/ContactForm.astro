@@ -1,8 +1,9 @@
 ---
-// Contact form. There's no form service: Send opens the visitor's email app with the message
-// written out and addressed to the business email (Business settings). src/scripts/main.js does
-// that; without scripts the browser's own mailto form handling does much the same. Labels, the
-// button and the note come from src/content/layout.json (editable at /admin).
+// Contact form. src/scripts/main.js sends it to /api/contact, which hands it to an n8n workflow that
+// emails the business (see README). If that isn't possible, Send opens the visitor's email app with
+// the message instead; without scripts the browser's own mailto form handling does much the same.
+// Labels, button, note and the after-sending messages come from src/content/layout.json (editable
+// at /admin). "website" is a trap for bots: people never see it.
 import { layoutContent } from "../lib/content";
 import { EMAIL, type Lang } from "../lib/site";
 import Icon from "./Icon.astro";
@@ -21,8 +22,11 @@ const subject = lang === "es" ? "Mensaje desde la web" : "Message from the websi
   <div class="field"><label for={`${prefix}-email`}><Text c={L} k="form.email" /></label><input id={`${prefix}-email`} name="email" type="email" autocomplete="email" required /></div>
   <div class="field field--full"><label for={`${prefix}-phone`}><Text c={L} k="form.phone" /></label><input id={`${prefix}-phone`} name="phone" type="tel" autocomplete="tel" /></div>
   <div class="field field--full"><label for={`${prefix}-message`}><Text c={L} k="form.message" /></label><textarea id={`${prefix}-message`} name="message" required></textarea></div>
+  <div class="form-hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
   <div class="form-actions field--full">
     <Text c={L} k="form.note" as="p" class="form-note" />
     <button class="btn btn--gold" type="submit"><Text c={L} k="form.send" /> <Icon name="arrow" /></button>
   </div>
+  <Text c={L} k="form.sent" as="p" class="form-status form-status--ok field--full" data-form-status="sent" role="status" hidden />
+  <Text c={L} k="form.fallback" as="p" class="form-status field--full" data-form-status="fallback" role="status" hidden />
 </form>

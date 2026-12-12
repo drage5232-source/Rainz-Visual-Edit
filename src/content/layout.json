@@ -137,8 +137,16 @@
       "es": "Enviar"
     },
     "form.note": {
-      "en": "Clicking Send opens your email app with your message, ready to send.",
-      "es": "Al hacer clic en Enviar se abre tu aplicación de correo con tu mensaje, listo para enviar."
+      "en": "Your message comes straight to my inbox.",
+      "es": "Tu mensaje llega directamente a mi correo."
+    },
+    "form.sent": {
+      "en": "Thank you! Your message was sent. I’ll get back to you soon.",
+      "es": "¡Gracias! Tu mensaje fue enviado. Te responderé pronto."
+    },
+    "form.fallback": {
+      "en": "Your message couldn’t be sent from here, so your email app opened with it instead. Just click Send there.",
+      "es": "Tu mensaje no se pudo enviar desde aquí, así que se abrió tu aplicación de correo con él. Solo haz clic en Enviar allí."
     }
   },
   "images": {

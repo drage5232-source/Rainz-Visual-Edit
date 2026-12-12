@@ -28,6 +28,9 @@ html.rr-editor-on [data-edit].rr-is-editing { outline: 2px solid var(--rr-focus,
 html.rr-editor-on [data-edit-button] { cursor: pointer; outline: 2px dashed transparent; outline-offset: 4px; transition: outline-color .15s; }
 html.rr-editor-on [data-edit-button]:hover { outline-color: rgba(217, 164, 67, 0.95); }
 html.rr-editor-on [data-edit-button].rr-is-editing { outline: 2px solid #2f6fdf; }
+/* The contact form's after-sending messages: shown while editing so they can be changed. */
+html.rr-editor-on [data-form-status][hidden] { display: block; }
+html.rr-editor-on [data-form-status]::before { content: "Shown after sending: "; font-weight: 600; opacity: .6; }
 html.rr-editor-on img[data-edit-image] { cursor: pointer; transition: outline-color .15s, filter .15s; outline: 3px dashed transparent; outline-offset: -3px; }
 html.rr-editor-on img[data-edit-image]:hover { outline-color: rgba(217, 164, 67, 0.95); filter: brightness(0.92); }
 

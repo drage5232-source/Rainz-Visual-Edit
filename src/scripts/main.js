@@ -102,17 +102,49 @@
   revealEls.forEach((el) => io.observe(el));
   statEls.forEach((el) => { if (!el.hasAttribute('data-reveal')) io.observe(el); });
 
-  // Contact form: no form service, so Send opens the visitor's email app with the message written
-  // out and addressed to the business. The browser checks the required fields first.
+  // Contact form: sent to /api/contact, which passes it to the n8n workflow that emails it. If that
+  // can't be done, the visitor's email app opens with the message written out instead.
   document.querySelectorAll('form[data-mailto-form]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const value = (name) => (form.elements[name]?.value ?? '').trim();
+    const status = (which) => form.querySelectorAll('[data-form-status]').forEach((el) => { el.hidden = el.dataset.formStatus !== which; });
+    const value = (name) => (form.elements[name]?.value ?? '').trim();
+    const openEmailApp = () => {
       const label = (name) => form.querySelector(`label[for="${form.elements[name]?.id}"]`)?.textContent.trim() || name;
       const lines = ['name', 'email', 'phone'].filter(value).map((n) => `${label(n)}: ${value(n)}`);
       const body = `${value('message')}\n\n${lines.join('\n')}`;
       const subject = `${form.dataset.subject} (${value('name')})`;
       window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (document.documentElement.classList.contains('rr-editor-on')) return; // editing the page, not sending
+      const button = form.querySelector('button[type="submit"]');
+      if (button.getAttribute('aria-busy') === 'true') return;
+      button.setAttribute('aria-busy', 'true');
+      button.disabled = true;
+      status('');
+      let sent = false;
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: value('name'), email: value('email'), phone: value('phone'), message: value('message'),
+            website: value('website'), lang: document.documentElement.lang, page: location.pathname,
+          }),
+        });
+        sent = res.ok && (await res.json().catch(() => ({}))).sent === true;
+      } catch {
+        sent = false;
+      }
+      button.removeAttribute('aria-busy');
+      button.disabled = false;
+      if (sent) {
+        form.reset();
+        status('sent');
+      } else {
+        status('fallback');
+        openEmailApp();
+      }
     });
   });
 })();

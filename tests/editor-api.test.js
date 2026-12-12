@@ -8,6 +8,7 @@ import { createSession, hashPassword, readSession } from "../api/_lib/auth.js";
 import { applyPatch, parseContent, restoreValues, serialize } from "../api/_lib/content.js";
 import { checkCustomSchema, siteToToken, tokenToSite } from "../api/_lib/custom-schema.js";
 import { imageType, slug } from "../api/_lib/upload.js";
+import contactApi from "../api/contact.js";
 import contentApi from "../api/content.js";
 import draftApi from "../api/draft.js";
 import historyApi from "../api/history.js";
@@ -694,5 +695,72 @@ describe("header and footer", () => {
     const res = await read(await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "layout", sha: versions[1].sha } }));
     assert.equal(res.status, 200);
     assert.equal(layout().text["footer.company"].en, "Company");
+  });
+});
+
+describe("contact form", () => {
+  const HOOK = "https://n8n.example.com/webhook/raiz-reach-contact";
+  const MESSAGE = { name: "Ana López", email: "ana@example.com", phone: "920-555-0100", message: "Hola!\n\nI need help with Instagram.", lang: "es", page: "/es/about", website: "" };
+  let hooked;
+  const send = (body, ip) => call(contactApi, "POST", "/api/contact", { body, ip });
+  const withHook = (answer = () => new Response("{}", { status: 200 })) => {
+    process.env.CONTACT_WEBHOOK_URL = HOOK;
+    process.env.CONTACT_WEBHOOK_SECRET = "s3cret";
+    hooked = [];
+    const github = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      if (String(url) !== HOOK) return github(url, init);
+      hooked.push({ headers: init.headers, body: JSON.parse(init.body) });
+      return answer();
+    };
+  };
+  beforeEach(() => {
+    delete process.env.CONTACT_WEBHOOK_URL;
+    delete process.env.CONTACT_WEBHOOK_SECRET;
+  });
+
+  test("a message goes to the n8n webhook with the secret, the business email and the visitor's details", async () => {
+    withHook();
+    const res = await read(await send(MESSAGE, "2.2.2.1"));
+    assert.deepEqual(res, { status: 200, body: { sent: true } });
+    assert.equal(hooked.length, 1);
+    assert.equal(hooked[0].headers["X-Contact-Secret"], "s3cret");
+    const b = hooked[0].body;
+    assert.equal(b.to, JSON.parse(settingsText).email);
+    assert.equal(b.name, "Ana López");
+    assert.equal(b.email, "ana@example.com");
+    assert.equal(b.message, "Hola!\n\nI need help with Instagram.");
+    assert.equal(b.lang, "es");
+    assert.equal(b.page, "/es/about");
+    assert.equal(b.site, SITE);
+    assert.equal(b.website, undefined);
+  });
+
+  test("not set up, or n8n down: the page is told to open the email app instead", async () => {
+    let res = await read(await send(MESSAGE, "2.2.2.2"));
+    assert.equal(res.status, 503);
+    assert.equal(res.body.fallback, true);
+    withHook(() => new Response("no", { status: 500 }));
+    res = await read(await send(MESSAGE, "2.2.2.2"));
+    assert.equal(res.status, 502);
+    assert.equal(res.body.fallback, true);
+  });
+
+  test("bots (hidden field filled in) are dropped quietly; bad messages and other sites are refused", async () => {
+    withHook();
+    assert.equal((await read(await send({ ...MESSAGE, website: "http://spam.example" }, "2.2.2.3"))).body.sent, true);
+    assert.equal(hooked.length, 0);
+    assert.equal((await send({ ...MESSAGE, email: "not-an-email" }, "2.2.2.3")).status, 400);
+    assert.equal((await send({ ...MESSAGE, message: "  " }, "2.2.2.3")).status, 400);
+    assert.equal((await send({ ...MESSAGE, message: "x".repeat(5001) }, "2.2.2.3")).status, 400);
+    assert.equal((await call(contactApi, "POST", "/api/contact", { body: MESSAGE, origin: "https://evil.example", ip: "2.2.2.3" })).status, 403);
+    assert.equal(hooked.length, 0);
+  });
+
+  test("one visitor can send 5 messages in 10 minutes", async () => {
+    withHook();
+    for (let i = 0; i < 5; i++) assert.equal((await send(MESSAGE, "2.2.2.4")).status, 200);
+    assert.equal((await send(MESSAGE, "2.2.2.4")).status, 429);
+    assert.equal((await send(MESSAGE, "2.2.2.5")).status, 200);
   });
 });

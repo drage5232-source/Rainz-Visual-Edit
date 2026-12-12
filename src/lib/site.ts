@@ -20,6 +20,8 @@ export const IMG = {
   "badgeGreen": "/assets/img/logo/badge-green.png",
   "badgeCream": "/assets/img/logo/badge-cream.png",
   "ogCard": "/assets/img/logo/og-card.jpg",
+  // Square logo on white (512x512) for search results: Organization schema
+  "logoSquare": "/assets/img/logo/logo-square.png",
   "touchIcon": "/assets/img/logo/apple-touch-icon.png",
   // HoneyBook "HYBK" monogram (from the client), shown small in the HoneyBook call-to-action
   "honeybook": "/assets/img/logo/honeybook-hybk.png",

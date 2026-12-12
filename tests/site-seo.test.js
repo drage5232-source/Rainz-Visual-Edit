@@ -1,0 +1,110 @@
+// The built site's SEO output: structured data on every page, sitemap, robots.txt, the 404 page and
+// the redirects. Reads dist/, so run `npm run build` first; skipped when there is no build.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, test } from "node:test";
+
+const DIST = new URL("../dist/", import.meta.url);
+const built = existsSync(new URL("index.html", DIST));
+const read = (path) => readFileSync(new URL(path, DIST), "utf8");
+
+function htmlFiles(dir = DIST.pathname.replace(/^\/([A-Za-z]:)/, "$1"), base = "") {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) return name.startsWith("_") || name === "assets" ? [] : htmlFiles(full, `${base}${name}/`);
+    return name.endsWith(".html") ? [`${base}${name}`] : [];
+  });
+}
+
+const PAGES = ["index.html", "about.html", "services.html", "pricing.html", "faqs.html", "contact.html"];
+const ALL_PAGES = [...PAGES, ...PAGES.map((p) => (p === "index.html" ? "es.html" : `es/${p}`))];
+const SCRIPT = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+
+describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
+  test("every page has exactly one valid JSON-LD graph whose links resolve", () => {
+    for (const page of ALL_PAGES) {
+      const scripts = [...read(page).matchAll(SCRIPT)].map((m) => m[1]);
+      assert.equal(scripts.length, 1, `${page}: one ld+json script`);
+      assert.ok(!/[<>]/.test(scripts[0]), `${page}: < and > are escaped inside the script`);
+      const data = JSON.parse(scripts[0]);
+      assert.equal(data["@context"], "https://schema.org");
+      const graph = data["@graph"];
+      // Every node that defines an @id (has more than just the @id), at any depth.
+      const ids = new Set();
+      JSON.stringify(graph, (key, value) => {
+        if (value && typeof value === "object" && value["@id"] && Object.keys(value).length > 1) ids.add(value["@id"]);
+        return value;
+      });
+      const refs = JSON.stringify(graph).match(/\{"@id":"[^"]+"\}/g) ?? [];
+      for (const ref of refs) {
+        const id = JSON.parse(ref)["@id"];
+        // Service ids are defined on the Services page; everything else must be in this graph.
+        if (!id.includes("/services#")) assert.ok(ids.has(id), `${page}: ${id} is defined`);
+      }
+      const types = graph.map((n) => n["@type"]);
+      for (const t of ["Organization", "Person", "WebSite"]) assert.ok(types.includes(t), `${page}: has ${t}`);
+      const org = graph.find((n) => n["@type"] === "Organization");
+      assert.equal(org.name, "Raíz & Reach Marketing");
+      assert.ok(org.logo.width >= 112 && org.logo.width === org.logo.height, "square logo of at least 112px");
+      assert.ok(org.sameAs.length >= 3);
+      const isHome = page === "index.html" || page === "es.html";
+      assert.equal(types.includes("BreadcrumbList"), !isHome, `${page}: breadcrumbs on inner pages only`);
+    }
+  });
+
+  test("page-specific nodes are filled from the content", () => {
+    const graph = (page) => JSON.parse([...read(page).matchAll(SCRIPT)][0][1])["@graph"];
+    const faq = graph("faqs.html").find((n) => n["@type"] === "FAQPage");
+    assert.equal(faq.mainEntity.length, 7);
+    for (const q of faq.mainEntity) assert.ok(q.name && q.acceptedAnswer.text && !q.acceptedAnswer.text.includes("**"));
+    assert.equal(graph("services.html").filter((n) => n["@type"] === "Service").length, 6);
+    const prices = graph("pricing.html").find((n) => n["@id"]?.endsWith("#webpage")).mainEntity.itemListElement;
+    assert.deepEqual(prices.map((o) => o.priceSpecification.minPrice), [125, 250, 450]);
+    assert.equal(graph("es/about.html").find((n) => n["@type"] === "AboutPage").inLanguage, "es");
+  });
+
+  test("sitemap lists all 12 pages with their language alternates", () => {
+    const xml = read("sitemap.xml");
+    assert.equal((xml.match(/<url>/g) ?? []).length, 12);
+    assert.equal((xml.match(/hreflang="x-default"/g) ?? []).length, 12);
+    assert.ok(!/admin|editor-login|404/.test(xml));
+  });
+
+  test("robots.txt allows the site, blocks the editor, and points to the sitemap", () => {
+    const robots = read("robots.txt");
+    assert.match(robots, /^Disallow: \/admin$/m);
+    assert.match(robots, /^Disallow: \/api\/$/m);
+    assert.match(robots, /^Sitemap: https:\/\/.+\/sitemap\.xml$/m);
+  });
+
+  test("404 page is kept out of search results", () => {
+    const html = read("404.html");
+    assert.match(html, /<meta name="robots" content="noindex">/);
+    assert.ok(!html.includes('rel="canonical"') && !html.includes("ld+json"));
+  });
+
+  test("every built page has one canonical, except the 404 and login pages", () => {
+    for (const page of htmlFiles()) {
+      const n = (read(page).match(/rel="canonical"/g) ?? []).length;
+      assert.equal(n, ["404.html", "editor-login.html"].includes(page) ? 0 : 1, page);
+    }
+  });
+});
+
+test("old WordPress addresses redirect permanently to pages that exist", () => {
+  const { redirects } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const find = (source) => redirects.find((r) => r.source === source);
+  for (const [source, destination] of [
+    ["/consulting", "/services#consultations"],
+    ["/channel-optimization", "/services#optimization"],
+    ["/feed", "/"],
+    ["/sitemap_index.xml", "/sitemap.xml"],
+    ["/wp-login.php", "/admin"],
+  ]) {
+    const r = find(source);
+    assert.ok(r, `${source} redirects`);
+    assert.equal(r.destination, destination);
+    assert.equal(r.permanent, true);
+  }
+});

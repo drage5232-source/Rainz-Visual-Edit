@@ -1,0 +1,23 @@
+---
+// Page not found, served by Vercel for any unknown address. One page for both languages: English
+// first, with a Spanish line and link. Kept out of search results (noindex, no canonical, no schema).
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Orbit from "../components/Orbit.astro";
+import { url } from "../lib/site";
+---
+<BaseLayout lang="en" page="home" active={null} notFound title="Page not found | Raíz & Reach Marketing" description="This page doesn't exist. Head back to the home page or get in touch.">
+  <section class="hero" style="padding-bottom:120px">
+    <Orbit name="wide" />
+    <div class="container hero__inner">
+      <p class="eyebrow">404</p>
+      <h1 class="display display--sm">Page <span class="serif">not found</span></h1>
+      <p class="lead" style="margin:24px auto 0;max-width:560px">The page you're looking for has moved or no longer exists.</p>
+      <p class="lead" style="margin:8px auto 0;max-width:560px" lang="es">La página que buscas se ha movido o ya no existe.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px">
+        <a class="btn btn--green" href={url("en", "home")}>Back to home</a>
+        <a class="btn btn--light" href={url("en", "contact")}>Contact us</a>
+        <a class="btn btn--light" href={url("es", "home")} lang="es">Ir al inicio en español</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

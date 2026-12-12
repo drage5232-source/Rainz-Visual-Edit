@@ -4,6 +4,7 @@ import "../styles/styles.css";
 import ContactSection from "../components/ContactSection.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { jsonLd, pageSchema } from "../lib/schema";
 import { IMG, STRINGS, url, type Lang, type PageKey } from "../lib/site";
 
 interface Props {
@@ -17,11 +18,15 @@ interface Props {
   contact?: boolean;
   /** Footer call-to-action variant, or null for none. */
   cta?: "soon" | "about" | null;
+  /** The 404 page: no canonical, language alternates or schema, and kept out of search results. */
+  notFound?: boolean;
 }
-const { lang, page, title, description, active = page, contact = false, cta = null } = Astro.props;
+const { lang, page, title, description, active = page, contact = false, cta = null, notFound = false } = Astro.props;
 const t = STRINGS[lang];
 const site = Astro.site;
 const abs = (path: string) => (site ? new URL(path, site).href : path);
+const schema = !notFound && site ? jsonLd(pageSchema(page, lang, site)) : null;
+const shareAlt = lang === "es" ? "Logotipo de Raíz & Reach Marketing" : "Raíz & Reach Marketing logo";
 ---
 <!doctype html>
 <html lang={lang}>
@@ -31,20 +36,32 @@ const abs = (path: string) => (site ? new URL(path, site).href : path);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#54744B" />
-    <link rel="canonical" href={abs(url(lang, page))} />
-    <link rel="alternate" hreflang="en" href={abs(url("en", page))} />
-    <link rel="alternate" hreflang="es" href={abs(url("es", page))} />
-    <link rel="alternate" hreflang="x-default" href={abs(url("en", page))} />
+    {notFound ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={abs(url(lang, page))} />
+        <link rel="alternate" hreflang="en" href={abs(url("en", page))} />
+        <link rel="alternate" hreflang="es" href={abs(url("es", page))} />
+        <link rel="alternate" hreflang="x-default" href={abs(url("en", page))} />
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={abs(url(lang, page))} />
+    {!notFound && <meta property="og:url" content={abs(url(lang, page))} />}
     <meta property="og:locale" content={lang === "es" ? "es_MX" : "en_US"} />
+    <meta property="og:locale:alternate" content={lang === "es" ? "en_US" : "es_MX"} />
     <meta property="og:site_name" content="Raíz & Reach Marketing" />
     <meta property="og:image" content={abs(IMG.ogCard)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(IMG.ogCard)} />
+    <meta name="twitter:image:alt" content={shareAlt} />
     <link rel="icon" href={IMG.tree} />
     <link rel="apple-touch-icon" href={IMG.touchIcon} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -53,6 +70,8 @@ const abs = (path: string) => (site ? new URL(path, site).href : path);
     {/* Inter Tight draws the accent on "í" like a dot at text sizes, so "Raíz" read as "Raiz". This loads only the í glyph from Public Sans. */}
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&text=%C3%AD&display=swap" rel="stylesheet" />
     <script is:inline>document.documentElement.classList.add("js")</script>
+    {/* Structured data for search engines and AI assistants, built from this page's content (src/lib/schema.ts). */}
+    {schema && <script type="application/ld+json" is:inline set:html={schema} />}
   </head>
   <body data-page={page}>
     <a class="skip-link" href="#main">{t.skip}</a>

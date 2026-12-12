@@ -672,8 +672,8 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 /* ---------- Footer band (dark CTA + footer card) ---------- */
 .footer-band { position: relative; background: var(--ink); color: #fff; padding: 120px 0 24px; overflow: hidden; }
 .cta { position: relative; z-index: 2; max-width: 680px; }
-.cta__kicker { color: var(--muted-light); margin-bottom: 22px; font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.cta__hb { display: block; height: 13px; width: auto; opacity: 0.55; padding-right: 14px; border-right: 1px solid rgba(255, 255, 255, 0.18); box-sizing: content-box; }
+.cta__kicker { color: var(--muted-light); margin-bottom: 22px; font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cta__hb { display: block; width: 30px; height: 30px; border-radius: 7px; opacity: 0.9; }
 .cta .h2 { color: #fff; }
 .cta p { color: var(--muted-light); margin: 24px 0 34px; max-width: 480px; font-size: 17px; }
 .cta .btn small { display: block; }
@@ -793,7 +793,6 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   .mobile-menu { top: 84px; left: 18px; right: 18px; }
   .nav-actions .btn { display: none; }
   .brand-badge { height: 52px; }
-  .cta__hb { padding-right: 0; border-right: 0; }
   .brand-name { font-size: 17px; }
   .hero { padding-top: 48px; }
   .hero-logos { gap: 14px 18px; margin-top: 32px; }

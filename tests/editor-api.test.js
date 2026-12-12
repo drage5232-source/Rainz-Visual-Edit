@@ -272,13 +272,13 @@ describe("photos", () => {
     assert.match(up.body.src, /^\/assets\/img\/uploads\/\d{4}-\d{2}\/cafe-photo-1-[0-9a-f]{6}\.jpg$/);
     assert.ok(gh.file("content-draft", `public${up.body.src}`));
 
-    const before = home().images["hero.photo_2"];
-    assert.equal(before.position, "center 35%");
+    const before = home().images["hero.photo_3"];
+    assert.equal(before.position, "center 75%");
     await call(contentApi, "PUT", "/api/content", {
       user: ERIKA,
-      body: { page: "home", images: { "hero.photo_2": { src: up.body.src, width: 800, height: 1000, alt: { en: "New photo" } } } },
+      body: { page: "home", images: { "hero.photo_3": { src: up.body.src, width: 800, height: 1000, alt: { en: "New photo" } } } },
     });
-    const img = home("content-draft").images["hero.photo_2"];
+    const img = home("content-draft").images["hero.photo_3"];
     assert.deepEqual(img, { src: up.body.src, width: 800, height: 1000, alt: { en: "New photo", es: before.alt.es } });
 
     const preview = await call(imageApi, "GET", `/api/image?src=${encodeURIComponent(up.body.src)}`, { user: ERIKA });

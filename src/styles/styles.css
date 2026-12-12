@@ -165,7 +165,7 @@ button { font: inherit; color: inherit; }
 .nav-bar {
   pointer-events: auto;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  max-width: 1120px; height: 66px; margin: 0 auto;
+  max-width: 1120px; height: 76px; margin: 0 auto;
   padding: 0 10px 0 14px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: saturate(1.4) blur(14px);
@@ -179,18 +179,12 @@ button { font: inherit; color: inherit; }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand-logo { width: 40px; height: 45px; object-fit: contain; }
-/* Header logo: the arch badge on a green crest, hanging below the bar at the top of the page. */
-.site-header .brand { position: relative; align-self: stretch; width: 100px; flex: none; }
-.brand-badge {
-  position: absolute; left: -4px; top: -8px;
-  box-sizing: border-box; height: 150px; width: auto;
-  padding: 10px 9px; background: var(--green); border-radius: 999px;
-  box-shadow: 0 12px 30px rgba(51, 51, 51, 0.18);
-  transition: height .35s var(--ease), top .35s var(--ease), padding .35s var(--ease), box-shadow .35s var(--ease);
-}
-.brand:hover .brand-badge { box-shadow: 0 14px 34px rgba(51, 51, 51, 0.24); }
-.site-header.is-scrolled .brand-badge,
-.site-header:has(+ .mobile-menu.is-open) .brand-badge { top: 4px; height: 58px; padding: 4px; box-shadow: none; }
+/* Header logo: the client's arch badge, with the name beside it. */
+.site-header .brand { gap: 12px; }
+.brand-badge { display: block; width: auto; height: 62px; transition: transform .3s var(--ease); }
+.brand:hover .brand-badge { transform: translateY(-1px); }
+.brand-name { font-family: var(--font-serif); font-style: italic; font-size: 27px; font-weight: 400; letter-spacing: -0.01em; line-height: 0.95; color: var(--green); }
+.brand-name small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 9.5px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--green); margin-top: 5px; padding-left: 2px; }
 .site-footer .brand-logo { width: 46px; height: 52px; }
 
 .nav-links { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
@@ -695,10 +689,14 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 .footer-band--plain { padding-top: 24px; }
 .footer-band--plain .site-footer { margin-top: 0; }
 
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr 0.9fr; gap: 36px; }
-.footer-brand p { color: var(--muted); margin-top: 18px; font-size: 14px; }
+/* Big arch logo with the tagline on the left, link columns on the right. */
+.footer-grid { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; }
+.footer-brand { display: flex; flex-direction: column; align-items: center; text-align: center; width: 230px; }
+.footer-brand p { font-family: var(--font-serif); font-style: italic; font-size: 19px; line-height: 1.25; color: var(--green); margin-top: 16px; }
+.footer-brand p span { display: block; }
 .footer-badge { display: inline-block; }
-.footer-badge img { width: auto; height: 118px; transition: transform .3s var(--ease); }
+.footer-badge img { display: block; width: auto; height: 220px; transition: transform .3s var(--ease); }
+.footer-links { display: grid; grid-template-columns: 1fr 1fr 1.35fr 0.95fr; gap: 32px; padding-left: 56px; border-left: 1px solid var(--line); align-self: stretch; align-content: center; }
 .footer-badge:hover img { transform: translateY(-2px); }
 .footer-col h4 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 16px; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -747,7 +745,7 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   .nav-links, .nav-actions .lang { display: none; }
   .nav-toggle { display: inline-flex; }
   .mobile-menu {
-    display: block; position: fixed; top: 92px; left: 24px; right: 24px; z-index: 49;
+    display: block; position: fixed; top: 102px; left: 24px; right: 24px; z-index: 49;
     background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
     box-shadow: 0 18px 44px rgba(51, 51, 51, 0.14);
     padding: 8px 20px 20px;
@@ -760,8 +758,8 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   .mobile-menu > ul > li > a[aria-current="page"] { color: var(--green); }
   .mobile-menu__foot { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; gap: 12px; }
 
-  .footer-grid { grid-template-columns: 1fr 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; }
+  .footer-grid { gap: 40px; }
+  .footer-links { grid-template-columns: 1fr 1fr; gap: 28px 32px; padding-left: 40px; }
 }
 
 @media (max-width: 960px) {
@@ -789,13 +787,12 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   body { font-size: 15.5px; }
   .container { padding: 0 18px; }
   .site-header { padding: 10px 0; }
-  .nav-bar { height: 62px; padding: 0 8px 0 10px; }
-  .mobile-menu { top: 80px; left: 18px; right: 18px; }
+  .nav-bar { height: 66px; padding: 0 8px 0 10px; }
+  .mobile-menu { top: 84px; left: 18px; right: 18px; }
   .nav-actions .btn { display: none; }
-  .site-header .brand { width: 76px; }
-  .brand-badge { height: 116px; padding: 8px 7px; top: -6px; left: -2px; }
-  .site-header.is-scrolled .brand-badge,
-  .site-header:has(+ .mobile-menu.is-open) .brand-badge { top: 4px; height: 54px; padding: 4px; }
+  .site-header .brand { gap: 9px; }
+  .brand-badge { height: 52px; }
+  .brand-name { font-size: 23px; }
   .hero { padding-top: 48px; }
   .hero-logos { gap: 14px 18px; margin-top: 32px; }
   .hero-logos img { height: 17px; }
@@ -822,11 +819,19 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
   .service-item { grid-template-columns: 1fr; gap: 16px; }
   .banner { aspect-ratio: 4 / 3; }
   .site-footer { padding: 32px 24px 22px; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+  .footer-brand { width: auto; }
+  .footer-badge img { height: 190px; }
+  .footer-links { padding-left: 0; border-left: 0; padding-top: 28px; border-top: 1px solid var(--line); }
   .footer-band { padding-top: 88px; }
   .faq-q { padding: 20px; font-size: 16.5px; }
   .faq-a__inner { padding: 0 20px 22px; }
   .orbit { display: none; }
+}
+
+/* Two-column footer links (tablets, phones): the contact column gets the full width, so the email stays on one line. */
+@media (max-width: 1080px) {
+  .footer-links .footer-col:nth-child(3) { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

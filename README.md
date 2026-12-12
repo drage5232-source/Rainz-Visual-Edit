@@ -110,7 +110,7 @@ To change a password or remove someone, edit `EDITORS` and redeploy. Removing an
 
 ### Guide for editors
 
-`docs/editor-guide/Editing-your-website.pdf` is the 3-page guide for editors. Its source is `guide.html` in the same folder, with screenshots in `img/` taken from the local editor below. To update it, edit `guide.html`, open it in Chrome and print to PDF (Letter, "Background graphics" on).
+`docs/editor-guide/guide.html` is the guide for editors, with screenshots in `img/` taken from the local editor below. Open it in a browser to read it; to make a PDF, print it from Chrome (Letter, "Background graphics" on).
 
 ### Try it locally
 

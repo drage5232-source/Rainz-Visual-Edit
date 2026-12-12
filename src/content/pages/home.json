@@ -113,12 +113,13 @@
   },
   "images": {
     "hero.photo_1": {
-      "src": "/assets/img/photos/cisco-interview.jpg",
+      "src": "/assets/img/photos/erika-agentio-event.jpg",
       "width": 1200,
       "height": 1600,
+      "position": "center 75%",
       "alt": {
-        "en": "Erika filming an interview at a Cisco technology conference",
-        "es": "Erika grabando una entrevista en una conferencia de tecnología de Cisco"
+        "en": "Erika at the Agentio creator event",
+        "es": "Erika en el evento de creadores de Agentio"
       }
     },
     "hero.photo_2": {
@@ -131,13 +132,12 @@
       }
     },
     "hero.photo_3": {
-      "src": "/assets/img/photos/erika-agentio-event.jpg",
+      "src": "/assets/img/photos/cisco-interview.jpg",
       "width": 1200,
       "height": 1600,
-      "position": "center 75%",
       "alt": {
-        "en": "Erika at the Agentio creator event",
-        "es": "Erika en el evento de creadores de Agentio"
+        "en": "Erika filming an interview at a Cisco technology conference",
+        "es": "Erika grabando una entrevista en una conferencia de tecnología de Cisco"
       }
     }
   },

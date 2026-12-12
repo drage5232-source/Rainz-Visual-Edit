@@ -2,6 +2,7 @@
 // other language, so both stay in step. Plain text only: pasting drops formatting, Enter finishes.
 // Menu labels are links too: their card has a button to go to that page.
 import type { Editor } from "./editor";
+import { openBusiness } from "./business";
 import { LAYOUT_PREFIX } from "./layout";
 import { domToText, LANG_NAMES, tidy } from "./model";
 import { field, h, isEditorUi, placeNear, root, toast } from "./ui";
@@ -55,6 +56,11 @@ function begin(el: HTMLElement, click: MouseEvent) {
   const goBtn = goTo?.startsWith("/admin")
     ? h("button", { class: "rr-btn", type: "button", onclick: () => { finishTextEditing(); location.href = goTo; } }, "Go to this page →")
     : null;
+  // A button whose link is kept in Business settings (the HoneyBook button).
+  const linkSetting = el.closest<HTMLElement>("[data-link-setting]")?.dataset.linkSetting;
+  const linkBtn = linkSetting
+    ? h("button", { class: "rr-btn", type: "button", onclick: () => { finishTextEditing(); openBusiness(ed); } }, "Change the link…")
+    : null;
 
   const fields: HTMLElement[] = [];
   if (!inline) {
@@ -86,10 +92,12 @@ function begin(el: HTMLElement, click: MouseEvent) {
       ? h("p", { class: "rr-card__hint" }, "Text between ** and ** shows in bold.")
       : null,
     key.startsWith(LAYOUT_PREFIX) ? h("p", { class: "rr-card__hint" }, "Part of the header or footer: it changes on every page.") : null,
+    linkSetting === "honeybook" ? h("p", { class: "rr-card__hint" }, "The button opens your HoneyBook page. Its address is in Business settings (HoneyBook link).") : null,
     h(
       "div",
       { class: "rr-card__actions" },
       goBtn,
+      linkBtn,
       h("button", { class: "rr-btn", type: "button", onclick: () => cancel() }, "Cancel"),
       h("button", { class: "rr-btn rr-btn--primary", type: "button", onclick: () => finishTextEditing() }, "Done"),
     ),

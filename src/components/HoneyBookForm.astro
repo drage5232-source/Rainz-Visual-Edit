@@ -1,18 +1,22 @@
 ---
 // HoneyBook inquiry form (client's placement code). The widget script fills the div in the browser;
 // the fallback link shows until it loads, and stays if scripts are blocked.
+import { layoutContent } from "../lib/content";
 import { HONEYBOOK_URL, STRINGS, type Lang } from "../lib/site";
+import Text from "./Text.astro";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = STRINGS[lang];
+// Same button text as the HoneyBook band above the footer.
+const L = layoutContent(lang);
 ---
 <div class="hb-embed" data-frame-title={t.contact_form}>
   <div class="hb-p-6974e05139dde30007b2a1d4-1"></div>
   <p class="hb-embed__fallback">
-    <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Fragment set:html={t.cta_button.about} /></a>
+    <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener" data-link-setting="honeybook"><Text c={L} k="cta.button" /></a>
   </p>
   <img height="1" width="1" style="display:none" alt="" src="https://www.honeybook.com/p.png?pid=6974e05139dde30007b2a1d4" />
 </div>

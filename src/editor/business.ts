@@ -18,8 +18,9 @@ const SOCIAL: { key: keyof SiteSettings["social"]; label: string; hint: string }
 ];
 const LANGS: Lang[] = ["en", "es"];
 
-/** Show phone and email from these settings wherever the page shows them (a preview until published). */
+/** Show phone, email and the HoneyBook link from these settings wherever the page shows them (a preview until published). */
 export function previewSettings(s: SiteSettings) {
+  document.querySelectorAll<HTMLAnchorElement>('[data-link-setting="honeybook"]').forEach((a) => { a.href = s.honeybook; });
   document.querySelectorAll<HTMLAnchorElement>('[data-setting="phone"]').forEach((a) => {
     setLabel(a, s.phone);
     a.href = phoneHref(s.phone);

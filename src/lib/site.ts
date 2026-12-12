@@ -233,10 +233,6 @@ export const STRINGS = {
       "send": "Send"
     },
     "get_in_touch": "Get In <span class=\"serif\">Touch</span>",
-    "cta_button": {
-      "soon": "Connect on HoneyBook",
-      "about": "Connect on HoneyBook"
-    },
     "to_top": "Back to top"
   },
   "es": {
@@ -271,10 +267,6 @@ export const STRINGS = {
       "send": "Enviar"
     },
     "get_in_touch": "Ponte en <span class=\"serif\">contacto</span>",
-    "cta_button": {
-      "soon": "Conectar en HoneyBook",
-      "about": "Conectar en HoneyBook"
-    },
     "to_top": "Volver arriba"
   }
 };

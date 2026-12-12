@@ -30,7 +30,7 @@ const link = (key: PageKey) => ({ href: url(lang, key), k: `nav.${key}` });
         <p class="cta__kicker"><Img c={L} k="cta.honeybook" class="cta__hb" sizes="30px" loading="lazy" /><Text c={L} k={`cta.kicker_${cta}`} /></p>
         <h2 class="h2"><Text c={L} k="cta.title_1" /> <br><Text c={L} k="cta.title_2" /> <Text c={L} k="cta.title_accent" class="serif" /></h2>
         <Text c={L} k="cta.text" as="p" />
-        <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener"><Text c={L} k="cta.button" /> <Icon name="arrow" /></a>
+        <a class="btn btn--gold" href={HONEYBOOK_URL} target="_blank" rel="noopener" data-link-setting="honeybook"><Text c={L} k="cta.button" /> <Icon name="arrow" /></a>
       </div>
     )}
     <footer class="site-footer">

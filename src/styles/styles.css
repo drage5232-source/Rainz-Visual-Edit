@@ -629,9 +629,9 @@ button { font: inherit; color: inherit; }
   background: var(--ink); color: #fff;
   border-radius: var(--radius); padding: 44px;
 }
-.info-card__head { display: flex; align-items: center; gap: 20px; }
+.info-card__head { display: flex; align-items: flex-end; gap: 20px; }
 .info-card__head .info-card__label { margin-bottom: 0; }
-.info-card__logo { width: auto; height: 104px; flex: none; }
+.info-card__logo { width: auto; height: 150px; flex: none; }
 .info-card__label { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
 .info-card__title { font-size: 34px; letter-spacing: -0.03em; }
 .info-lines { display: grid; gap: 12px; }

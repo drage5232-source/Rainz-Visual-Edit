@@ -53,8 +53,7 @@ const services = SERVICE_MENU.map((s, i) => ({ ...s, label: t.services_menu[i] }
       </nav>
       <div class="nav-actions">
         <LangSwitch lang={lang} page={page} />
-        <a class="btn btn--green btn--sm" href={url(lang, "contact", "contact-form")}>{t.get_started}</a>
-        <a class="btn btn--outline btn--sm" href={url(lang, "contact")} aria-current={cur("contact")}>{t.nav.contact}</a>
+        <a class="btn btn--green btn--sm" href={url(lang, "contact")} aria-current={cur("contact")}>{t.nav.contact}</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label={t.menu}><Icon name="menu" /></button>
       </div>
     </div>

@@ -4,11 +4,12 @@ import { toAdmin } from "./address";
 import { openBusiness } from "./business";
 import type { Editor } from "./editor";
 import { openPhoto } from "./images";
+import { openSchema } from "./schema-view";
 import { openSeo } from "./seo";
 import { closePanel, toast } from "./ui";
 import { url, type Lang, type PageKey } from "../lib/site";
 
-/** "seo", "business", "image:<key>" or "text:<key>". */
+/** "seo", "schema", "business", "image:<key>" or "text:<key>". */
 export type Spot = string;
 
 export interface Target {
@@ -36,6 +37,7 @@ export function openFromAddress(ed: Editor) {
 
 function openHere(ed: Editor, spot: Spot) {
   if (spot === "seo") return openSeo(ed);
+  if (spot === "schema") return openSchema(ed);
   if (spot === "business") return openBusiness(ed);
   const [kind, key] = [spot.slice(0, spot.indexOf(":")), spot.slice(spot.indexOf(":") + 1)];
   const selector = kind === "image" ? `img[data-edit-image="${CSS.escape(key)}"]` : `[data-edit="${CSS.escape(key)}"]`;

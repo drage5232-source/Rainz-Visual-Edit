@@ -6,7 +6,7 @@ import { beforeEach, describe, test } from "node:test";
 import { FakeGitHub } from "./fake-github.js";
 import { createSession, hashPassword, readSession } from "../api/_lib/auth.js";
 import { applyPatch, parseContent, restoreValues, serialize } from "../api/_lib/content.js";
-import { checkCustomSchema } from "../api/_lib/custom-schema.js";
+import { checkCustomSchema, siteToToken, tokenToSite } from "../api/_lib/custom-schema.js";
 import { imageType, slug } from "../api/_lib/upload.js";
 import contentApi from "../api/content.js";
 import draftApi from "../api/draft.js";
@@ -590,5 +590,68 @@ describe("custom structured data (advanced)", () => {
     assert.deepEqual(checkCustomSchema(list).types, ["VideoObject", "Event", "BusinessEvent"]);
     assert.throws(() => checkCustomSchema(JSON.stringify({ "@context": "https://schema.org", "@graph": [{ name: "x" }] })), /item 1 of "@graph"/);
     assert.deepEqual(checkCustomSchema("   "), { text: "", types: [] });
+  });
+});
+
+describe("hand-edited structured data (advanced)", () => {
+  const GRAPH = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [{ "@type": "Organization", "@id": "{{site}}/#organization", name: "Raíz & Reach Marketing", telephone: "+1-920-000-0000" }],
+  }, null, 2);
+  const put = (user, schema_override) => call(contentApi, "PUT", "/api/content", { user, body: { page: "home", seo: { schema_override } } });
+
+  test("an advanced editor saves one language; the other stays automatic; clearing goes back", async () => {
+    assert.deepEqual(home().seo.schema_override, { en: "", es: "" });
+    const res = await read(await put(AGENCY, { en: GRAPH }));
+    assert.equal(res.status, 200);
+    assert.equal(home("content-draft").seo.schema_override.en, GRAPH);
+    assert.equal(home("content-draft").seo.schema_override.es, "");
+    assert.equal(home().seo.schema_override.en, ""); // live until published
+    await put(AGENCY, { en: "" });
+    assert.equal(home("content-draft").seo.schema_override.en, "");
+  });
+
+  test("other editors can't change it, and their restores keep it", async () => {
+    const res = await read(await put(ERIKA, { es: GRAPH }));
+    assert.equal(res.status, 403);
+    assert.match(res.body.error, /advanced SEO access/);
+    assert.equal(home("content-draft").seo.schema_override.es, "");
+
+    await put(AGENCY, { es: GRAPH });
+    await call(draftApi, "POST", "/api/draft", { user: AGENCY });
+    const versions = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions;
+    await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: versions[1].sha } });
+    assert.equal(home("content-draft").seo.schema_override.es, GRAPH);
+    await call(historyApi, "POST", "/api/history", { user: AGENCY, body: { page: "home", sha: versions[1].sha } });
+    assert.equal(home("content-draft").seo.schema_override.es, "");
+  });
+
+  test("refuses invalid code, unknown languages and more than 40 KB, naming the language", async () => {
+    const big = JSON.stringify({ "@context": "https://schema.org", "@type": "Thing", description: "x".repeat(40_001) });
+    for (const [value, message] of [
+      [{ en: "{ \"@type\": " }, /^Edited structured data \(English\): This isn't valid JSON/],
+      [{ es: JSON.stringify({ "@context": "https://schema.org", name: "x" }) }, /^Edited structured data \(Spanish\): Add an "@type"/],
+      [{ en: `<script>${GRAPH}</script>` }, /contains HTML/],
+      [{ en: big }, /too long \(41 KB; the limit is 40 KB\)/],
+      [{ fr: GRAPH }, /unknown language "fr"/],
+      [GRAPH, /expected English and\/or Spanish/],
+    ]) {
+      const res = await read(await put(AGENCY, value));
+      assert.equal(res.status, 400, JSON.stringify(value).slice(0, 60));
+      assert.match(res.body.error, message);
+    }
+    // 12 KB, the size of the largest generated graph, is fine here (the custom block's limit is 10 KB).
+    const services = JSON.stringify({ "@context": "https://schema.org", "@type": "Thing", description: "x".repeat(12_000) });
+    assert.equal((await put(AGENCY, { en: services })).status, 200);
+    await put(AGENCY, { en: "" });
+  });
+
+  test("the site's address is stored as {{site}} and put back for any domain", () => {
+    const origin = "https://raiz-and-reach-marketing.vercel.app";
+    const shown = `{"@id":"${origin}/#organization","url":"${origin}/","logo":"${origin}/assets/img/logo.png","sameAs":["https://www.facebook.com/x"]}`;
+    const stored = siteToToken(shown, origin + "/");
+    assert.equal(stored, '{"@id":"{{site}}/#organization","url":"{{site}}/","logo":"{{site}}/assets/img/logo.png","sameAs":["https://www.facebook.com/x"]}');
+    assert.equal(tokenToSite(stored, origin), shown);
+    assert.match(tokenToSite(stored, "https://raizandreachmarketing.com/"), /"@id":"https:\/\/raizandreachmarketing\.com\/#organization"/);
   });
 });

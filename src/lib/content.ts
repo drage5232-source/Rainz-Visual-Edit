@@ -9,6 +9,7 @@ import services from "../content/pages/services.json";
 import type { Lang, PageKey } from "./site";
 import { opensNewTab, resolveLink } from "./links";
 import { textToHtml } from "./text";
+import { tokenToSite } from "../../api/_lib/custom-schema.js";
 
 export { textToHtml };
 
@@ -43,6 +44,9 @@ export interface PageSeo {
   noindex: boolean;
   /** Advanced: one extra JSON-LD block (checked by api/_lib/custom-schema.js), or "". */
   custom_schema?: string;
+  /** Advanced: the page's structured data edited by hand, per language, used instead of the generated
+   *  one; "" = built automatically. The site's address is stored as {{site}}. */
+  schema_override?: Localized;
 }
 
 export interface PageContentFile {
@@ -100,6 +104,12 @@ export function pageSharing(page: PageKey, lang: Lang) {
 export function customSchema(page: PageKey): unknown {
   const text = CONTENT[page].seo.custom_schema?.trim();
   return text ? JSON.parse(text) : null;
+}
+
+/** The page's hand-edited structured data for one language, parsed, or null when it's built automatically. */
+export function schemaOverride(page: PageKey, lang: Lang, site: URL | string): unknown {
+  const text = CONTENT[page].seo.schema_override?.[lang]?.trim();
+  return text ? JSON.parse(tokenToSite(text, new URL(site).origin)) : null;
 }
 
 /** Every page's content (published version), for the structured data. */

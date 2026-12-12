@@ -22,7 +22,11 @@
       "es": ""
     },
     "noindex": false,
-    "custom_schema": ""
+    "custom_schema": "",
+    "schema_override": {
+      "en": "",
+      "es": ""
+    }
   },
   "text": {
     "hero.title": {

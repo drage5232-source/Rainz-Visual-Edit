@@ -9,7 +9,7 @@ import { clone, diff, DRAFT_NAMES, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang
 import { openBusiness, previewSettings } from "./business";
 import { openFromAddress } from "./goto";
 import { openHealth } from "./health";
-import { checkCustomSchema } from "../../api/_lib/custom-schema.js";
+import { checkCustomSchema, SCHEMA_OVERRIDE_MAX } from "../../api/_lib/custom-schema.js";
 import { startButtons, finishButtonEditing } from "./buttons";
 import { startImages } from "./images";
 import { opensNewTab, resolveLink } from "../lib/links";
@@ -212,6 +212,14 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
       } catch (err) {
         toast(`Custom structured data: ${err instanceof Error ? err.message : String(err)}`, "error");
         openSeo(ed);
+        return false;
+      }
+    }
+    for (const [l, v] of Object.entries(patch.seo?.schema_override ?? {})) {
+      try {
+        checkCustomSchema(v, { max: SCHEMA_OVERRIDE_MAX });
+      } catch (err) {
+        toast(`Edited structured data (${LANG_NAMES[l as Lang]}): ${err instanceof Error ? err.message : String(err)}`, "error");
         return false;
       }
     }

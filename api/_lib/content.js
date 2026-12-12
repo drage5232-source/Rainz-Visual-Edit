@@ -1,7 +1,7 @@
 // Page content files (src/content/pages/*.json) and the rules for changing them.
 // Editors can only change values that already exist: no new or removed keys, so a saved file
 // always matches what the page templates expect and the site keeps building.
-import { checkCustomSchema } from "./custom-schema.js";
+import { checkCustomSchema, SCHEMA_OVERRIDE_MAX } from "./custom-schema.js";
 import { HttpError } from "./http.js";
 
 export const PAGES = {
@@ -13,6 +13,7 @@ export const PAGES = {
   contact: "Contact",
 };
 const LANGS = ["en", "es"];
+const LANG_NAMES = { en: "English", es: "Spanish" };
 
 export const contentPath = (page) => `src/content/pages/${page}.json`;
 
@@ -51,6 +52,7 @@ const SEO_DEFAULTS = {
   focus: { en: "", es: "" },
   noindex: false,
   custom_schema: "",
+  schema_override: { en: "", es: "" },
 };
 
 /** Plain text: one paragraph, no control characters, no surrounding spaces. */
@@ -132,7 +134,7 @@ function applyButton(button, change, key) {
 
 /**
  * Apply an editor's changes to a page's content and describe them.
- * patch: { seo?: { title?, description?, share_title?, share_description?, focus?, share_image?, noindex?, custom_schema? }, text?: { key: { en?, es? } }, images?: { key: {...} },
+ * patch: { seo?: { title?, description?, share_title?, share_description?, focus?, share_image?, noindex?, custom_schema?, schema_override?: { en?, es? } }, text?: { key: { en?, es? } }, images?: { key: {...} },
  *          buttons?: { key: { text?: { en?, es? }, link? } } }
  * @returns {{ content: object, summary: string, changed: boolean }}
  */
@@ -161,6 +163,17 @@ export function applyPatch(current, patch) {
       } catch (err) {
         throw new HttpError(400, `Custom structured data: ${err.message}`);
       }
+    } else if (field === "schema_override") {
+      // Advanced: the page's structured data edited by hand, per language ("" = built automatically).
+      if (!change || typeof change !== "object" || Array.isArray(change)) throw new HttpError(400, "Edited structured data: expected English and/or Spanish.");
+      for (const [l, value] of Object.entries(change)) {
+        if (!LANGS.includes(l)) throw new HttpError(400, `Edited structured data: unknown language "${l}".`);
+        try {
+          content.seo.schema_override[l] = checkCustomSchema(value, { max: SCHEMA_OVERRIDE_MAX }).text;
+        } catch (err) {
+          throw new HttpError(400, `Edited structured data (${LANG_NAMES[l]}): ${err.message}`);
+        }
+      }
     } else throw new HttpError(400, `Unknown SEO field "${field}".`);
     counts.seo++;
   }
@@ -188,9 +201,10 @@ export function applyPatch(current, patch) {
   return { content, summary: parts.join(", "), changed: serialize(content) !== serialize(current) };
 }
 
-/** True when the patch would change the page's custom structured data (advanced editors only). */
+/** True when the patch would change the page's custom or hand-edited structured data (advanced editors only). */
 export const changesCustomSchema = (current, patch) =>
-  patch?.seo?.custom_schema !== undefined && String(patch.seo.custom_schema).trim() !== (current.seo.custom_schema ?? "");
+  (patch?.seo?.custom_schema !== undefined && String(patch.seo.custom_schema).trim() !== (current.seo.custom_schema ?? "")) ||
+  Object.entries(patch?.seo?.schema_override ?? {}).some(([l, v]) => String(v).trim() !== (current.seo.schema_override?.[l] ?? ""));
 
 /**
  * Bring back an older version's values, keeping today's structure: keys the old version

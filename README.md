@@ -97,7 +97,10 @@ The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `
 | `GITHUB_BRANCH` | optional, default `main` |
 | `DRAFT_BRANCH` | optional, default `content-draft` (also change it in `vercel.json`) |
 
-**Advanced SEO.** Add `"advanced": true` to an account in `EDITORS` to show it the custom structured data box in the SEO panel (one extra JSON-LD block per page, for example an Event). Other editors can't change or restore it. `add-editor.mjs` asks about it.
+**Advanced SEO.** Add `"advanced": true` to an account in `EDITORS` to give it two things in the SEO panel. Other editors can't change or restore either. `add-editor.mjs` asks about it.
+
+- **Custom structured data**: one extra JSON-LD block per page (`seo.custom_schema`), for example an Event.
+- **Edit the code** in View structured data: the page's structured data edited by hand, per language (`seo.schema_override`, up to 40 KB). It's used instead of the generated graph until "Back to automatic", so business, text and FAQ changes no longer reach that page; the SEO check lists such pages. The site's address is stored as `{{site}}`, so it follows a domain move.
 
 To change a password or remove someone, edit `EDITORS` and redeploy. Removing an account logs that person out. Changing `SESSION_SECRET` logs everyone out.
 

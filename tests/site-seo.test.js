@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
+import { tokenToSite } from "../api/_lib/custom-schema.js";
 
 const DIST = new URL("../dist/", import.meta.url);
 const built = existsSync(new URL("index.html", DIST));
@@ -27,11 +28,19 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
       const scripts = [...read(page).matchAll(SCRIPT)].map((m) => m[1]);
       // The generated graph, plus the page's custom block when an advanced editor added one.
       const key = page.replace(/^es\/?/, "").replace(/\.html$/, "").replace(/^(index)?$/, "home");
-      const custom = JSON.parse(readFileSync(new URL(`../src/content/pages/${key}.json`, import.meta.url), "utf8")).seo.custom_schema ?? "";
+      const seo = JSON.parse(readFileSync(new URL(`../src/content/pages/${key}.json`, import.meta.url), "utf8")).seo;
+      const custom = seo.custom_schema ?? "";
+      const override = seo.schema_override?.[page.startsWith("es") ? "es" : "en"]?.trim() ?? "";
       assert.equal(scripts.length, custom.trim() ? 2 : 1, `${page}: ld+json scripts`);
       for (const s of scripts) assert.ok(!/[<>]/.test(s), `${page}: < and > are escaped inside the script`);
       if (custom.trim()) assert.deepEqual(JSON.parse(scripts[1]), JSON.parse(custom), `${page}: custom block as saved`);
       const data = JSON.parse(scripts[0]);
+      // Edited by hand in the editor (advanced): used as saved, with the site's address filled in.
+      if (override) {
+        const site = new URL(read(page).match(/rel="canonical" href="([^"]+)"/)[1]).origin;
+        assert.deepEqual(data, JSON.parse(tokenToSite(override, site)), `${page}: hand-edited structured data as saved`);
+        continue;
+      }
       assert.equal(data["@context"], "https://schema.org");
       const graph = data["@graph"];
       // Every node that defines an @id (has more than just the @id), at any depth.

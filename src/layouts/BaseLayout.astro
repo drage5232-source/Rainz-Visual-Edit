@@ -6,7 +6,7 @@ import Fonts from "../components/Fonts.astro";
 import GoogleTag from "../components/GoogleTag.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import { customSchema, pageSharing } from "../lib/content";
+import { customSchema, pageSharing, schemaOverride } from "../lib/content";
 import { jsonLd, pageSchema } from "../lib/schema";
 import { IMG, SETTINGS, STRINGS, url, type Lang, type PageKey } from "../lib/site";
 
@@ -31,7 +31,8 @@ const abs = (path: string) => (site ? new URL(path, site).href : path);
 const share = pageSharing(page, lang);
 // Hidden pages (404, or switched to "hide from Google" in the editor) get no canonical, alternates or schema.
 const hidden = notFound || share.noindex;
-const schema = !hidden && site ? jsonLd(pageSchema(page, lang, site)) : null;
+// An advanced editor can replace the generated structured data with a hand-edited version (per language).
+const schema = !hidden && site ? jsonLd(schemaOverride(page, lang, site) ?? pageSchema(page, lang, site)) : null;
 const custom = !hidden ? customSchema(page) : null;
 const customJson = custom ? jsonLd(custom) : null;
 const shareTitle = notFound ? title : share.title;

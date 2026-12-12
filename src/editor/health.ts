@@ -53,6 +53,9 @@ export function findIssues(all: AllContent): Issue[] {
       if (focus && !norm(c.seo.title[l]).includes(focus)) add("improve", page, l, "seo", "focus-title", `Focus phrase "${c.seo.focus[l]}" isn't in the SEO title.`);
       if (focus && !norm(c.seo.description[l]).includes(focus)) add("check", page, l, "seo", "focus-description", `Focus phrase "${c.seo.focus[l]}" isn't in the meta description.`);
 
+      if (c.seo.schema_override?.[l]?.trim())
+        add("check", page, l, "schema", "schema-override", "Structured data is edited by hand, so changes to the business details or this page's text don't reach it.");
+
       for (const [key, img] of Object.entries(c.images)) {
         if (!img.alt[l].trim()) add("fix", page, l, `image:${key}`, `alt:${key}`, "A photo has no description (alt text).");
       }

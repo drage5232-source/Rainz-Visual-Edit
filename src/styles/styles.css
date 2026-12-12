@@ -743,8 +743,10 @@ a.info-line:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(237
 .js .hero-gallery figure:nth-child(2)[data-reveal].is-in { transform: translateY(40px); }
 /* The first screen (each page's hero) fades in from the first paint with a CSS animation, without
    waiting for main.js: the main photo and heading then count as shown at once (Largest Contentful
-   Paint). The end state is the element's normal style, so the second hero photo keeps its offset. */
-@keyframes reveal-in { from { opacity: 0; transform: translateY(22px); } }
+   Paint). It starts at 1% opacity, not 0: browsers don't count an invisible element as shown, so
+   the main photo would only count once the fade ends. The end state is the element's normal style,
+   so the second hero photo keeps its offset. */
+@keyframes reveal-in { from { opacity: .01; transform: translateY(22px); } }
 .js :is(.hero, .page-hero) [data-reveal] { opacity: 1; transform: none; transition: none; animation: reveal-in .9s var(--ease) var(--d, 0s) backwards; }
 .js .hero .hero-gallery figure:nth-child(2)[data-reveal] { transform: translateY(40px); }
 

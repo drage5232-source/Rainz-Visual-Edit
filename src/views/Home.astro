@@ -7,7 +7,7 @@ import Img from "../components/Img.astro";
 import Orbit from "../components/Orbit.astro";
 import Text from "../components/Text.astro";
 import { pageContent } from "../lib/content";
-import { IMG, type Lang } from "../lib/site";
+import { IMG, STRINGS, type Lang } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -29,7 +29,7 @@ const cards = [
       <h1 class="display" data-reveal style="--d:.08s"><Text c={c} k="hero.title" /> <Text c={c} k="hero.title_accent" class="serif" /></h1>
       <div class="hero__actions" data-reveal style="--d:.16s">
         <Button c={c} k="hero.button_1" class="btn btn--green" />
-        <Button c={c} k="hero.button_2" class="btn btn--light" arrow={false} />
+        <Button c={c} k="hero.button_2" class="btn btn--light" arrow={false} context={STRINGS[lang].nav.about} />
       </div>
       <div class="hero-logos" data-reveal style="--d:.22s">
         <img src={IMG.jnj} alt="Johnson &amp; Johnson" width="300" height="54">
@@ -38,9 +38,9 @@ const cards = [
       </div>
 
       <div class="hero-gallery">
-        <figure data-reveal style="--d:.2s"><Img c={c} k="hero.photo_1" fetchpriority="high" sizes="(max-width: 680px) 50vw, (max-width: 1200px) 31vw, 370px" /></figure>
-        <figure data-reveal style="--d:.3s"><Img c={c} k="hero.photo_2" sizes="(max-width: 680px) 50vw, (max-width: 1200px) 31vw, 370px" /></figure>
-        <figure data-reveal style="--d:.4s"><Img c={c} k="hero.photo_3" sizes="(max-width: 680px) 100vw, (max-width: 1200px) 31vw, 370px" /></figure>
+        <figure data-reveal style="--d:.2s"><Img c={c} k="hero.photo_1" fetchpriority="high" sizes="(max-width: 680px) calc(50vw - 24px), (max-width: 1200px) 31vw, 370px" /></figure>
+        <figure data-reveal style="--d:.3s"><Img c={c} k="hero.photo_2" sizes="(max-width: 680px) calc(50vw - 24px), (max-width: 1200px) 31vw, 370px" /></figure>
+        <figure data-reveal style="--d:.4s"><Img c={c} k="hero.photo_3" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1200px) 31vw, 370px" /></figure>
       </div>
 
       <div class="consult-strip" data-reveal>

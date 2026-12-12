@@ -25,8 +25,12 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
   test("every page has exactly one valid JSON-LD graph whose links resolve", () => {
     for (const page of ALL_PAGES) {
       const scripts = [...read(page).matchAll(SCRIPT)].map((m) => m[1]);
-      assert.equal(scripts.length, 1, `${page}: one ld+json script`);
-      assert.ok(!/[<>]/.test(scripts[0]), `${page}: < and > are escaped inside the script`);
+      // The generated graph, plus the page's custom block when an advanced editor added one.
+      const key = page.replace(/^es\/?/, "").replace(/\.html$/, "").replace(/^(index)?$/, "home");
+      const custom = JSON.parse(readFileSync(new URL(`../src/content/pages/${key}.json`, import.meta.url), "utf8")).seo.custom_schema ?? "";
+      assert.equal(scripts.length, custom.trim() ? 2 : 1, `${page}: ld+json scripts`);
+      for (const s of scripts) assert.ok(!/[<>]/.test(s), `${page}: < and > are escaped inside the script`);
+      if (custom.trim()) assert.deepEqual(JSON.parse(scripts[1]), JSON.parse(custom), `${page}: custom block as saved`);
       const data = JSON.parse(scripts[0]);
       assert.equal(data["@context"], "https://schema.org");
       const graph = data["@graph"];

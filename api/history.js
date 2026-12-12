@@ -35,7 +35,10 @@ export default route({
 
     await ensureDraftBranch();
     const current = await getFile(path, draftBranch());
-    const content = restore(parse(current.text, `${page} draft`), parse(old.text, `${page}@${sha}`));
+    const now = parse(current.text, `${page} draft`);
+    const content = restore(now, parse(old.text, `${page}@${sha}`));
+    // Custom structured data stays as it is unless an advanced editor restores the version.
+    if (page !== "site" && !user.advanced) content.seo.custom_schema = now.seo.custom_schema;
     if (serialize(content) !== current.text) {
       const date = version.date.slice(0, 10);
       await putFile(path, serialize(content), {

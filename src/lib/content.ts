@@ -41,6 +41,8 @@ export interface PageSeo {
   focus: Localized;
   /** Keep the page out of search results and the sitemap. */
   noindex: boolean;
+  /** Advanced: one extra JSON-LD block (checked by api/_lib/custom-schema.js), or "". */
+  custom_schema?: string;
 }
 
 export interface PageContentFile {
@@ -92,6 +94,12 @@ export function pageSharing(page: PageKey, lang: Lang) {
     image: seo.share_image || null,
     noindex: seo.noindex === true,
   };
+}
+
+/** The page's custom structured data block (advanced), parsed, or null when there is none. */
+export function customSchema(page: PageKey): unknown {
+  const text = CONTENT[page].seo.custom_schema?.trim();
+  return text ? JSON.parse(text) : null;
 }
 
 /** Every page's content (published version), for the structured data. */

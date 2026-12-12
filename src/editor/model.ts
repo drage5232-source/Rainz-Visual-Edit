@@ -30,7 +30,7 @@ export const SEO_TEXT_FIELDS = ["title", "description", "share_title", "share_de
 export type SeoTextField = (typeof SEO_TEXT_FIELDS)[number];
 
 export interface Patch {
-  seo?: Partial<Record<SeoTextField, Partial<Localized>>> & { share_image?: string; noindex?: boolean };
+  seo?: Partial<Record<SeoTextField, Partial<Localized>>> & { share_image?: string; noindex?: boolean; custom_schema?: string };
   text?: Record<string, Partial<Localized>>;
   images?: Record<string, ImageChange>;
   buttons?: Record<string, { text?: Partial<Localized>; link?: string }>;
@@ -57,6 +57,10 @@ export function diff(saved: PageContent, current: PageContent): { patch: Patch; 
   }
   if (saved.seo.share_image !== current.seo.share_image) {
     (patch.seo ??= {}).share_image = current.seo.share_image;
+    count++;
+  }
+  if ((saved.seo.custom_schema ?? "") !== (current.seo.custom_schema ?? "")) {
+    (patch.seo ??= {}).custom_schema = current.seo.custom_schema ?? "";
     count++;
   }
   if (saved.seo.noindex !== current.seo.noindex) {

@@ -3,12 +3,14 @@
 // - link previews (Facebook, LinkedIn, WhatsApp...): optional own title, description and image
 // - an optional focus phrase, checked against the title, description, main heading and page text
 // - "Hide this page from Google", and the page's addresses (read only)
+// - advanced editors only: one custom structured data (JSON-LD) block for the page
 import { api } from "./api";
 import type { Editor } from "./editor";
 import { LANG_NAMES, type Lang } from "./model";
 import { closePanel, confirmDialog, field, h, panel, toast } from "./ui";
 import { IMG } from "../lib/site";
 import { openSchema } from "./schema-view";
+import { checkCustomSchema } from "../../api/_lib/custom-schema.js";
 
 const TITLE_GOOD: [number, number] = [30, 60];
 const DESCRIPTION_GOOD: [number, number] = [70, 155];
@@ -156,6 +158,8 @@ export function openSeo(ed: Editor) {
   const hiddenNote = h("p", { class: "rr-seo__warning" }, "This page is hidden from Google.");
   updaters.push(() => { hiddenNote.hidden = !seo().noindex; });
 
+  const custom = customSchemaSection(ed);
+
   panel("SEO for this page", [
     h("p", { class: "rr-field__hint" }, `What Google and link previews show for this page. Aim for a title of ${TITLE_GOOD[0]}–${TITLE_GOOD[1]} characters and a description of ${DESCRIPTION_GOOD[0]}–${DESCRIPTION_GOOD[1]}; longer text gets cut off in results.`),
     ...sections,
@@ -184,9 +188,81 @@ export function openSeo(ed: Editor) {
         h("span", { class: "rr-field__hint" }, "Each language version points Google to the other, so both are listed and nothing counts as a duplicate."),
       ),
     ),
+    ...(custom ? [custom] : []),
     h("div", { class: "rr-card__actions" }, h("button", { class: "rr-btn rr-btn--primary", type: "button", onclick: () => closePanel() }, "Done")),
   ]);
   refresh();
+}
+
+const EXAMPLE = `{
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "Social Media Workshop for Local Businesses",
+  "startDate": "2027-03-04T18:00-06:00",
+  "endDate": "2027-03-04T20:00-06:00",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+    "@type": "Place",
+    "name": "Venue name",
+    "address": "Street, City, WI"
+  },
+  "organizer": { "@id": "${location.origin}/#organization" },
+  "description": "What the event is about."
+}`;
+
+/** Custom structured data (advanced editors). Others see a note when the page has a block. */
+function customSchemaSection(ed: Editor): HTMLElement | null {
+  const value = () => ed.current.seo.custom_schema ?? "";
+  if (!ed.user.advanced) {
+    if (!value().trim()) return null;
+    return h(
+      "section",
+      { class: "rr-seo" },
+      h("h3", {}, "Custom structured data"),
+      h("p", { class: "rr-field__hint" }, "This page has extra structured data added by your web developer. It's kept as it is when you save or restore."),
+    );
+  }
+  const input = h("textarea", { class: "rr-input rr-code-input", rows: 12, spellcheck: "false", placeholder: '{ "@context": "https://schema.org", "@type": "Event", ... }' });
+  input.value = value();
+  const status = h("p", { class: "rr-custom__status", role: "status" });
+  const check = () => {
+    try {
+      const { text, types } = checkCustomSchema(input.value);
+      status.className = `rr-custom__status ${text ? "is-good" : ""}`;
+      status.textContent = text ? `Valid: ${[...new Set(types)].join(", ")}. It goes on both language versions when you Publish.` : "No custom structured data on this page.";
+      return true;
+    } catch (err) {
+      status.className = "rr-custom__status is-bad";
+      status.textContent = err instanceof Error ? err.message : String(err);
+      return false;
+    }
+  };
+  const group = `custom-schema:${Date.now()}`;
+  input.addEventListener("input", () => {
+    check();
+    ed.change((c) => { c.seo.custom_schema = input.value; }, group);
+  });
+  const tidy = h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => {
+    if (!check() || !input.value.trim()) return;
+    input.value = JSON.stringify(JSON.parse(input.value), null, 2);
+    ed.change((c) => { c.seo.custom_schema = input.value; }, group);
+  } }, "Tidy");
+  const example = h("button", { class: "rr-btn rr-btn--sm", type: "button", onclick: () => {
+    if (input.value.trim()) return toast("Clear the box first to start from the example.", "info");
+    input.value = EXAMPLE;
+    ed.change((c) => { c.seo.custom_schema = input.value; }, group);
+    check();
+  } }, "Start from an event example");
+  check();
+  return h(
+    "section",
+    { class: "rr-seo" },
+    h("h3", {}, "Custom structured data (advanced)"),
+    h("p", { class: "rr-field__hint" }, "Extra JSON-LD for things the site doesn't describe on its own, such as an event or a video. Paste only the JSON, without the <script> tag. It needs \"@context\": \"https://schema.org\" and an \"@type\", and must match what the page shows. Only editors with advanced access see this box."),
+    input,
+    status,
+    h("div", { class: "rr-photo__actions" }, tidy, example),
+  );
 }
 
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);

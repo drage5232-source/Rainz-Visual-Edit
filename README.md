@@ -80,6 +80,8 @@ The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `
 | `GITHUB_BRANCH` | optional, default `main` |
 | `DRAFT_BRANCH` | optional, default `content-draft` (also change it in `vercel.json`) |
 
+**Advanced SEO.** Add `"advanced": true` to an account in `EDITORS` to show it the custom structured data box in the SEO panel (one extra JSON-LD block per page, for example an Event). Other editors can't change or restore it. `add-editor.mjs` asks about it.
+
 To change a password or remove someone, edit `EDITORS` and redeploy. Removing an account logs that person out. Changing `SESSION_SECRET` logs everyone out.
 
 ### Tests

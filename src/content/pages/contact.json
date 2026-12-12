@@ -21,7 +21,8 @@
       "en": "",
       "es": ""
     },
-    "noindex": false
+    "noindex": false,
+    "custom_schema": ""
   },
   "text": {
     "hero.title": {

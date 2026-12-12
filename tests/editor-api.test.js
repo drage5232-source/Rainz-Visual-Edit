@@ -6,6 +6,7 @@ import { beforeEach, describe, test } from "node:test";
 import { FakeGitHub } from "./fake-github.js";
 import { createSession, hashPassword, readSession } from "../api/_lib/auth.js";
 import { applyPatch, parseContent, restoreValues, serialize } from "../api/_lib/content.js";
+import { checkCustomSchema } from "../api/_lib/custom-schema.js";
 import { imageType, slug } from "../api/_lib/upload.js";
 import contentApi from "../api/content.js";
 import draftApi from "../api/draft.js";
@@ -32,7 +33,7 @@ process.env.GITHUB_REPO = "owner/site";
 process.env.SESSION_SECRET = "x".repeat(40);
 process.env.EDITORS = JSON.stringify([
   { name: ERIKA.name, email: ERIKA.email, hash: await hashPassword(ERIKA.password) },
-  { name: AGENCY.name, email: AGENCY.email, hash: await hashPassword(AGENCY.password) },
+  { name: AGENCY.name, email: AGENCY.email, hash: await hashPassword(AGENCY.password), advanced: true },
 ]);
 
 let gh;
@@ -74,13 +75,15 @@ describe("log in", () => {
   test("right password: session cookie (HttpOnly, 30 days) and editor flag", async () => {
     const res = await call(sessionApi, "POST", "/api/session", { body: { email: " Erika@Example.com ", password: ERIKA.password } });
     assert.equal(res.status, 200);
-    assert.deepEqual((await res.json()).user, { name: "Erika", email: "erika@example.com" });
+    assert.deepEqual((await res.json()).user, { name: "Erika", email: "erika@example.com", advanced: false });
     const cookies = res.headers.getSetCookie();
     assert.match(cookies[0], /^rr_session=[^;]+; Path=\/api; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000$/);
     assert.match(cookies[1], /^rr_editor=1; Path=\/; Secure; SameSite=Strict; Max-Age=2592000$/);
     const token = cookies[0].split(";")[0].split("=")[1];
     const me = await read(await sessionApi.fetch(new Request(SITE + "/api/session", { headers: { cookie: `rr_session=${token}` } })));
     assert.equal(me.body.user.email, "erika@example.com");
+    const agency = await read(await call(sessionApi, "GET", "/api/session", { user: AGENCY }));
+    assert.equal(agency.body.user.advanced, true); // "advanced": true in EDITORS
   });
 
   test("wrong password or unknown email: 401, then blocked after 5 tries", async () => {
@@ -515,5 +518,77 @@ describe("page SEO: link previews, focus phrase, hide from Google", () => {
     const current = JSON.parse(pageFiles["src/content/pages/home.json"]);
     current.seo.noindex = true;
     assert.equal(restoreValues(current, parsed).seo.noindex, false);
+  });
+});
+
+describe("custom structured data (advanced)", () => {
+  const EVENT = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: "Workshop",
+    startDate: "2027-03-04T18:00-06:00",
+    location: { "@type": "Place", name: "Library", address: "Appleton, WI" },
+  }, null, 2);
+  const put = (user, custom_schema) => call(contentApi, "PUT", "/api/content", { user, body: { page: "home", seo: { custom_schema } } });
+
+  test("an advanced editor saves a valid Event block; clearing it works too", async () => {
+    const res = await read(await put(AGENCY, `  ${EVENT}\n`));
+    assert.equal(res.status, 200);
+    assert.equal(home("content-draft").seo.custom_schema, EVENT); // stored trimmed, as typed
+    assert.equal(home().seo.custom_schema, ""); // live until published
+    await put(AGENCY, "");
+    assert.equal(home("content-draft").seo.custom_schema, "");
+  });
+
+  test("other editors can't change it, and their restores keep it", async () => {
+    const res = await read(await put(ERIKA, EVENT));
+    assert.equal(res.status, 403);
+    assert.match(res.body.error, /advanced SEO access/);
+    assert.equal(home("content-draft").seo.custom_schema, ""); // nothing saved
+
+    // Agency adds a block and publishes; Erika restores the version from before it.
+    await put(AGENCY, EVENT);
+    await call(draftApi, "POST", "/api/draft", { user: AGENCY });
+    const versions = (await read(await call(historyApi, "GET", "/api/history?page=home", { user: ERIKA }))).body.versions;
+    await call(historyApi, "POST", "/api/history", { user: ERIKA, body: { page: "home", sha: versions[1].sha } });
+    assert.equal(home("content-draft").seo.custom_schema, EVENT);
+    // Erika's other saves leave it alone.
+    assert.equal((await call(contentApi, "PUT", "/api/content", { user: ERIKA, body: { page: "home", text: { "hero.eyebrow": { en: "Hi" } } } })).status, 200);
+    assert.equal(home("content-draft").seo.custom_schema, EVENT);
+    // An advanced editor's restore does bring the old (empty) value back.
+    await call(historyApi, "POST", "/api/history", { user: AGENCY, body: { page: "home", sha: versions[1].sha } });
+    assert.equal(home("content-draft").seo.custom_schema, "");
+  });
+
+  test("refuses invalid JSON, HTML, a missing @type or @context, and big blocks", async () => {
+    const big = JSON.stringify({ "@context": "https://schema.org", "@type": "Thing", description: "x".repeat(10_001) });
+    for (const [value, message] of [
+      ["{ \"@type\": \"Event\", }", /isn't valid JSON/],
+      [`<script type="application/ld+json">${EVENT}</script>`, /contains HTML/],
+      [JSON.stringify({ "@context": "https://schema.org", name: "No type" }), /Add an "@type"/],
+      [JSON.stringify({ "@type": "Event" }), /"@context": "https:\/\/schema.org"/],
+      [JSON.stringify({ "@context": "https://evil.test", "@type": "Event" }), /"@context"/],
+      [JSON.stringify({ "@context": "https://schema.org", "@type": "Event", description: "<img src=x onerror=alert(1)>" }), /contains HTML/],
+      ["[]", /list is empty/],
+      ["42", /JSON object/],
+      [big, /too long/],
+      [{ "@type": "Event" }, /must be text/],
+    ]) {
+      const res = await read(await put(AGENCY, value));
+      assert.equal(res.status, 400, String(value).slice(0, 60));
+      assert.match(res.body.error, /^Custom structured data: /);
+      assert.match(res.body.error, message);
+    }
+    assert.equal(home("content-draft").seo.custom_schema, ""); // nothing saved
+  });
+
+  test("lists and @graph blocks are accepted; a lone < in text is fine", () => {
+    const list = JSON.stringify([
+      { "@context": "https://schema.org", "@type": "VideoObject", name: "Intro", description: "Under < 2 minutes" },
+      { "@context": "http://schema.org/", "@graph": [{ "@type": ["Event", "BusinessEvent"], name: "A" }] },
+    ]);
+    assert.deepEqual(checkCustomSchema(list).types, ["VideoObject", "Event", "BusinessEvent"]);
+    assert.throws(() => checkCustomSchema(JSON.stringify({ "@context": "https://schema.org", "@graph": [{ name: "x" }] })), /item 1 of "@graph"/);
+    assert.deepEqual(checkCustomSchema("   "), { text: "", types: [] });
   });
 });

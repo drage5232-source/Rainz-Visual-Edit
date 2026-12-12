@@ -7,6 +7,7 @@ import { loadAll } from "./drafts";
 import { LANG_NAMES, type Lang } from "./model";
 import { closePanel, h, panel } from "./ui";
 import { buildPageSchema, type Node } from "../lib/schema-core";
+import { checkCustomSchema } from "../../api/_lib/custom-schema.js";
 import { url, type PageKey } from "../lib/site";
 
 /** Plain-English names for the schema.org types the site uses. */
@@ -65,10 +66,22 @@ export async function openSchema(ed: Editor) {
     }
     const graph = data["@graph"] as Node[];
     const code = h("pre", { class: "rr-code" }, JSON.stringify(data, null, 2));
+    // The page's custom block (advanced), shown after the generated graph.
+    let customItem: HTMLElement | null = null;
+    const customText = all.pages[page].seo.custom_schema ?? "";
+    if (customText.trim()) {
+      try {
+        const { types } = checkCustomSchema(customText);
+        customItem = h("li", { class: "rr-schema__item" }, h("div", { class: "rr-schema__head" }, h("span", { class: "rr-schema__type" }, "Custom (advanced)"), h("strong", {}, [...new Set(types)].join(", "))));
+        code.textContent += `\n\n${JSON.stringify(JSON.parse(customText), null, 2)}`;
+      } catch (err) {
+        customItem = h("li", { class: "rr-schema__item" }, h("div", { class: "rr-seo__warning" }, `Custom structured data isn't valid yet: ${err instanceof Error ? err.message : String(err)}`));
+      }
+    }
     body.replaceChildren(
       intro,
       tabs,
-      h("ul", { class: "rr-schema__list" }, ...graph.map(nodeItem)),
+      h("ul", { class: "rr-schema__list" }, ...graph.map(nodeItem), customItem),
       h("details", { class: "rr-schema__code" }, h("summary", {}, "Show the code"), code),
       actions,
       h("div", { class: "rr-card__actions" }, h("button", { class: "rr-btn rr-btn--primary", type: "button", onclick: () => closePanel() }, "Done")),

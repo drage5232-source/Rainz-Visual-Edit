@@ -4,7 +4,7 @@ import "../styles/styles.css";
 import ContactSection from "../components/ContactSection.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import { pageSharing } from "../lib/content";
+import { customSchema, pageSharing } from "../lib/content";
 import { jsonLd, pageSchema } from "../lib/schema";
 import { IMG, SETTINGS, STRINGS, url, type Lang, type PageKey } from "../lib/site";
 
@@ -30,6 +30,8 @@ const share = pageSharing(page, lang);
 // Hidden pages (404, or switched to "hide from Google" in the editor) get no canonical, alternates or schema.
 const hidden = notFound || share.noindex;
 const schema = !hidden && site ? jsonLd(pageSchema(page, lang, site)) : null;
+const custom = !hidden ? customSchema(page) : null;
+const customJson = custom ? jsonLd(custom) : null;
 const shareTitle = notFound ? title : share.title;
 const shareDescription = notFound ? description : share.description;
 const shareImage = abs(!notFound && share.image ? share.image : IMG.ogCard);
@@ -79,6 +81,8 @@ const shareAlt = !notFound && share.image ? shareTitle : lang === "es" ? `Logoti
     <script is:inline>document.documentElement.classList.add("js")</script>
     {/* Structured data for search engines and AI assistants, built from this page's content (src/lib/schema.ts). */}
     {schema && <script type="application/ld+json" is:inline set:html={schema} />}
+    {/* Advanced: an extra block added in the editor's SEO panel (for example an Event). */}
+    {customJson && <script type="application/ld+json" is:inline set:html={customJson} />}
   </head>
   <body data-page={page}>
     <a class="skip-link" href="#main">{t.skip}</a>

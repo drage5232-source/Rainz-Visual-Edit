@@ -1,6 +1,7 @@
 // Page content files (src/content/pages/*.json) and the rules for changing them.
 // Editors can only change values that already exist: no new or removed keys, so a saved file
 // always matches what the page templates expect and the site keeps building.
+import { checkCustomSchema } from "./custom-schema.js";
 import { HttpError } from "./http.js";
 
 export const PAGES = {
@@ -49,6 +50,7 @@ const SEO_DEFAULTS = {
   share_image: "",
   focus: { en: "", es: "" },
   noindex: false,
+  custom_schema: "",
 };
 
 /** Plain text: one paragraph, no control characters, no surrounding spaces. */
@@ -130,7 +132,7 @@ function applyButton(button, change, key) {
 
 /**
  * Apply an editor's changes to a page's content and describe them.
- * patch: { seo?: { title?, description?, share_title?, share_description?, focus?, share_image?, noindex? }, text?: { key: { en?, es? } }, images?: { key: {...} },
+ * patch: { seo?: { title?, description?, share_title?, share_description?, focus?, share_image?, noindex?, custom_schema? }, text?: { key: { en?, es? } }, images?: { key: {...} },
  *          buttons?: { key: { text?: { en?, es? }, link? } } }
  * @returns {{ content: object, summary: string, changed: boolean }}
  */
@@ -152,6 +154,13 @@ export function applyPatch(current, patch) {
     } else if (field === "noindex") {
       if (typeof change !== "boolean") throw new HttpError(400, "Hide from Google: expected yes or no.");
       content.seo.noindex = change;
+    } else if (field === "custom_schema") {
+      // Advanced: only editors with the "advanced" flag may change it (checked in api/content.js).
+      try {
+        content.seo.custom_schema = checkCustomSchema(change).text;
+      } catch (err) {
+        throw new HttpError(400, `Custom structured data: ${err.message}`);
+      }
     } else throw new HttpError(400, `Unknown SEO field "${field}".`);
     counts.seo++;
   }
@@ -178,6 +187,10 @@ export function applyPatch(current, patch) {
   if (counts.seo) parts.push("SEO");
   return { content, summary: parts.join(", "), changed: serialize(content) !== serialize(current) };
 }
+
+/** True when the patch would change the page's custom structured data (advanced editors only). */
+export const changesCustomSchema = (current, patch) =>
+  patch?.seo?.custom_schema !== undefined && String(patch.seo.custom_schema).trim() !== (current.seo.custom_schema ?? "");
 
 /**
  * Bring back an older version's values, keeping today's structure: keys the old version

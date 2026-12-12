@@ -30,7 +30,7 @@ Object.assign(process.env, {
   GITHUB_TOKEN: "test-token",
   GITHUB_REPO: "dev/site",
   SESSION_SECRET: randomBytes(32).toString("hex"),
-  EDITORS: JSON.stringify([{ name: ACCOUNT.name, email: ACCOUNT.email, hash: await hashPassword(ACCOUNT.password) }]),
+  EDITORS: JSON.stringify([{ name: ACCOUNT.name, email: ACCOUNT.email, hash: await hashPassword(ACCOUNT.password), advanced: true }]),
 });
 
 const TYPES = {

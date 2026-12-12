@@ -9,6 +9,7 @@ import { clone, diff, DRAFT_NAMES, LANG_NAMES, PAGE_NAMES, textToHtml, type Lang
 import { openBusiness, previewSettings } from "./business";
 import { openFromAddress } from "./goto";
 import { openHealth } from "./health";
+import { checkCustomSchema } from "../../api/_lib/custom-schema.js";
 import { startButtons, finishButtonEditing } from "./buttons";
 import { startImages } from "./images";
 import { opensNewTab, resolveLink } from "../lib/links";
@@ -205,6 +206,15 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
           openSeo(ed);
           return false;
         }
+    if (patch.seo?.custom_schema !== undefined) {
+      try {
+        checkCustomSchema(patch.seo.custom_schema);
+      } catch (err) {
+        toast(`Custom structured data: ${err instanceof Error ? err.message : String(err)}`, "error");
+        openSeo(ed);
+        return false;
+      }
+    }
     saveBtn.disabled = true;
     saveBtn.textContent = "Saving…";
     try {

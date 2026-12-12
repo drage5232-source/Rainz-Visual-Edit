@@ -3,6 +3,7 @@
 import "../styles/styles.css";
 import ContactSection from "../components/ContactSection.astro";
 import Fonts from "../components/Fonts.astro";
+import GoogleTag from "../components/GoogleTag.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { customSchema, pageSharing } from "../lib/content";
@@ -76,6 +77,7 @@ const shareAlt = !notFound && share.image ? shareTitle : lang === "es" ? `Logoti
     <link rel="apple-touch-icon" href={IMG.touchIcon} />
     <Fonts />
     <script is:inline>document.documentElement.classList.add("js")</script>
+    <GoogleTag />
     {/* Structured data for search engines and AI assistants, built from this page's content (src/lib/schema.ts). */}
     {schema && <script type="application/ld+json" is:inline set:html={schema} />}
     {/* Advanced: an extra block added in the editor's SEO panel (for example an Event). */}

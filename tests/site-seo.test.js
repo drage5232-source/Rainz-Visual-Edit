@@ -138,19 +138,32 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
   });
 });
 
-test("old WordPress addresses redirect permanently to pages that exist", () => {
-  const { redirects } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
-  const find = (source) => redirects.find((r) => r.source === source);
-  for (const [source, destination] of [
-    ["/consulting", "/services#consultations"],
-    ["/channel-optimization", "/services#optimization"],
-    ["/feed", "/"],
-    ["/sitemap_index.xml", "/sitemap.xml"],
-    ["/wp-login.php", "/admin"],
-  ]) {
-    const r = find(source);
-    assert.ok(r, `${source} redirects`);
-    assert.equal(r.destination, destination);
-    assert.equal(r.permanent, true);
+test("the Google tag is off unless GOOGLE_TAG_ID is set", { skip: (!built || process.env.GOOGLE_TAG_ID) && "built with a tag ID" }, () => {
+  for (const page of ALL_PAGES) assert.doesNotMatch(read(page), /googletagmanager|google-site-verification/, page);
+});
+
+test("every old WordPress address redirects permanently to a page that exists", { skip: !built && "no build in dist/" }, () => {
+  // Follows vercel.json the way Vercel does: trailing slash removed first, then redirects in order.
+  const { redirects, rewrites } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const { urls } = JSON.parse(readFileSync(new URL("../scripts/old-urls.json", import.meta.url), "utf8"));
+  const pattern = (source) => new RegExp(`^${source.replace(/\/:path[*+]$/, "(?:/.*)?")}$`);
+  const plain = (r) => !r.has && !r.missing;
+  const served = (path) => {
+    const target = rewrites.find((r) => plain(r) && r.source === path)?.destination ?? path;
+    const file = target === "/" ? "index.html" : /\.\w+$/.test(target) ? target.slice(1) : `${target.slice(1)}.html`;
+    return existsSync(new URL(file, DIST));
+  };
+  for (const [old, want] of Object.entries(urls)) {
+    let path = old.length > 1 ? old.replace(/\/$/, "") : old;
+    let hash = "";
+    for (let hops = 0; hops < 5; hops++) {
+      const r = redirects.find((x) => plain(x) && pattern(x.source).test(path));
+      if (!r) break;
+      assert.equal(r.permanent, true, `${r.source} is a permanent redirect`);
+      [path, hash = ""] = r.destination.split("#");
+      hash &&= `#${hash}`;
+    }
+    assert.equal(path + hash, want, `${old} lands on ${want}`);
+    assert.ok(served(path), `${want} exists in the build`);
   }
 });

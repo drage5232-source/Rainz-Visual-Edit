@@ -40,7 +40,23 @@ When adding a page, add its template in `src/views/`, its content file in `src/c
 
 ## Settings
 
-`SITE_URL` (optional, in Vercel) sets the domain used for canonical and hreflang links. Default: `https://raiz-and-reach-marketing.vercel.app` (change it when the site moves to raizandreachmarketing.com).
+Set in Vercel (Project → Settings → Environment Variables, Production). A change takes effect on the next deploy.
+
+- `SITE_URL` sets the domain used for canonical and hreflang links, the sitemap and robots.txt. Default: `https://raiz-and-reach-marketing.vercel.app`.
+- `GOOGLE_TAG_ID` turns on the Google tag (Analytics), for example `GT-W62LN2WT`. It loads after the page has finished loading and skips logged-in editors (`src/components/GoogleTag.astro`).
+- `GOOGLE_SITE_VERIFICATION` adds Search Console's HTML-tag verification (only the `content` code). Not needed when the domain is verified by DNS.
+
+## Moving raizandreachmarketing.com to this site
+
+The domain and its email are at IONOS. Only the website records change; leave the MX and SPF (TXT) records alone, or email stops.
+
+1. In Vercel, add `raizandreachmarketing.com` and `www.raizandreachmarketing.com` to the project (Settings → Domains), with `www` redirecting to the bare domain. Vercel shows the records to use.
+2. Set `SITE_URL=https://raizandreachmarketing.com` (and `GOOGLE_TAG_ID` if Analytics is wanted), then redeploy.
+3. At IONOS (Domains & SSL → DNS): point the `@` A record at Vercel, **delete the `@` AAAA record** (it points at the old WordPress host, so IPv6 visitors would still get the old site), and make `www` a CNAME to Vercel's value.
+4. When Vercel shows both domains as valid, run `node scripts/check-redirects.mjs https://raizandreachmarketing.com`: every old WordPress address must land on its page. The list is `scripts/old-urls.json`.
+5. In Search Console, use a Domain property (verified by a DNS TXT record at IONOS) and submit `https://raizandreachmarketing.com/sitemap.xml`; inspect Home and About.
+6. Editors log in again at `https://raizandreachmarketing.com/admin` (logins don't carry over between addresses).
+7. Keep the WordPress hosting until Search Console shows the new pages indexed (usually 2–4 weeks), then cancel it.
 
 ## Site editor
 

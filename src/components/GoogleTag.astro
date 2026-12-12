@@ -1,0 +1,29 @@
+---
+// Google tag (Analytics) and Search Console's verification tag. Both are off until set in Vercel:
+//   GOOGLE_TAG_ID              e.g. GT-W62LN2WT (the old WordPress site's tag)
+//   GOOGLE_SITE_VERIFICATION   the code from Search Console's "HTML tag" method (only the content="" part)
+// The tag loads after the page has finished loading, so it doesn't slow the first screen, and it
+// skips visits from a logged-in editor, so Erika's own editing doesn't count as traffic.
+const id = (process.env.GOOGLE_TAG_ID ?? "").trim();
+const verification = (process.env.GOOGLE_SITE_VERIFICATION ?? "").trim();
+const validId = /^(G|GT|AW)-[A-Z0-9]+$/.test(id);
+if (id && !validId) throw new Error(`GOOGLE_TAG_ID "${id}" doesn't look like a Google tag ID (G-…, GT-… or AW-…).`);
+---
+{verification && <meta name="google-site-verification" content={verification} />}
+{validId && (
+  <script is:inline define:vars={{ id }}>
+    if (!/(^|;\s*)rr_editor=1/.test(document.cookie)) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", id);
+      var load = function () {
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+        document.head.appendChild(s);
+      };
+      if (document.readyState === "complete") load(); else addEventListener("load", load);
+    }
+  </script>
+)}

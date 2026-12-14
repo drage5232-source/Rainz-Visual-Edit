@@ -1,19 +1,19 @@
-// While editing, addresses start with /admin (/admin, /admin/about, /admin/es/faqs...), so the
+// While editing, addresses start with /admin (/admin/, /admin/about/, /admin/es/faqs/...), so the
 // browser shows when you're in edit mode. vercel.json serves them for logged-in editors; for
 // everyone else /admin/... redirects to the normal page.
 
 const PREFIX = "/admin";
 const isAdmin = (path: string) => path === PREFIX || path.startsWith(`${PREFIX}/`);
 
-/** "/about#x" -> "/admin/about#x", "/" -> "/admin". Other addresses are returned as they are. */
+/** "/about/#x" -> "/admin/about/#x", "/" -> "/admin/". Other addresses are returned as they are. */
 export function toAdmin(href: string): string {
   if (!href.startsWith("/") || href.startsWith("//")) return href;
   const [, path, rest] = /^([^?#]*)(.*)$/.exec(href)!;
   if (isAdmin(path) || /^\/(api|assets|_astro)(\/|$)/.test(path) || /\.\w+$/.test(path)) return href;
-  return `${path === "/" ? PREFIX : PREFIX + path}${rest}`;
+  return `${PREFIX}${path}${rest}`;
 }
 
-/** "/admin/about" -> "/about", "/admin" -> "/". */
+/** "/admin/about/" -> "/about/", "/admin/" -> "/". */
 export function toPublic(href: string): string {
   const [, path, rest] = /^([^?#]*)(.*)$/.exec(href)!;
   if (!isAdmin(path)) return href;

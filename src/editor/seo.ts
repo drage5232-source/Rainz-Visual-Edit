@@ -26,7 +26,7 @@ const LANGS: Lang[] = ["en", "es"];
 
 const pageAddress = (l: Lang, page: string) => {
   const slug = PATHS[page];
-  return `${location.origin}${l === "es" ? (slug ? `/es/${slug}` : "/es") : slug ? `/${slug}` : "/"}`;
+  return `${location.origin}${l === "es" ? "/es/" : "/"}${slug ? `${slug}/` : ""}`;
 };
 
 export function openSeo(ed: Editor) {

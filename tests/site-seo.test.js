@@ -18,8 +18,8 @@ function htmlFiles(dir = DIST.pathname.replace(/^\/([A-Za-z]:)/, "$1"), base = "
   });
 }
 
-const PAGES = ["index.html", "about.html", "services.html", "pricing.html", "faqs.html", "contact.html"];
-const ALL_PAGES = [...PAGES, ...PAGES.map((p) => (p === "index.html" ? "es.html" : `es/${p}`))];
+const PAGES = ["index.html", "about/index.html", "services/index.html", "pricing/index.html", "faqs/index.html", "contact/index.html"];
+const ALL_PAGES = [...PAGES, ...PAGES.map((p) => `es/${p}`)];
 const SCRIPT = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 
 describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
@@ -27,7 +27,7 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
     for (const page of ALL_PAGES) {
       const scripts = [...read(page).matchAll(SCRIPT)].map((m) => m[1]);
       // The generated graph, plus the page's custom block when the editor added one.
-      const key = page.replace(/^es\/?/, "").replace(/\.html$/, "").replace(/^(index)?$/, "home");
+      const key = page.replace(/^es\//, "").replace(/\/?index\.html$/, "") || "home";
       const seo = JSON.parse(readFileSync(new URL(`../src/content/pages/${key}.json`, import.meta.url), "utf8")).seo;
       const custom = seo.custom_schema ?? "";
       const override = seo.schema_override?.[page.startsWith("es") ? "es" : "en"]?.trim() ?? "";
@@ -61,20 +61,20 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
       assert.equal(org.name, "Raíz & Reach Marketing");
       assert.ok(org.logo.width >= 112 && org.logo.width === org.logo.height, "square logo of at least 112px");
       assert.ok(org.sameAs.length >= 3);
-      const isHome = page === "index.html" || page === "es.html";
+      const isHome = page === "index.html" || page === "es/index.html";
       assert.equal(types.includes("BreadcrumbList"), !isHome, `${page}: breadcrumbs on inner pages only`);
     }
   });
 
   test("page-specific nodes are filled from the content", () => {
     const graph = (page) => JSON.parse([...read(page).matchAll(SCRIPT)][0][1])["@graph"];
-    const faq = graph("faqs.html").find((n) => n["@type"] === "FAQPage");
+    const faq = graph("faqs/index.html").find((n) => n["@type"] === "FAQPage");
     assert.equal(faq.mainEntity.length, 7);
     for (const q of faq.mainEntity) assert.ok(q.name && q.acceptedAnswer.text && !q.acceptedAnswer.text.includes("**"));
-    assert.equal(graph("services.html").filter((n) => n["@type"] === "Service").length, 6);
-    const prices = graph("pricing.html").find((n) => n["@id"]?.endsWith("#webpage")).mainEntity.itemListElement;
+    assert.equal(graph("services/index.html").filter((n) => n["@type"] === "Service").length, 6);
+    const prices = graph("pricing/index.html").find((n) => n["@id"]?.endsWith("#webpage")).mainEntity.itemListElement;
     assert.deepEqual(prices.map((o) => o.priceSpecification.minPrice), [125, 250, 450]);
-    assert.equal(graph("es/about.html").find((n) => n["@type"] === "AboutPage").inLanguage, "es");
+    assert.equal(graph("es/about/index.html").find((n) => n["@type"] === "AboutPage").inLanguage, "es");
   });
 
   test("sitemap lists all 12 pages with their language alternates", () => {
@@ -157,7 +157,7 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
   test("every built page has one canonical, except the 404 and login pages", () => {
     for (const page of htmlFiles()) {
       const n = (read(page).match(/rel="canonical"/g) ?? []).length;
-      assert.equal(n, ["404.html", "editor-login.html"].includes(page) ? 0 : 1, page);
+      assert.equal(n, ["404.html", "editor-login/index.html"].includes(page) ? 0 : 1, page);
     }
   });
 });
@@ -167,18 +167,22 @@ test("the Google tag is off unless GOOGLE_TAG_ID is set", { skip: (!built || pro
 });
 
 test("every old WordPress address redirects permanently to a page that exists", { skip: !built && "no build in dist/" }, () => {
-  // Follows vercel.json the way Vercel does: trailing slash removed first, then redirects in order.
-  const { redirects, rewrites } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  // Follows vercel.json the way Vercel does: the slash added first (trailingSlash: true, not for
+  // files), then redirects in order.
+  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const { redirects, rewrites } = config;
+  assert.equal(config.trailingSlash, true);
   const { urls } = JSON.parse(readFileSync(new URL("../scripts/old-urls.json", import.meta.url), "utf8"));
-  const pattern = (source) => new RegExp(`^${source.replace(/\/:path[*+]$/, "(?:/.*)?")}$`);
+  const pattern = (source) =>
+    new RegExp(`^${source.replace(/\/:path\*/g, "(?:/[^/]+)*").replace(/\/:path\+/g, "(?:/[^/]+)+")}$`);
   const plain = (r) => !r.has && !r.missing;
   const served = (path) => {
     const target = rewrites.find((r) => plain(r) && r.source === path)?.destination ?? path;
-    const file = target === "/" ? "index.html" : /\.\w+$/.test(target) ? target.slice(1) : `${target.slice(1)}.html`;
+    const file = /\.\w+$/.test(target) ? target.slice(1) : `${target.slice(1)}index.html`;
     return existsSync(new URL(file, DIST));
   };
   for (const [old, want] of Object.entries(urls)) {
-    let path = old.length > 1 ? old.replace(/\/$/, "") : old;
+    let path = old.endsWith("/") || /\.\w+$/.test(old) ? old : `${old}/`;
     let hash = "";
     for (let hops = 0; hops < 5; hops++) {
       const r = redirects.find((x) => plain(x) && pattern(x.source).test(path));

@@ -61,10 +61,10 @@ export const HONEYBOOK_PID = "6974e05139dde30007b2a1d4";
 export const PAGES = { home: "", about: "about", services: "services", pricing: "pricing", faqs: "faqs", contact: "contact" } as const;
 export type PageKey = keyof typeof PAGES;
 
-/** URL of a page in a language: /about, /es/about, /, /es */
+/** URL of a page in a language: /about/, /es/about/, /, /es/ (with the slash, like the old WordPress site). */
 export function url(lang: Lang, page: PageKey, hash = ""): string {
   const slug = PAGES[page];
-  const base = lang === "en" ? (slug ? `/${slug}` : "/") : slug ? `/es/${slug}` : "/es";
+  const base = (lang === "en" ? "/" : "/es/") + (slug ? `${slug}/` : "");
   return base + (hash ? `#${hash}` : "");
 }
 

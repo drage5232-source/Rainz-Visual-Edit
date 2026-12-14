@@ -440,7 +440,7 @@ function showLoggedOut() {
   // The login expired or was removed: say so once, and stop loading the editor on every page.
   clearFlag();
   root.append(
-    h("div", { class: "rr-bar rr-bar--notice" }, h("span", {}, "Your editing session has ended."), h("a", { class: "rr-btn rr-btn--primary", href: "/admin" }, "Log in again")),
+    h("div", { class: "rr-bar rr-bar--notice" }, h("span", {}, "Your editing session has ended."), h("a", { class: "rr-btn rr-btn--primary", href: "/admin/" }, "Log in again")),
   );
 }
 

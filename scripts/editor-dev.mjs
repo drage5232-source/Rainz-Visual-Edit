@@ -40,7 +40,7 @@ const TYPES = {
   ".ico": "image/x-icon", ".woff2": "font/woff2",
 };
 
-/** Like Vercel's cleanUrls: /about -> about.html, / -> index.html, /es -> es.html. */
+/** Like Vercel: /about/ -> about/index.html, / -> index.html, /es/ -> es/index.html. */
 function staticFile(pathname) {
   const clean = decodeURIComponent(pathname).replace(/\/+$/, "") || "/index";
   for (const candidate of [clean, `${clean}.html`, join(clean, "index.html")]) {
@@ -74,8 +74,10 @@ createServer(async (req, res) => {
     let path = url.pathname;
     const editor = /(?:^|;\s*)rr_editor=1(?:;|$)/.test(req.headers.cookie ?? "");
     const redirect = (to) => res.writeHead(307, { location: to + url.search }).end();
-    if (path === "/editor-login") return redirect("/admin");
-    if (path === "/admin") path = editor ? "/" : "/editor-login";
+    // trailingSlash: true in vercel.json: /about -> /about/ (not for files like /sitemap.xml).
+    if (!path.endsWith("/") && !/\.\w+$/.test(path)) return res.writeHead(308, { location: `${path}/${url.search}` }).end();
+    if (path === "/editor-login/") return redirect("/admin/");
+    if (path === "/admin/") path = editor ? "/" : "/editor-login/";
     else if (path.startsWith("/admin/")) {
       if (!editor) return redirect(path.slice("/admin".length));
       path = path.slice("/admin".length);

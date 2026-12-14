@@ -12,16 +12,16 @@ npm run build    # static output in dist/
 
 ## URLs
 
-| English     | Spanish        |
-|-------------|----------------|
-| `/`         | `/es`          |
-| `/about`    | `/es/about`    |
-| `/services` | `/es/services` |
-| `/pricing`  | `/es/pricing`  |
-| `/faqs`     | `/es/faqs`     |
-| `/contact`  | `/es/contact`  |
+| English      | Spanish         |
+|--------------|-----------------|
+| `/`          | `/es/`          |
+| `/about/`    | `/es/about/`    |
+| `/services/` | `/es/services/` |
+| `/pricing/`  | `/es/pricing/`  |
+| `/faqs/`     | `/es/faqs/`     |
+| `/contact/`  | `/es/contact/`  |
 
-Old addresses like `/about.html` and `/index.html` redirect to the clean ones (Vercel `cleanUrls`, see `vercel.json`); `/home` redirects to `/`.
+These are exactly the old WordPress site's addresses, slash at the end included, so search results and links keep working after the switch (`trailingSlash: "always"` in `astro.config.mjs`, `trailingSlash: true` in `vercel.json`). Addresses without the slash redirect to them, as on the old site. Other old addresses (`/consulting/`, `/feed/`, `/home/`, the WordPress sitemaps...) redirect too: the full list is `scripts/old-urls.json`, checked by the tests and, against a live site, by `node scripts/check-redirects.mjs <address>`. Redirect sources in `vercel.json` end with `/`, because Vercel adds the slash before it looks at the redirects.
 
 ## Where things live
 
@@ -71,7 +71,7 @@ Editors log in, change text, photos and SEO fields, and publish. The backend is 
 
 Editors can only change values that already exist in `src/content/pages/*.json` and `src/content/layout.json` (no new or removed keys), so a saved page always builds.
 
-The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `src/pages/editor-login.astro`); logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). While editing, addresses start with `/admin` (`/admin` is the home page, then `/admin/about`, `/admin/es/faqs`...), so the browser shows you're in edit mode: rewrites in `vercel.json` serve them when the cookie is there, and without it `/admin/...` redirects to the normal page. On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, click a button on a page to change its text and where it goes, and use **SEO** and **History** for the rest. The header and footer work the same way on every page (keys starting with `layout:` in the editor, see `src/editor/layout.ts`; one Save draft saves the page and `layout.json`); a menu label's card has "Go to this page", and the phone, email and social icons open Business settings. Where the menu items link to is in the code. The contact form posts to `/api/contact` (`api/contact.js`), which checks the message, drops bots (a hidden "website" field) and limits each visitor to 5 messages in 10 minutes, then forwards it to the n8n workflow at `CONTACT_WEBHOOK_URL` with `X-Contact-Secret`. The workflow (kept outside this public repo, as it holds the secret) checks the header and emails the business email from Business settings, with the visitor as Reply-To. Without those settings, or if n8n fails, the page opens the visitor's email app with the message instead, so nothing is lost. The "thank you" and fallback messages are editable at /admin (shown there labelled "Shown after sending").
+The editor itself is in `src/editor/`. Editors log in at `/admin` (the page is `src/pages/editor-login.astro`); logging in sets a small `rr_editor` cookie, and only pages opened with that cookie load the editor (visitors download none of it). While editing, addresses start with `/admin` (`/admin/` is the home page, then `/admin/about/`, `/admin/es/faqs/`...), so the browser shows you're in edit mode: rewrites in `vercel.json` serve them when the cookie is there, and without it `/admin/...` redirects to the normal page. On a computer screen it adds a toolbar at the bottom: click any text to type over it (the other language opens in a card beside it), click a photo to replace it or change its description, click a button on a page to change its text and where it goes, and use **SEO** and **History** for the rest. The header and footer work the same way on every page (keys starting with `layout:` in the editor, see `src/editor/layout.ts`; one Save draft saves the page and `layout.json`); a menu label's card has "Go to this page", and the phone, email and social icons open Business settings. Where the menu items link to is in the code. The contact form posts to `/api/contact` (`api/contact.js`), which checks the message, drops bots (a hidden "website" field) and limits each visitor to 5 messages in 10 minutes, then forwards it to the n8n workflow at `CONTACT_WEBHOOK_URL` with `X-Contact-Secret`. The workflow (kept outside this public repo, as it holds the secret) checks the header and emails the business email from Business settings, with the visitor as Reply-To. Without those settings, or if n8n fails, the page opens the visitor's email app with the message instead, so nothing is lost. The "thank you" and fallback messages are editable at /admin (shown there labelled "Shown after sending").
 
 | Route | Methods |
 |---|---|

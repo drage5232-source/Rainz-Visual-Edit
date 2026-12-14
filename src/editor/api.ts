@@ -39,16 +39,16 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: { dat
 }
 
 export const api = {
-  me: () => call<{ user: User | null }>("GET", "/api/session").then((d) => d.user),
-  logout: () => call("DELETE", "/api/session"),
-  content: (page: string) => call<{ content: PageContent; source: "draft" | "live" }>("GET", `/api/content?page=${page}`),
-  save: (page: string, patch: Patch) => call<{ content: PageContent; saved: boolean }>("PUT", "/api/content", { page, ...patch }),
-  status: () => call<DraftStatus>("GET", "/api/draft"),
-  publish: () => call<{ published: DraftStatus }>("POST", "/api/draft"),
-  discard: () => call("DELETE", "/api/draft"),
-  history: (page: string) => call<{ versions: Version[] }>("GET", `/api/history?page=${page}`).then((d) => d.versions),
-  restore: (page: string, sha: string) => call<{ content: PageContent }>("POST", "/api/history", { page, sha }),
-  settings: () => call<{ settings: SiteSettings; source: "draft" | "live" }>("GET", "/api/settings"),
-  saveSettings: (patch: Partial<SiteSettings>) => call<{ settings: SiteSettings; saved: boolean }>("PUT", "/api/settings", patch),
-  upload: (data: Blob, name: string) => call<{ src: string }>("POST", "/api/upload", undefined, { data, name }).then((d) => d.src),
+  me: () => call<{ user: User | null }>("GET", "/api/session/").then((d) => d.user),
+  logout: () => call("DELETE", "/api/session/"),
+  content: (page: string) => call<{ content: PageContent; source: "draft" | "live" }>("GET", `/api/content/?page=${page}`),
+  save: (page: string, patch: Patch) => call<{ content: PageContent; saved: boolean }>("PUT", "/api/content/", { page, ...patch }),
+  status: () => call<DraftStatus>("GET", "/api/draft/"),
+  publish: () => call<{ published: DraftStatus }>("POST", "/api/draft/"),
+  discard: () => call("DELETE", "/api/draft/"),
+  history: (page: string) => call<{ versions: Version[] }>("GET", `/api/history/?page=${page}`).then((d) => d.versions),
+  restore: (page: string, sha: string) => call<{ content: PageContent }>("POST", "/api/history/", { page, sha }),
+  settings: () => call<{ settings: SiteSettings; source: "draft" | "live" }>("GET", "/api/settings/"),
+  saveSettings: (patch: Partial<SiteSettings>) => call<{ settings: SiteSettings; saved: boolean }>("PUT", "/api/settings/", patch),
+  upload: (data: Blob, name: string) => call<{ src: string }>("POST", "/api/upload/", undefined, { data, name }).then((d) => d.src),
 };

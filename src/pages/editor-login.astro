@@ -37,7 +37,7 @@ import { IMG } from "../lib/site";
 
       // Still logged in (e.g. arrived from a link in an email, which doesn't send the editor
       // cookie): mark this browser as an editor's again and go straight in.
-      fetch("/api/session")
+      fetch("/api/session/")
         .then((r) => r.json())
         .then((d) => {
           if (!d.user) return (form.elements.namedItem("email") as HTMLInputElement).focus();
@@ -59,7 +59,7 @@ import { IMG } from "../lib/site";
         button.textContent = "Logging in…";
         error.hidden = true;
         try {
-          const res = await fetch("/api/session", {
+          const res = await fetch("/api/session/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data),

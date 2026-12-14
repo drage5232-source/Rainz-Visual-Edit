@@ -195,3 +195,11 @@ test("every old WordPress address redirects permanently to a page that exists", 
     assert.ok(served(path), `${want} exists in the build`);
   }
 });
+
+test("the pages and editor call the API at its slash address (no redirect hop)", { skip: !built && "no build in dist/" }, () => {
+  // vercel.json has trailingSlash: true, so /api/session would first redirect to /api/session/.
+  const files = [...htmlFiles(), ...readdirSync(new URL("_astro/", DIST)).filter((f) => f.endsWith(".js")).map((f) => `_astro/${f}`)];
+  const found = files.flatMap((f) => [...read(f).matchAll(/["'`]\/api\/([a-z]+)(?=["'`?])/g)].map((m) => `${f}: /api/${m[1]}`));
+  assert.deepEqual(found, []);
+  assert.ok(files.some((f) => read(f).includes("/api/session/")), "the login page calls /api/session/");
+});

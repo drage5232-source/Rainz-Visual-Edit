@@ -112,7 +112,7 @@ function start(user: User, page: string, lang: Lang, content: PageContent) {
       const preview = ed.previews.get(src);
       if (preview) return preview;
       // Uploaded photos aren't on the live site until published (and the site rebuilt).
-      return src.startsWith("/assets/img/uploads/") ? `/api/image?src=${encodeURIComponent(src)}` : src;
+      return src.startsWith("/assets/img/uploads/") ? `/api/image/?src=${encodeURIComponent(src)}` : src;
     },
     replaceContent(parts) {
       const now = splitContent(ed.saved);

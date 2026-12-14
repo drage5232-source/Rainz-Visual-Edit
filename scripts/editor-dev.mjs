@@ -53,7 +53,7 @@ function staticFile(pathname) {
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
-    const api = /^\/api\/(\w+)$/.exec(url.pathname);
+    const api = /^\/api\/(\w+)\/?$/.exec(url.pathname);
     if (api) {
       const mod = await import(`../api/${api[1]}.js`).catch(() => null);
       if (!mod) return res.writeHead(404).end();

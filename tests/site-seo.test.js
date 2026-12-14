@@ -162,8 +162,15 @@ describe("site SEO output", { skip: !built && "no build in dist/" }, () => {
   });
 });
 
-test("the Google tag is off unless GOOGLE_TAG_ID is set", { skip: (!built || process.env.GOOGLE_TAG_ID) && "built with a tag ID" }, () => {
-  for (const page of ALL_PAGES) assert.doesNotMatch(read(page), /googletagmanager|google-site-verification/, page);
+test("every page has the old site's Google tag, only for the live domain", { skip: (!built || process.env.GOOGLE_TAG_ID || process.env.SITE_URL) && "built with other settings" }, () => {
+  for (const page of ALL_PAGES) {
+    const html = read(page);
+    assert.match(html, /(?:const|let) id = "GT-W62LN2WT"/, page);
+    assert.match(html, /(?:const|let) hosts = \["raizandreachmarketing\.com","www\.raizandreachmarketing\.com"\]/, page);
+    assert.match(html, /hosts\.includes\(location\.hostname\)/, page);
+    assert.match(html, /rel="canonical" href="https:\/\/raizandreachmarketing\.com\//, page);
+  }
+  assert.doesNotMatch(read("404.html"), /vercel\.app/);
 });
 
 test("every old WordPress address redirects permanently to a page that exists", { skip: !built && "no build in dist/" }, () => {

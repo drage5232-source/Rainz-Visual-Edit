@@ -1,18 +1,25 @@
 ---
-// Google tag (Analytics) and Search Console's verification tag. Both are off until set in Vercel:
-//   GOOGLE_TAG_ID              e.g. GT-W62LN2WT (the old WordPress site's tag)
+// Google tag (Analytics) and Search Console's verification tag.
+//   GOOGLE_TAG_ID              optional: the tag is GT-W62LN2WT (the old WordPress site's tag) unless
+//                              this is set; set it to "off" to leave the tag out
 //   GOOGLE_SITE_VERIFICATION   the code from Search Console's "HTML tag" method (only the content="" part)
-// The tag loads after the page has finished loading, so it doesn't slow the first screen, and it
-// skips visits from a logged-in editor, so Erika's own editing doesn't count as traffic.
-const id = (process.env.GOOGLE_TAG_ID ?? "").trim();
+// The tag only runs on the live domain (the site address, with or without www), so visits to the
+// vercel.app address and local tests don't count. It loads after the page has finished loading,
+// so it doesn't slow the first screen, and it skips visits from a logged-in editor, so Erika's own
+// editing doesn't count as traffic.
+const DEFAULT_ID = "GT-W62LN2WT";
+const setting = (process.env.GOOGLE_TAG_ID ?? "").trim();
+const id = setting.toLowerCase() === "off" ? "" : setting || DEFAULT_ID;
+const host = new URL(Astro.site ?? "https://raizandreachmarketing.com").hostname.replace(/^www\./, "");
+const hosts = [host, `www.${host}`];
 const verification = (process.env.GOOGLE_SITE_VERIFICATION ?? "").trim();
 const validId = /^(G|GT|AW)-[A-Z0-9]+$/.test(id);
 if (id && !validId) throw new Error(`GOOGLE_TAG_ID "${id}" doesn't look like a Google tag ID (G-…, GT-… or AW-…).`);
 ---
 {verification && <meta name="google-site-verification" content={verification} />}
 {validId && (
-  <script is:inline define:vars={{ id }}>
-    if (!/(^|;\s*)rr_editor=1/.test(document.cookie)) {
+  <script is:inline define:vars={{ id, hosts }}>
+    if (hosts.includes(location.hostname) && !/(^|;\s*)rr_editor=1/.test(document.cookie)) {
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { dataLayer.push(arguments); };
       gtag("js", new Date());
